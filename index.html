@@ -891,6 +891,180 @@
     color: #fff;
   }
 
+  /* Batch Review UI */
+  .batch-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .batch-bar select {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 5px 8px;
+    background: var(--surface);
+    border-color: var(--border-strong);
+  }
+  .batch-bar select.in-batch {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .batch-banner {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    box-shadow: var(--shadow-sm);
+  }
+  .batch-banner.show { display: flex; }
+  .batch-banner-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .batch-banner-title {
+    font-weight: 700;
+    font-size: 12.5px;
+    color: var(--accent);
+    line-height: 1.3;
+  }
+  .batch-banner-scope {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+  .batch-banner-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .done-mark {
+    width: 18px;
+    flex: 0 0 18px;
+    text-align: center;
+    font-size: 12px;
+    line-height: 1.35;
+    font-weight: 700;
+    color: var(--text-faint);
+    margin-top: 1px;
+  }
+  .done-mark.skimmed { color: var(--sky); }
+  .done-mark.read { color: var(--blue); }
+  .done-mark.understood { color: var(--teal); }
+  .done-mark.deeply-reviewed { color: var(--green); }
+  .entry-row.batch-done .entry-row-title {
+    color: var(--text-muted);
+  }
+  .entry-row.batch-done.selected .entry-row-title {
+    color: var(--text);
+  }
+  .batch-ord {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-faint);
+    flex: 0 0 auto;
+    margin-top: 2px;
+  }
+  .row-remove-batch {
+    opacity: 0;
+    border: none;
+    background: transparent;
+    color: var(--text-faint);
+    padding: 0 4px;
+    font-size: 13px;
+    line-height: 1;
+    border-radius: 4px;
+    flex: 0 0 auto;
+  }
+  .entry-row:hover .row-remove-batch,
+  .entry-row.selected .row-remove-batch { opacity: 0.75; }
+  .row-remove-batch:hover { opacity: 1 !important; color: var(--red); background: var(--red-bg); }
+
+  .batch-card-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 9px 13px;
+    border-radius: var(--radius-sm);
+    font-size: 12.5px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+  }
+  .batch-card-strip.outside {
+    background: var(--surface);
+    border: 1px dashed var(--border-strong);
+    color: var(--text-muted);
+  }
+  .batch-strip-left, .batch-strip-right {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+
+  .batch-menu-wrap {
+    position: relative;
+    display: inline-flex;
+  }
+  .batch-popover {
+    display: none;
+    position: absolute;
+    top: calc(100% + 5px);
+    right: 0;
+    width: 280px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-md);
+    padding: 8px;
+    z-index: 60;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .batch-popover.open { display: flex; }
+  .batch-pop-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-faint);
+    padding: 2px 6px 4px;
+    border-bottom: 1px solid var(--border);
+  }
+  .batch-pop-list {
+    max-height: 220px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .batch-pop-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 6px;
+    border-radius: 4px;
+    font-size: 12.5px;
+    cursor: pointer;
+    color: var(--text);
+  }
+  .batch-pop-item:hover { background: var(--surface-hover); }
+  .batch-pop-item span.cnt {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-faint);
+  }
+
   /* Responsive */
   @media (max-width: 860px) {
     body { overflow: auto; }
@@ -907,7 +1081,7 @@
 <header class="topbar">
   <div class="brand">
     <span class="brand-title">Wiki Studio</span>
-    <span class="brand-sub" id="versionLabel">v1.4.0</span>
+    <span class="brand-sub" id="versionLabel">v1.5.0</span>
   </div>
   <span class="conn-pill" id="connPill" title="Connection status">
     <span class="conn-dot"></span>
@@ -917,13 +1091,13 @@
   <div class="topbar-actions">
     <div class="branch-wrap" id="branchWrap" style="display:none;">
       <label for="branchSelect">Branch:</label>
-      <select id="branchSelect" title="Switch wiki branch (review saves always go to main)"></select>
+      <select id="branchSelect" title="Switch wiki branch (review &amp; batch saves always go to main)"></select>
     </div>
     <a id="ghWikiTopLink" class="btn-link" href="#" target="_blank" rel="noopener noreferrer" style="display:none;" title="Open full Wiki Index on GitHub">GitHub Wiki ↗</a>
-    <button id="pullBtn" title="Pull latest wiki bundle and review state from GitHub" style="display:none;">↻ Pull</button>
-    <button id="saveBtn" class="btn-primary" disabled title="Commit local edits to main:core/wiki_review.json (Ctrl/Cmd+S)">Save to GitHub (0)</button>
+    <button id="pullBtn" title="Pull latest wiki bundle, reviews, and batches from GitHub" style="display:none;">↻ Pull</button>
+    <button id="saveBtn" class="btn-primary" disabled title="Commit local edits to main:core/wiki_review.json &amp; core/wiki_batches.json (Ctrl/Cmd+S)">Save to GitHub (0)</button>
     <button id="themeBtn" class="btn-ghost" style="font-size:15px;padding:4px 9px;" title="Toggle light/dark theme">◐</button>
-    <button id="settingsBtn" title="GitHub connection & local file import/export">⚙ Setup</button>
+    <button id="settingsBtn" title="GitHub connection &amp; local file import/export">⚙ Setup</button>
   </div>
 </header>
 
@@ -943,6 +1117,24 @@
 <main class="workspace">
   <aside class="sidebar">
     <div class="sidebar-controls">
+      <div class="batch-bar">
+        <select id="batchSelect" title="Switch between Full Wiki and a permanent Review Batch">
+          <option value="">All Wiki</option>
+        </select>
+        <button class="btn-sm" id="newBatchBtn" title="Create a new permanent review batch">+ Batch</button>
+      </div>
+
+      <div class="batch-banner" id="batchBanner">
+        <div class="batch-banner-head">
+          <span class="batch-banner-title" id="batchBannerTitle"></span>
+          <div class="batch-banner-actions">
+            <button class="btn-ghost btn-sm" id="editBatchBtn" title="Edit batch name, scope, or delete" style="padding:2px 6px;">✎</button>
+            <button class="btn-ghost btn-sm" id="exitBatchBtn" title="Return to All Wiki" style="padding:2px 6px;">✕</button>
+          </div>
+        </div>
+        <div class="batch-banner-scope" id="batchBannerScope"></div>
+      </div>
+
       <div class="search-wrap">
         <span class="search-icon">⌕</span>
         <input type="text" id="searchInput" placeholder="Search entries or aliases… (press /)" autocomplete="off">
@@ -991,6 +1183,7 @@
         <span id="resultStats">No bundle loaded</span>
         <div style="display:flex;align-items:center;gap:6px;">
           <select id="sortSelect" style="font-size:11.5px;padding:2px 6px;" title="Sort entries">
+            <option value="batch_order" id="sortBatchOpt" style="display:none;">Sort: Batch Order</option>
             <option value="az">Sort: A–Z</option>
             <option value="recent">Sort: Recently Updated</option>
             <option value="connected">Sort: Most Connected</option>
@@ -1000,7 +1193,7 @@
           <button class="btn-ghost btn-sm" id="resetFiltersBtn" style="display:none;padding:2px 6px;">Reset</button>
         </div>
       </div>
-      <div class="progress-bar-bg" title="Entries marked skimmed/read/understood/deeply-reviewed">
+      <div class="progress-bar-bg" id="progressBarWrap" title="Entries marked skimmed/read/understood/deeply-reviewed">
         <div class="progress-bar-fill" id="progressFill"></div>
       </div>
     </div>
@@ -1011,7 +1204,7 @@
   <section class="main-pane" id="mainPane">
     <div class="empty-state" id="welcomeState">
       <h2>Wiki Studio</h2>
-      <p>Connect to your GitHub repository with a scoped fine-grained Personal Access Token to browse all wiki entries, track review depth, check off external references, add notes, and stage provisional stance updates.</p>
+      <p>Connect to your GitHub repository with a scoped fine-grained Personal Access Token to browse all wiki entries, work through permanent review batches, track review depth, check off external references, add notes, and stage provisional stance updates.</p>
       <div class="empty-actions">
         <button class="btn-primary" id="welcomeConnectBtn">Connect to GitHub</button>
         <button id="welcomeLocalBtn">Load Local wiki_bundle.json</button>
@@ -1046,18 +1239,48 @@
 
     <div class="field-group">
       <label>Offline / Local Files Fallback</label>
-      <p class="modal-help">You can also load a local <code>core/wiki_bundle.json</code> or export/import <code>core/wiki_review.json</code> manually.</p>
+      <p class="modal-help">Load a local <code>core/wiki_bundle.json</code> or export/import <code>core/wiki_review.json</code> and <code>core/wiki_batches.json</code> manually.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
         <button id="importBundleBtn">Load Local wiki_bundle.json</button>
         <button id="importReviewBtn">Import wiki_review.json</button>
         <button id="exportReviewBtn">Export wiki_review.json</button>
+        <button id="importBatchesBtn">Import wiki_batches.json</button>
+        <button id="exportBatchesBtn">Export wiki_batches.json</button>
       </div>
       <input type="file" id="bundleFileInput" accept=".json" style="display:none;">
       <input type="file" id="reviewFileInput" accept=".json" style="display:none;">
+      <input type="file" id="batchesFileInput" accept=".json" style="display:none;">
     </div>
 
     <div class="modal-footer">
       <button id="closeSettingsBtn">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Batch Create / Edit Modal -->
+<div class="modal-backdrop" id="batchModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="batchModalTitle">
+    <h3 id="batchModalTitle">New Review Batch</h3>
+    <p class="modal-help">Batches are permanent, overlapping study scopes synced to <code>main:core/wiki_batches.json</code>. Add entries freely from any wiki card as you browse.</p>
+    <div class="field-group">
+      <label for="batchNameInput">Batch Name</label>
+      <input type="text" id="batchNameInput" placeholder="e.g., Nagel — What Is It Like to Be a Bat?">
+    </div>
+    <div class="field-group">
+      <label for="batchScopeInput">Scope / Intention</label>
+      <textarea id="batchScopeInput" rows="3" placeholder="What question, unit, or conceptual cluster does this batch cover?"></textarea>
+    </div>
+    <label class="checkbox-label" id="batchIncludeCurrentWrap" style="display:none;">
+      <input type="checkbox" id="batchIncludeCurrentChk" checked>
+      <span id="batchIncludeCurrentLbl">Include currently open entry</span>
+    </label>
+    <div class="modal-footer" style="justify-content:space-between;">
+      <button id="deleteBatchBtn" style="color:var(--red);display:none;">Delete Batch</button>
+      <div style="display:flex;gap:8px;margin-left:auto;">
+        <button id="cancelBatchBtn">Cancel</button>
+        <button class="btn-primary" id="saveBatchModalBtn">Save Batch</button>
+      </div>
     </div>
   </div>
 </div>
@@ -1068,11 +1291,13 @@
 (() => {
   "use strict";
 
-  const APP_VERSION = "1.4.0";
+  const APP_VERSION = "1.5.0";
   const DEFAULT_REPO = "";
   const LS_CONFIG = "phi_wiki_studio_cfg_v1";
   const LS_THEME = "phi_wiki_studio_theme_v1";
   const LS_DRAFT_PREFIX = "phi_wiki_studio_draft_v1:";
+  const LS_BATCH_DRAFT_PREFIX = "phi_wiki_studio_batches_v1:";
+  const LS_ACTIVE_BATCH_PREFIX = "phi_wiki_studio_active_batch_v1:";
 
   const STATUS_STEPS = [
     { key: "unread", label: "Unread" },
@@ -1101,6 +1326,14 @@
     remoteReviewSha: null,
     review: { schema_version: 1, updated_at: "", entries: {} },
     dirtySlugs: new Set(),
+    remoteBatches: { schema_version: 1, updated_at: "", batches: [] },
+    remoteBatchesSha: null,
+    batches: { schema_version: 1, updated_at: "", batches: [] },
+    dirtyBatchIds: new Set(),
+    deletedBatchIds: new Set(),
+    activeBatchId: null,
+    initialBatchId: null,
+    editingBatchId: null,
     selectedSlug: null,
     initialTargetSlug: null,
     history: [],
@@ -1135,6 +1368,13 @@
   const elUpdateBannerText = $("updateBannerText");
   const elBranchBanner = $("branchBanner");
   const elBranchBannerText = $("branchBannerText");
+  const elBatchSelect = $("batchSelect");
+  const elBatchBanner = $("batchBanner");
+  const elBatchBannerTitle = $("batchBannerTitle");
+  const elBatchBannerScope = $("batchBannerScope");
+  const elBatchModal = $("batchModal");
+  const elSortBatchOpt = $("sortBatchOpt");
+  const elProgressBarWrap = $("progressBarWrap");
   const elSearch = $("searchInput");
   const elSearchClear = $("searchClearBtn");
   const elFilterType = $("filterType");
@@ -1294,6 +1534,256 @@
     state.dirtySlugs.clear();
     localStorage.removeItem(draftKey());
     updateSaveButton();
+  }
+
+  // ---------- Batch Persistence & Helpers ----------
+  function batchDraftKey() {
+    return `${LS_BATCH_DRAFT_PREFIX}${state.repo}`;
+  }
+  function activeBatchKey() {
+    return `${LS_ACTIVE_BATCH_PREFIX}${state.repo}`;
+  }
+
+  function isEntryDone(rec) {
+    return rec.status === "read" || rec.status === "understood" || rec.status === "deeply-reviewed";
+  }
+
+  function slugifyBatchId(name) {
+    const base = String(name || "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 48) || "batch";
+    const existing = new Set((state.batches.batches || []).map((b) => b.id));
+    if (!existing.has(base)) return base;
+    let i = 2;
+    while (existing.has(`${base}-${i}`)) i++;
+    return `${base}-${i}`;
+  }
+
+  function normalizeBatchEntries(entries) {
+    const out = [];
+    const seen = new Set();
+    for (const rawSlug of entries || []) {
+      const s = state.bundle ? resolveSlug(rawSlug) : rawSlug;
+      if (!s || seen.has(s)) continue;
+      if (state.bundle && !state.entriesBySlug.has(s)) continue;
+      seen.add(s);
+      out.push(s);
+    }
+    return out;
+  }
+
+  function normalizeAllBatches() {
+    if (!state.batches || !Array.isArray(state.batches.batches)) {
+      state.batches = { schema_version: 1, updated_at: "", batches: [] };
+      return;
+    }
+    for (const b of state.batches.batches) {
+      b.entries = normalizeBatchEntries(b.entries);
+    }
+  }
+
+  function getActiveBatch() {
+    if (!state.activeBatchId) return null;
+    return (state.batches.batches || []).find((b) => b.id === state.activeBatchId) || null;
+  }
+
+  function getBatchById(id) {
+    return (state.batches.batches || []).find((b) => b.id === id) || null;
+  }
+
+  function getBatchStats(batch) {
+    const slugs = normalizeBatchEntries(batch.entries);
+    let done = 0, skimmed = 0, unread = 0;
+    for (const s of slugs) {
+      const r = getRecord(s);
+      if (isEntryDone(r)) done++;
+      else if (r.status === "skimmed") skimmed++;
+      else unread++;
+    }
+    return { total: slugs.length, done, skimmed, unread };
+  }
+
+  function persistBatchDraft() {
+    try {
+      const payload = {
+        updated_at: isoNow(),
+        dirtyBatchIds: Array.from(state.dirtyBatchIds),
+        deletedBatchIds: Array.from(state.deletedBatchIds),
+        batches: {},
+      };
+      for (const id of state.dirtyBatchIds) {
+        const b = getBatchById(id);
+        if (b) payload.batches[id] = b;
+      }
+      localStorage.setItem(batchDraftKey(), JSON.stringify(payload));
+    } catch {}
+    updateSaveButton();
+  }
+
+  function loadBatchDraftOverlay() {
+    try {
+      const raw = localStorage.getItem(batchDraftKey());
+      if (!raw) return;
+      const draft = JSON.parse(raw);
+      if (!draft) return;
+      const deleted = new Set(draft.deletedBatchIds || []);
+      for (const id of deleted) {
+        state.deletedBatchIds.add(id);
+      }
+      state.batches.batches = (state.batches.batches || []).filter((b) => !deleted.has(b.id));
+      for (const id of draft.dirtyBatchIds || []) {
+        const loc = draft.batches?.[id];
+        if (!loc) continue;
+        const idx = state.batches.batches.findIndex((b) => b.id === id);
+        if (idx >= 0) state.batches.batches[idx] = clone(loc);
+        else state.batches.batches.push(clone(loc));
+        state.dirtyBatchIds.add(id);
+      }
+    } catch {}
+    normalizeAllBatches();
+    updateSaveButton();
+  }
+
+  function clearBatchDraft() {
+    state.dirtyBatchIds.clear();
+    state.deletedBatchIds.clear();
+    localStorage.removeItem(batchDraftKey());
+    updateSaveButton();
+  }
+
+  function persistActiveBatchId() {
+    try {
+      if (state.activeBatchId) localStorage.setItem(activeBatchKey(), state.activeBatchId);
+      else localStorage.removeItem(activeBatchKey());
+    } catch {}
+  }
+
+  function setActiveBatch(batchId, { autoSelectFirst = false } = {}) {
+    const valid = batchId && getBatchById(batchId) ? batchId : null;
+    const prev = state.activeBatchId;
+    state.activeBatchId = valid;
+    persistActiveBatchId();
+    if (valid && prev !== valid) {
+      elSortBatchOpt.style.display = "";
+      state.filters.sort = "batch_order";
+      elSort.value = "batch_order";
+    } else if (!valid) {
+      elSortBatchOpt.style.display = "none";
+      if (state.filters.sort === "batch_order") {
+        state.filters.sort = "az";
+        elSort.value = "az";
+      }
+    }
+    if (valid && autoSelectFirst) {
+      const b = getBatchById(valid);
+      if (b && b.entries.length > 0 && !b.entries.includes(state.selectedSlug)) {
+        const firstUnread = b.entries.find((s) => !isEntryDone(getRecord(s))) || b.entries[0];
+        if (firstUnread && state.entriesBySlug.has(firstUnread)) {
+          selectEntry(firstUnread, { pushHistory: true, skipRender: true });
+        }
+      }
+    }
+    if (state.selectedSlug) syncUrlToEntry(state.selectedSlug);
+    renderAll({ preserveScroll: false });
+  }
+
+  function addEntryToBatch(batchId, slug) {
+    const b = getBatchById(batchId);
+    const resolved = resolveSlug(slug);
+    if (!b || !state.entriesBySlug.has(resolved)) return false;
+    if (b.entries.includes(resolved)) return false;
+    b.entries.push(resolved);
+    b.updated_at = isoNow();
+    state.batches.updated_at = isoNow();
+    state.dirtyBatchIds.add(batchId);
+    state.deletedBatchIds.delete(batchId);
+    persistBatchDraft();
+    renderAll({ preserveScroll: true });
+    return true;
+  }
+
+  function removeEntryFromBatch(batchId, slug) {
+    const b = getBatchById(batchId);
+    const resolved = resolveSlug(slug);
+    if (!b) return false;
+    const before = b.entries.length;
+    b.entries = b.entries.filter((s) => resolveSlug(s) !== resolved);
+    if (b.entries.length === before) return false;
+    b.updated_at = isoNow();
+    state.batches.updated_at = isoNow();
+    state.dirtyBatchIds.add(batchId);
+    persistBatchDraft();
+    renderAll({ preserveScroll: true });
+    return true;
+  }
+
+  function createBatch(name, scope, initialEntries = []) {
+    const now = isoNow();
+    const id = slugifyBatchId(name);
+    const batch = {
+      id,
+      name: name.trim(),
+      scope: (scope || "").trim(),
+      created_at: now,
+      updated_at: now,
+      entries: normalizeBatchEntries(initialEntries),
+    };
+    state.batches.batches.push(batch);
+    state.batches.updated_at = now;
+    state.dirtyBatchIds.add(id);
+    state.deletedBatchIds.delete(id);
+    persistBatchDraft();
+    return batch;
+  }
+
+  function updateBatchMeta(batchId, name, scope) {
+    const b = getBatchById(batchId);
+    if (!b) return;
+    b.name = name.trim();
+    b.scope = (scope || "").trim();
+    b.updated_at = isoNow();
+    state.batches.updated_at = isoNow();
+    state.dirtyBatchIds.add(batchId);
+    persistBatchDraft();
+    renderAll({ preserveScroll: true });
+  }
+
+  function deleteBatch(batchId) {
+    state.batches.batches = (state.batches.batches || []).filter((b) => b.id !== batchId);
+    state.batches.updated_at = isoNow();
+    state.dirtyBatchIds.delete(batchId);
+    state.deletedBatchIds.add(batchId);
+    if (state.activeBatchId === batchId) {
+      setActiveBatch(null);
+    }
+    persistBatchDraft();
+    renderAll({ preserveScroll: false });
+  }
+
+  function mergeBatchesStates(remote, local, dirtyIds, deletedIds) {
+    const mergedList = clone((remote && Array.isArray(remote.batches)) ? remote.batches : [])
+      .filter((b) => !deletedIds.has(b.id));
+    for (const id of dirtyIds) {
+      const loc = (local.batches || []).find((b) => b.id === id);
+      if (!loc) continue;
+      const idx = mergedList.findIndex((b) => b.id === id);
+      if (idx >= 0) {
+        mergedList[idx] = clone(loc);
+      } else {
+        mergedList.push(clone(loc));
+      }
+    }
+    return {
+      schema_version: 1,
+      updated_at: isoNow(),
+      batches: mergedList,
+    };
+  }
+
+  function hasAnyUnsavedChanges() {
+    return state.dirtySlugs.size > 0 || state.dirtyBatchIds.size > 0 || state.deletedBatchIds.size > 0;
   }
 
   // ---------- Review Record Helpers ----------
@@ -1540,6 +2030,28 @@
     }
   }
 
+  async function fetchGithubBatchesWithSha() {
+    try {
+      const res = await ghFetch(`/contents/core/wiki_batches.json?ref=main`, {
+        headers: { Accept: "application/vnd.github+json" },
+      });
+      const meta = await res.json();
+      const sha = meta.sha;
+      let contentObj;
+      if (meta.content) {
+        contentObj = JSON.parse(base64ToUtf8(meta.content));
+      } else {
+        contentObj = await fetchGithubRawJson("core/wiki_batches.json", "main");
+      }
+      return { data: contentObj, sha };
+    } catch (err) {
+      if (err.status === 404) {
+        return { data: { schema_version: 1, updated_at: "", batches: [] }, sha: null };
+      }
+      throw err;
+    }
+  }
+
   async function loadBranches() {
     try {
       const res = await ghFetch(`/branches?per_page=100`, {
@@ -1556,6 +2068,42 @@
     }
   }
 
+  function applyLoadedBatches(batchesData, sha = null) {
+    state.remoteBatches = (batchesData && Array.isArray(batchesData.batches))
+      ? clone(batchesData)
+      : { schema_version: 1, updated_at: "", batches: [] };
+    state.remoteBatchesSha = sha;
+    state.batches = clone(state.remoteBatches);
+    loadBatchDraftOverlay();
+
+    // Restore deep-linked ?batch=<id> or saved active batch
+    let desired = state.initialBatchId;
+    state.initialBatchId = null;
+    if (!desired) {
+      try { desired = localStorage.getItem(activeBatchKey()) || null; } catch {}
+    }
+    if (desired && getBatchById(desired)) {
+      state.activeBatchId = desired;
+      elSortBatchOpt.style.display = "";
+      state.filters.sort = "batch_order";
+      elSort.value = "batch_order";
+      const b = getBatchById(desired);
+      if (b && b.entries.length > 0 && !state._hadInitialEntry && !b.entries.includes(state.selectedSlug)) {
+        const firstUnread = b.entries.find((s) => !isEntryDone(getRecord(s))) || b.entries[0];
+        if (firstUnread && state.entriesBySlug.has(firstUnread)) {
+          selectEntry(firstUnread, { pushHistory: false, skipRender: true });
+        }
+      }
+    } else {
+      state.activeBatchId = null;
+      elSortBatchOpt.style.display = "none";
+      if (state.filters.sort === "batch_order") {
+        state.filters.sort = "az";
+        elSort.value = "az";
+      }
+    }
+  }
+
   async function connectAndLoadFromGithub(silent = false) {
     if (!state.token || !state.repo) {
       setConnStatus("disconnected", "Not connected");
@@ -1564,9 +2112,10 @@
     setConnStatus("loading", "Connecting…");
     try {
       await loadBranches();
-      const [bundle, revPack] = await Promise.all([
+      const [bundle, revPack, batchPack] = await Promise.all([
         fetchGithubRawJson("core/wiki_bundle.json", state.branch),
         fetchGithubReviewWithSha(),
+        fetchGithubBatchesWithSha(),
       ]);
       state.mode = "github";
       applyLoadedBundle(bundle);
@@ -1574,6 +2123,7 @@
       state.remoteReviewSha = revPack.sha;
       state.review = clone(state.remoteReview);
       loadDraftOverlay();
+      applyLoadedBatches(batchPack.data, batchPack.sha);
       setConnStatus("connected", `GitHub · ${state.branch}`);
       checkAppVersion(bundle);
       renderAll();
@@ -1585,42 +2135,81 @@
   }
 
   async function saveReviewToGithub() {
-    if (state.mode !== "github" || state.saving || state.dirtySlugs.size === 0) return;
+    if (state.mode !== "github" || state.saving || !hasAnyUnsavedChanges()) return;
     state.saving = true;
     updateSaveButton();
+    const savedParts = [];
+    let lastCommitUrl = "";
+    let lastShortSha = "";
     try {
-      const latest = await fetchGithubReviewWithSha();
-      const merged = mergeReviewStates(latest.data, state.review, state.dirtySlugs);
-      const changedCount = state.dirtySlugs.size;
-      const pendingCount = Object.values(merged.entries).filter((r) => r && r.pending_sync).length;
-      const msg = `Wiki review update: ${changedCount} ${changedCount === 1 ? "entry" : "entries"} (${pendingCount} pending mentor sync)`;
-      const bodyObj = {
-        message: msg,
-        branch: "main",
-        content: utf8ToBase64(JSON.stringify(merged, null, 2) + "\n"),
-      };
-      if (latest.sha) bodyObj.sha = latest.sha;
+      if (state.dirtySlugs.size > 0) {
+        const latest = await fetchGithubReviewWithSha();
+        const merged = mergeReviewStates(latest.data, state.review, state.dirtySlugs);
+        const changedCount = state.dirtySlugs.size;
+        const pendingCount = Object.values(merged.entries).filter((r) => r && r.pending_sync).length;
+        const msg = `Wiki review update: ${changedCount} ${changedCount === 1 ? "entry" : "entries"} (${pendingCount} pending mentor sync)`;
+        const bodyObj = {
+          message: msg,
+          branch: "main",
+          content: utf8ToBase64(JSON.stringify(merged, null, 2) + "\n"),
+        };
+        if (latest.sha) bodyObj.sha = latest.sha;
 
-      const res = await ghFetch(`/contents/core/wiki_review.json`, {
-        method: "PUT",
-        headers: {
-          Accept: "application/vnd.github+json",
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(bodyObj),
-      });
-      const result = await res.json();
-      state.remoteReview = clone(merged);
-      state.remoteReviewSha = result.content?.sha || null;
-      state.review = clone(merged);
-      clearDraft();
+        const res = await ghFetch(`/contents/core/wiki_review.json`, {
+          method: "PUT",
+          headers: {
+            Accept: "application/vnd.github+json",
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(bodyObj),
+        });
+        const result = await res.json();
+        state.remoteReview = clone(merged);
+        state.remoteReviewSha = result.content?.sha || null;
+        state.review = clone(merged);
+        clearDraft();
+        savedParts.push(`${changedCount} review ${changedCount === 1 ? "entry" : "entries"}`);
+        lastCommitUrl = result.commit?.html_url || "";
+        lastShortSha = (result.commit?.sha || "").slice(0, 7);
+      }
+
+      const batchChangeCount = state.dirtyBatchIds.size + state.deletedBatchIds.size;
+      if (batchChangeCount > 0) {
+        const latestB = await fetchGithubBatchesWithSha();
+        const mergedB = mergeBatchesStates(latestB.data, state.batches, state.dirtyBatchIds, state.deletedBatchIds);
+        const msgB = `Wiki batches update: ${batchChangeCount} ${batchChangeCount === 1 ? "batch" : "batches"} (${mergedB.batches.length} total)`;
+        const bodyB = {
+          message: msgB,
+          branch: "main",
+          content: utf8ToBase64(JSON.stringify(mergedB, null, 2) + "\n"),
+        };
+        if (latestB.sha) bodyB.sha = latestB.sha;
+
+        const resB = await ghFetch(`/contents/core/wiki_batches.json`, {
+          method: "PUT",
+          headers: {
+            Accept: "application/vnd.github+json",
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(bodyB),
+        });
+        const resultB = await resB.json();
+        state.remoteBatches = clone(mergedB);
+        state.remoteBatchesSha = resultB.content?.sha || null;
+        state.batches = clone(mergedB);
+        normalizeAllBatches();
+        clearBatchDraft();
+        savedParts.push(`${batchChangeCount} ${batchChangeCount === 1 ? "batch" : "batches"}`);
+        lastCommitUrl = resultB.commit?.html_url || lastCommitUrl;
+        lastShortSha = (resultB.commit?.sha || "").slice(0, 7) || lastShortSha;
+      }
+
       renderAll({ preserveScroll: true });
-      const commitUrl = result.commit?.html_url;
-      const shortSha = (result.commit?.sha || "").slice(0, 7);
+      const summary = savedParts.join(" + ");
       showToast(
-        commitUrl
-          ? `Saved to main (<a href="${escHtml(commitUrl)}" target="_blank" rel="noopener">${escHtml(shortSha)}</a>)`
-          : `Saved ${changedCount} updates to main.`
+        lastCommitUrl
+          ? `Saved ${escHtml(summary)} to main (<a href="${escHtml(lastCommitUrl)}" target="_blank" rel="noopener">${escHtml(lastShortSha)}</a>)`
+          : `Saved ${escHtml(summary)} to main.`
       );
     } catch (err) {
       showToast(`Save failed: ${escHtml(err.message)}`, 6000);
@@ -1662,11 +2251,17 @@
         const revRes = await fetch("../core/wiki_review.json", { cache: "no-store" });
         if (revRes.ok) review = await revRes.json();
       } catch {}
+      let batchesData = { schema_version: 1, updated_at: "", batches: [] };
+      try {
+        const batRes = await fetch("../core/wiki_batches.json", { cache: "no-store" });
+        if (batRes.ok) batchesData = await batRes.json();
+      } catch {}
       state.mode = "local";
       applyLoadedBundle(bundle);
       state.remoteReview = clone(review);
       state.review = clone(review);
       loadDraftOverlay();
+      applyLoadedBatches(batchesData, null);
       setConnStatus("local", "Local preview");
       renderAll();
       return true;
@@ -1698,6 +2293,7 @@
     elWelcomeState.style.display = "none";
     elCardShell.style.display = "flex";
     const target = resolveSlug(state.initialTargetSlug);
+    state._hadInitialEntry = !!(target && state.entriesBySlug.has(target));
     if (target && state.entriesBySlug.has(target)) {
       state.initialTargetSlug = null;
       selectEntry(target, { pushHistory: true, skipRender: true });
@@ -1739,7 +2335,7 @@
       elGhWikiTopLink.href = ghBlobUrl("wiki/INDEX.md");
     }
     if (isGh && state.branch !== "main") {
-      elBranchBannerText.textContent = `Previewing wiki from branch "${state.branch}". Any review updates still save safely to main:core/wiki_review.json.`;
+      elBranchBannerText.textContent = `Previewing wiki from branch "${state.branch}". Any review & batch updates still save safely to main.`;
       elBranchBanner.classList.add("show");
     } else {
       elBranchBanner.classList.remove("show");
@@ -1754,16 +2350,24 @@
   }
 
   function updateSaveButton() {
-    const n = state.dirtySlugs.size;
+    const revN = state.dirtySlugs.size;
+    const batN = state.dirtyBatchIds.size + state.deletedBatchIds.size;
+    const n = revN + batN;
     if (state.saving) {
       elSaveBtn.textContent = "Saving…";
       elSaveBtn.disabled = true;
       return;
     }
+    const parts = [];
+    if (revN) parts.push(`${revN} review ${revN === 1 ? "edit" : "edits"}`);
+    if (batN) parts.push(`${batN} batch ${batN === 1 ? "change" : "changes"}`);
     if (state.mode === "github") {
       elSaveBtn.textContent = `Save to GitHub (${n})`;
       elSaveBtn.disabled = n === 0;
       elSaveBtn.className = n > 0 ? "btn-amber" : "btn-primary";
+      elSaveBtn.title = parts.length
+        ? `Commit ${parts.join(" + ")} to main (Ctrl/Cmd+S)`
+        : "Commit local edits to main:core/wiki_review.json & core/wiki_batches.json (Ctrl/Cmd+S)";
     } else {
       elSaveBtn.textContent = n > 0 ? `Unsaved local (${n})` : "Local mode";
       elSaveBtn.disabled = true;
@@ -1878,17 +2482,75 @@
     return "badge-neutral";
   }
 
-  // ---------- Filtering & Sorting ----------
+  // ---------- Batch Sidebar Controls, Filtering & Sorting ----------
+  function renderBatchControls() {
+    if (!state.bundle) return;
+    const totalAll = (state.bundle.entries || []).length;
+    const allBatches = state.batches?.batches || [];
+    const active = getActiveBatch();
+
+    const opts = [`<option value="">All Wiki (${totalAll})</option>`];
+    for (const b of allBatches) {
+      const st = getBatchStats(b);
+      const sel = active && active.id === b.id ? "selected" : "";
+      opts.push(`<option value="${escHtml(b.id)}" ${sel}>Batch: ${escHtml(b.name)} (${st.done}/${st.total})</option>`);
+    }
+    elBatchSelect.innerHTML = opts.join("");
+    elBatchSelect.value = active ? active.id : "";
+    elBatchSelect.classList.toggle("in-batch", !!active);
+
+    if (active) {
+      const st = getBatchStats(active);
+      elBatchBannerTitle.textContent = `${active.name} (${st.done}/${st.total} done)`;
+      elBatchBannerScope.textContent = active.scope || "Permanent study batch — click entries to review, or follow links and add new ones.";
+      elBatchBanner.classList.add("show");
+      elSortBatchOpt.style.display = "";
+    } else {
+      elBatchBanner.classList.remove("show");
+      elSortBatchOpt.style.display = "none";
+      if (state.filters.sort === "batch_order") {
+        state.filters.sort = "az";
+        elSort.value = "az";
+      }
+    }
+  }
+
+  function batchDoneGlyph(status) {
+    if (status === "deeply-reviewed") return { glyph: "✓✓", tip: "Done — Deeply Reviewed" };
+    if (status === "understood") return { glyph: "✓", tip: "Done — Understood" };
+    if (status === "read") return { glyph: "✓", tip: "Done — Read" };
+    if (status === "skimmed") return { glyph: "◐", tip: "In progress — Skimmed" };
+    return { glyph: "○", tip: "Not done — Unread" };
+  }
+
   function computeFilteredEntries() {
     if (!state.bundle) return [];
-    const entries = state.bundle.entries || [];
+    renderBatchControls();
+    const activeBatch = getActiveBatch();
+    const batchOrderMap = new Map();
+    let entries;
+    if (activeBatch) {
+      const slugs = normalizeBatchEntries(activeBatch.entries);
+      entries = [];
+      slugs.forEach((s, idx) => {
+        const ent = state.entriesBySlug.get(s);
+        if (ent) {
+          batchOrderMap.set(s, idx);
+          entries.push(ent);
+        }
+      });
+    } else {
+      entries = state.bundle.entries || [];
+    }
     const q = state.filters.q.trim().toLowerCase();
 
-    // Update quick-pill counts across whole corpus (excluding Redirects)
-    let cUnread = 0, cNeeds = 0, cDebate = 0, cPinned = 0, cModified = 0, cPending = 0, cAudit = 0, cReviewed = 0;
+    // Update quick-pill counts scoped to current pool (All Wiki or active Batch)
+    let cUnread = 0, cNeeds = 0, cDebate = 0, cPinned = 0, cModified = 0, cPending = 0, cAudit = 0, cReviewed = 0, cDone = 0, cSkimmed = 0;
     for (const e of entries) {
       const r = getRecord(e.slug);
       if (r.status === "unread") cUnread++; else cReviewed++;
+      if (isEntryDone(r)) cDone++;
+      else if (r.status === "skimmed") cSkimmed++;
       if (r.flags.needs_review) cNeeds++;
       if (r.flags.debate_me) cDebate++;
       if (r.flags.pinned) cPinned++;
@@ -1904,7 +2566,13 @@
     $("cntModified").textContent = cModified;
     $("cntPending").textContent = cPending;
     $("cntAudit").textContent = cAudit;
-    elProgressFill.style.width = entries.length ? `${Math.round((cReviewed / entries.length) * 100)}%` : "0%";
+    if (activeBatch) {
+      elProgressFill.style.width = entries.length ? `${Math.round((cDone / entries.length) * 100)}%` : "0%";
+      elProgressBarWrap.title = `${cDone}/${entries.length} done (read/understood/deeply-reviewed) · ${cSkimmed} skimmed · ${cUnread} unread`;
+    } else {
+      elProgressFill.style.width = entries.length ? `${Math.round((cReviewed / entries.length) * 100)}%` : "0%";
+      elProgressBarWrap.title = `Entries marked skimmed/read/understood/deeply-reviewed (${cReviewed}/${entries.length})`;
+    }
 
     const out = entries.filter((e) => {
       const r = getRecord(e.slug);
@@ -1940,6 +2608,9 @@
 
     const sort = state.filters.sort;
     out.sort((a, b) => {
+      if (sort === "batch_order" && activeBatch) {
+        return (batchOrderMap.get(a.slug) ?? 99999) - (batchOrderMap.get(b.slug) ?? 99999);
+      }
       if (sort === "recent") {
         const ta = getRecord(a.slug).updated_at || "";
         const tb = getRecord(b.slug).updated_at || "";
@@ -1968,7 +2639,9 @@
     state.filteredEntries = out;
     const anyFilter = q || state.filters.quick !== "all" || state.filters.type || state.filters.branch || state.filters.domain || state.filters.status || state.filters.stance;
     elResetFilters.style.display = anyFilter ? "inline-flex" : "none";
-    elResultStats.textContent = `${out.length} of ${entries.length} · ${cReviewed} reviewed`;
+    elResultStats.textContent = activeBatch
+      ? `${out.length} of ${entries.length} in batch · ${cDone} done`
+      : `${out.length} of ${entries.length} · ${cReviewed} reviewed`;
     return out;
   }
 
@@ -1980,16 +2653,25 @@
       elEntryList.innerHTML = "";
       return;
     }
+    const activeBatch = getActiveBatch();
+    const activeSet = activeBatch ? new Set(normalizeBatchEntries(activeBatch.entries)) : null;
+    const batchOrdLookup = new Map();
+    if (activeBatch) {
+      normalizeBatchEntries(activeBatch.entries).forEach((s, i) => batchOrdLookup.set(s, i + 1));
+    }
     const q = state.filters.q.trim().toLowerCase();
     const matchedRedirects = q
       ? (state.bundle.redirects || []).filter((rd) =>
           state.entriesBySlug.has(rd.target_slug) &&
+          (!activeSet || activeSet.has(rd.target_slug)) &&
           (rd.title.toLowerCase().includes(q) || rd.target_title.toLowerCase().includes(q))
         )
       : [];
 
     if (list.length === 0 && matchedRedirects.length === 0) {
-      elEntryList.innerHTML = `<div style="padding:28px 14px;text-align:center;color:var(--text-faint);font-size:13px;">No entries match these filters.</div>`;
+      elEntryList.innerHTML = activeBatch && activeBatch.entries.length === 0
+        ? `<div style="padding:28px 14px;text-align:center;color:var(--text-faint);font-size:13px;">This batch has no entries yet. Browse entries and click <strong>+ Add to Batch</strong>.</div>`
+        : `<div style="padding:28px 14px;text-align:center;color:var(--text-faint);font-size:13px;">No entries match these filters.</div>`;
       return;
     }
 
@@ -2006,6 +2688,7 @@
     const html = list.map((e) => {
       const r = getRecord(e.slug);
       const selected = e.slug === state.selectedSlug ? "selected" : "";
+      const doneCls = activeBatch && isEntryDone(r) ? "batch-done" : "";
       const effPos = getEffectiveStanceField(e, r, "position");
       const flags = [];
       if (r.flags.pinned) flags.push(`<span title="Pinned">★</span>`);
@@ -2019,13 +2702,28 @@
       const etype = e.entry_type || "Concept";
       const typeBadge = `<span class="badge ${entryTypeBadgeClass(etype)}" style="padding:0 5px;font-size:9.5px;">${escHtml(etype)}</span>`;
 
-      return `<div class="entry-row ${selected}" data-slug="${escHtml(e.slug)}">
+      let leadMark;
+      if (activeBatch) {
+        const dg = batchDoneGlyph(r.status);
+        leadMark = `<span class="done-mark ${escHtml(r.status)}" title="${escHtml(dg.tip)}">${dg.glyph}</span>`;
+      } else {
+        leadMark = `<span class="status-dot ${escHtml(r.status)}" title="Review: ${escHtml(r.status)}"></span>`;
+      }
+      const ordHtml = activeBatch && state.filters.sort === "batch_order"
+        ? `<span class="batch-ord">#${batchOrdLookup.get(e.slug) || ""}</span>`
+        : "";
+      const removeBtn = activeBatch
+        ? `<button class="row-remove-batch" data-remove-slug="${escHtml(e.slug)}" title="Remove from this batch">×</button>`
+        : "";
+
+      return `<div class="entry-row ${selected} ${doneCls}" data-slug="${escHtml(e.slug)}">
         <div class="entry-row-top">
-          <span class="status-dot ${escHtml(r.status)}" title="Review: ${escHtml(r.status)}"></span>
+          ${leadMark}
+          ${ordHtml}
           <span class="entry-row-title">${escHtml(e.title)}</span>
-          ${modBadge}${auditBadge}${syncDot}
+          ${modBadge}${auditBadge}${syncDot}${removeBtn}
         </div>
-        <div class="entry-row-sub">
+        <div class="entry-row-sub" ${activeBatch ? 'style="padding-left:26px;"' : ""}>
           ${typeBadge}
           <span>${escHtml(e.domain_id)}</span>
           ${posBadge}
@@ -2202,6 +2900,67 @@
 
     const auditSectionHtml = renderAuditSection(e, r);
 
+    // Batch context strip & multi-batch membership popover
+    const allBatches = state.batches?.batches || [];
+    const activeBatch = getActiveBatch();
+    const memberCount = allBatches.filter((b) => (b.entries || []).includes(e.slug)).length;
+    const batchMenuHtml = `
+      <div class="batch-menu-wrap">
+        <button class="btn-sm" id="cardBatchesBtn" title="Add or remove this entry from any permanent batch">
+          Batches${memberCount ? ` (${memberCount})` : ""} ▾
+        </button>
+        <div class="batch-popover" id="cardBatchPopover">
+          <div class="batch-pop-title">Batch Membership</div>
+          <div class="batch-pop-list">
+            ${allBatches.length
+              ? allBatches.map((b) => {
+                  const has = (b.entries || []).includes(e.slug);
+                  return `<label class="batch-pop-item">
+                    <input type="checkbox" class="card-batch-chk" data-bid="${escHtml(b.id)}" ${has ? "checked" : ""}>
+                    <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${escHtml(b.name)}">${escHtml(b.name)}</span>
+                    <span class="cnt">${(b.entries || []).length}</span>
+                  </label>`;
+                }).join("")
+              : `<div style="padding:8px 6px;font-size:12px;color:var(--text-faint);">No batches yet.</div>`}
+          </div>
+          <button class="btn-sm btn-primary" id="cardNewBatchBtn" style="margin-top:4px;justify-content:center;">+ New Batch with This Entry</button>
+        </div>
+      </div>`;
+
+    let batchStripHtml = "";
+    if (activeBatch) {
+      const batchList = state.filteredEntries || [];
+      const inActive = (activeBatch.entries || []).includes(e.slug);
+      if (inActive) {
+        const posInFiltered = batchList.findIndex((x) => x.slug === e.slug);
+        const ordInBatch = activeBatch.entries.indexOf(e.slug) + 1;
+        const prevItem = posInFiltered > 0 ? batchList[posInFiltered - 1] : null;
+        const nextItem = posInFiltered >= 0 && posInFiltered < batchList.length - 1 ? batchList[posInFiltered + 1] : null;
+        batchStripHtml = `
+          <div class="batch-card-strip" id="batchCardStrip">
+            <div class="batch-strip-left">
+              <strong style="color:var(--accent);">Batch: ${escHtml(activeBatch.name)}</strong>
+              <span class="badge badge-accent badge-mono">#${ordInBatch} of ${activeBatch.entries.length}</span>
+            </div>
+            <div class="batch-strip-right">
+              <button class="btn-sm" id="batchPrevBtn" ${prevItem ? `data-slug="${escHtml(prevItem.slug)}"` : "disabled"} title="Previous entry in batch">← Prev</button>
+              <button class="btn-sm" id="batchNextBtn" ${nextItem ? `data-slug="${escHtml(nextItem.slug)}"` : "disabled"} title="Next entry in batch">Next →</button>
+              <button class="btn-sm btn-ghost" id="batchRemoveCurrentBtn" style="color:var(--red);" title="Remove this entry from ${escHtml(activeBatch.name)}">Remove</button>
+            </div>
+          </div>`;
+      } else {
+        batchStripHtml = `
+          <div class="batch-card-strip outside" id="batchCardStrip">
+            <div class="batch-strip-left">
+              <span>Outside active batch <strong>${escHtml(activeBatch.name)}</strong> — full review still works here.</span>
+            </div>
+            <div class="batch-strip-right">
+              <button class="btn-sm btn-primary" id="batchAddCurrentBtn">+ Add to "${escHtml(activeBatch.name)}"</button>
+            </div>
+          </div>`;
+      }
+    }
+
     elCardShell.innerHTML = `
       <div class="nav-bar">
         <div class="nav-left">
@@ -2210,9 +2969,12 @@
         </div>
         <div class="nav-right">
           ${pendingBanner}
+          ${batchMenuHtml}
           <a href="${escHtml(sourceGhUrl)}" target="_blank" rel="noopener noreferrer" class="gh-link" style="font-size:12px;">View in GitHub Wiki ↗</a>
         </div>
       </div>
+
+      ${batchStripHtml}
 
       <article class="card">
         <div class="card-header">
@@ -2361,6 +3123,64 @@
     const fwdBtn = $("navFwdBtn");
     if (backBtn) backBtn.onclick = navigateBack;
     if (fwdBtn) fwdBtn.onclick = navigateForward;
+
+    // Card batch controls (Prev/Next/Add/Remove + multi-batch popover)
+    const batchPrevBtn = $("batchPrevBtn");
+    if (batchPrevBtn && batchPrevBtn.dataset.slug) {
+      batchPrevBtn.onclick = () => selectEntry(batchPrevBtn.dataset.slug, { pushHistory: true });
+    }
+    const batchNextBtn = $("batchNextBtn");
+    if (batchNextBtn && batchNextBtn.dataset.slug) {
+      batchNextBtn.onclick = () => selectEntry(batchNextBtn.dataset.slug, { pushHistory: true });
+    }
+    const batchAddCurBtn = $("batchAddCurrentBtn");
+    if (batchAddCurBtn) {
+      batchAddCurBtn.onclick = () => {
+        const b = getActiveBatch();
+        if (b && addEntryToBatch(b.id, slug)) {
+          showToast(`Added to <strong>${escHtml(b.name)}</strong>.`);
+        }
+      };
+    }
+    const batchRemCurBtn = $("batchRemoveCurrentBtn");
+    if (batchRemCurBtn) {
+      batchRemCurBtn.onclick = () => {
+        const b = getActiveBatch();
+        if (b && removeEntryFromBatch(b.id, slug)) {
+          showToast(`Removed from <strong>${escHtml(b.name)}</strong>.`);
+        }
+      };
+    }
+    const cardBatchesBtn = $("cardBatchesBtn");
+    const cardBatchPop = $("cardBatchPopover");
+    if (cardBatchesBtn && cardBatchPop) {
+      cardBatchesBtn.onclick = (ev) => {
+        ev.stopPropagation();
+        cardBatchPop.classList.toggle("open");
+      };
+      cardBatchPop.onclick = (ev) => ev.stopPropagation();
+      cardBatchPop.querySelectorAll(".card-batch-chk").forEach((cb) => {
+        cb.onchange = () => {
+          const bid = cb.dataset.bid;
+          const b = getBatchById(bid);
+          if (!b) return;
+          if (cb.checked) {
+            addEntryToBatch(bid, slug);
+            showToast(`Added to <strong>${escHtml(b.name)}</strong>.`);
+          } else {
+            removeEntryFromBatch(bid, slug);
+            showToast(`Removed from <strong>${escHtml(b.name)}</strong>.`);
+          }
+        };
+      });
+      const cardNewBatchBtn = $("cardNewBatchBtn");
+      if (cardNewBatchBtn) {
+        cardNewBatchBtn.onclick = () => {
+          cardBatchPop.classList.remove("open");
+          openBatchModal(null, { offerIncludeCurrent: true });
+        };
+      }
+    }
 
     const dismissModBtn = $("dismissModBtn");
     if (dismissModBtn) {
@@ -2539,6 +3359,8 @@
     try {
       const u = new URL(location.href);
       u.searchParams.set("entry", slug);
+      if (state.activeBatchId) u.searchParams.set("batch", state.activeBatchId);
+      else u.searchParams.delete("batch");
       u.hash = "";
       history.replaceState(null, "", u.toString());
     } catch {}
@@ -2573,8 +3395,90 @@
     selectEntry(state.history[state.historyIdx], { pushHistory: false });
   }
 
+  // ---------- Batch Create / Edit Modal ----------
+  function openBatchModal(editId = null, { offerIncludeCurrent = false } = {}) {
+    state.editingBatchId = editId;
+    const isEdit = !!(editId && getBatchById(editId));
+    const b = isEdit ? getBatchById(editId) : null;
+    $("batchModalTitle").textContent = isEdit ? "Edit Batch" : "New Review Batch";
+    $("batchNameInput").value = isEdit ? b.name : "";
+    $("batchScopeInput").value = isEdit ? (b.scope || "") : "";
+    $("deleteBatchBtn").style.display = isEdit ? "inline-flex" : "none";
+    const curEnt = state.selectedSlug ? state.entriesBySlug.get(state.selectedSlug) : null;
+    const showInc = !isEdit && curEnt && (offerIncludeCurrent || true);
+    $("batchIncludeCurrentWrap").style.display = showInc ? "inline-flex" : "none";
+    if (showInc) {
+      $("batchIncludeCurrentChk").checked = !!offerIncludeCurrent;
+      $("batchIncludeCurrentLbl").textContent = `Include currently open entry ("${curEnt.title}")`;
+    }
+    elBatchModal.classList.add("open");
+    setTimeout(() => $("batchNameInput").focus(), 20);
+  }
+  function closeBatchModal() {
+    elBatchModal.classList.remove("open");
+    state.editingBatchId = null;
+  }
+
   // ---------- Global Event Wiring ----------
+  document.addEventListener("click", () => {
+    const pop = $("cardBatchPopover");
+    if (pop) pop.classList.remove("open");
+  });
+
+  elBatchSelect.onchange = () => {
+    const bid = elBatchSelect.value || null;
+    setActiveBatch(bid, { autoSelectFirst: true });
+  };
+  $("newBatchBtn").onclick = () => openBatchModal(null, { offerIncludeCurrent: false });
+  $("editBatchBtn").onclick = () => {
+    if (state.activeBatchId) openBatchModal(state.activeBatchId);
+  };
+  $("exitBatchBtn").onclick = () => setActiveBatch(null);
+  $("cancelBatchBtn").onclick = closeBatchModal;
+  elBatchModal.onclick = (ev) => { if (ev.target === elBatchModal) closeBatchModal(); };
+
+  $("saveBatchModalBtn").onclick = () => {
+    const name = $("batchNameInput").value.trim();
+    const scope = $("batchScopeInput").value.trim();
+    if (!name) {
+      showToast("Please enter a batch name.");
+      $("batchNameInput").focus();
+      return;
+    }
+    if (state.editingBatchId) {
+      updateBatchMeta(state.editingBatchId, name, scope);
+      closeBatchModal();
+      showToast(`Updated batch <strong>${escHtml(name)}</strong>.`);
+    } else {
+      const inc = $("batchIncludeCurrentChk").checked && state.selectedSlug ? [state.selectedSlug] : [];
+      const created = createBatch(name, scope, inc);
+      closeBatchModal();
+      setActiveBatch(created.id, { autoSelectFirst: false });
+      showToast(`Created batch <strong>${escHtml(created.name)}</strong>.`);
+    }
+  };
+
+  $("deleteBatchBtn").onclick = () => {
+    if (!state.editingBatchId) return;
+    const b = getBatchById(state.editingBatchId);
+    if (!b) return;
+    if (!confirm(`Delete permanent batch "${b.name}" (${b.entries.length} entries)? Your wiki reviews and notes will NOT be affected.`)) return;
+    deleteBatch(b.id);
+    closeBatchModal();
+    showToast(`Deleted batch <strong>${escHtml(b.name)}</strong>.`);
+  };
+
   elEntryList.onclick = (ev) => {
+    const remBtn = ev.target.closest(".row-remove-batch");
+    if (remBtn && remBtn.dataset.removeSlug) {
+      ev.stopPropagation();
+      const b = getActiveBatch();
+      if (b && removeEntryFromBatch(b.id, remBtn.dataset.removeSlug)) {
+        const ent = state.entriesBySlug.get(remBtn.dataset.removeSlug);
+        showToast(`Removed <strong>${escHtml(ent?.title || remBtn.dataset.removeSlug)}</strong> from ${escHtml(b.name)}.`);
+      }
+      return;
+    }
     const rrow = ev.target.closest(".redirect-row");
     if (rrow && rrow.dataset.redirectTarget) {
       const tgt = rrow.dataset.redirectTarget;
@@ -2685,6 +3589,7 @@
       state.mode = "local";
       applyLoadedBundle(bundle);
       loadDraftOverlay();
+      loadBatchDraftOverlay();
       setConnStatus("local", "Local file");
       closeModal();
       renderAll();
@@ -2724,6 +3629,37 @@
     showToast("Exported <code>wiki_review.json</code>.");
   };
 
+  $("importBatchesBtn").onclick = () => $("batchesFileInput").click();
+  $("batchesFileInput").onchange = async (ev) => {
+    const file = ev.target.files?.[0];
+    if (!file) return;
+    try {
+      const imported = JSON.parse(await file.text());
+      if (!imported || !Array.isArray(imported.batches)) throw new Error("Missing batches array");
+      state.batches = imported;
+      normalizeAllBatches();
+      for (const b of state.batches.batches) state.dirtyBatchIds.add(b.id);
+      persistBatchDraft();
+      renderAll();
+      closeModal();
+      showToast(`Imported ${state.batches.batches.length} batches.`);
+    } catch (err) {
+      showToast(`Invalid batches JSON: ${escHtml(err.message)}`, 5000);
+    }
+    ev.target.value = "";
+  };
+
+  $("exportBatchesBtn").onclick = () => {
+    const blob = new Blob([JSON.stringify(state.batches, null, 2) + "\n"], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "wiki_batches.json";
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("Exported <code>wiki_batches.json</code>.");
+  };
+
   // Keyboard shortcuts
   document.addEventListener("keydown", (ev) => {
     const tag = (ev.target?.tagName || "").toLowerCase();
@@ -2731,12 +3667,14 @@
 
     if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === "s") {
       ev.preventDefault();
-      if (state.mode === "github" && state.dirtySlugs.size > 0) saveReviewToGithub();
+      if (state.mode === "github" && hasAnyUnsavedChanges()) saveReviewToGithub();
       return;
     }
-    if (ev.key === "Escape" && elSettingsModal.classList.contains("open")) {
-      closeModal();
-      return;
+    if (ev.key === "Escape") {
+      if (elBatchModal.classList.contains("open")) { closeBatchModal(); return; }
+      if (elSettingsModal.classList.contains("open")) { closeModal(); return; }
+      const pop = $("cardBatchPopover");
+      if (pop && pop.classList.contains("open")) { pop.classList.remove("open"); return; }
     }
     if (ev.altKey && ev.key === "ArrowLeft") {
       ev.preventDefault();
@@ -2770,7 +3708,7 @@
   });
 
   window.addEventListener("beforeunload", (ev) => {
-    if (state.dirtySlugs.size > 0) {
+    if (hasAnyUnsavedChanges()) {
       ev.preventDefault();
       ev.returnValue = "";
     }
@@ -2786,6 +3724,8 @@
       } else if (location.hash && location.hash.startsWith("#entry-")) {
         state.initialTargetSlug = decodeURIComponent(location.hash.slice(7));
       }
+      const batchParam = (params.get("batch") || "").trim();
+      if (batchParam) state.initialBatchId = batchParam;
       const branchParam = (params.get("branch") || "").trim();
       if (branchParam) state.branch = branchParam;
       const repoParam = (params.get("repo") || "").trim();
