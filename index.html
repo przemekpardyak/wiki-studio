@@ -553,18 +553,74 @@
     text-decoration: none;
     border-bottom: 1px dashed var(--accent);
     padding-bottom: 0.5px;
-    display: inline-flex;
-    align-items: baseline;
-    gap: 4px;
     cursor: pointer;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  a.wiki-link.reviewed-read {
+    border-bottom: 1px solid color-mix(in srgb, var(--blue) 55%, transparent);
+  }
+  a.wiki-link.reviewed-understood {
+    border-bottom: 1px solid color-mix(in srgb, var(--teal) 65%, transparent);
+  }
+  a.wiki-link.reviewed-deep {
+    border-bottom: 1px solid color-mix(in srgb, var(--green) 70%, transparent);
   }
   a.wiki-link:hover { background: var(--accent-soft); border-bottom-style: solid; border-radius: 3px; }
-  .inline-dot {
-    display: inline-block;
-    width: 6px; height: 6px; border-radius: 50%;
-    vertical-align: middle;
-    margin-right: 1px;
+  .rev-mark {
+    font-size: 0.7em;
+    font-weight: 700;
+    line-height: 1;
+    margin-left: 2px;
+    vertical-align: super;
+    opacity: 0.82;
+    pointer-events: none;
   }
+  .rev-mark.rev-read { color: var(--text-muted); }
+  .rev-mark.rev-understood { color: var(--teal); }
+  .rev-mark.rev-deep { color: var(--green); }
+  .redirect-row {
+    padding: 7px 10px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    border: 1px dashed var(--border-strong);
+    background: var(--surface-2);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-bottom: 4px;
+    transition: background 0.1s, border-color 0.1s;
+  }
+  .redirect-row:hover { background: var(--accent-soft); border-color: var(--accent); }
+  .modified-notice {
+    margin-top: 14px;
+    padding: 11px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--amber-bg);
+    border: 1px solid var(--amber-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 13px;
+  }
+  .btn-link {
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    padding: 5px 10px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  .btn-link:hover { background: var(--surface-hover); border-color: var(--accent); color: var(--accent); }
   a.gh-link, a.ext-link {
     color: var(--accent);
     text-decoration: none;
@@ -851,7 +907,7 @@
 <header class="topbar">
   <div class="brand">
     <span class="brand-title">Wiki Studio</span>
-    <span class="brand-sub" id="versionLabel">v1.3.0</span>
+    <span class="brand-sub" id="versionLabel">v1.4.0</span>
   </div>
   <span class="conn-pill" id="connPill" title="Connection status">
     <span class="conn-dot"></span>
@@ -863,6 +919,7 @@
       <label for="branchSelect">Branch:</label>
       <select id="branchSelect" title="Switch wiki branch (review saves always go to main)"></select>
     </div>
+    <a id="ghWikiTopLink" class="btn-link" href="#" target="_blank" rel="noopener noreferrer" style="display:none;" title="Open full Wiki Index on GitHub">GitHub Wiki ↗</a>
     <button id="pullBtn" title="Pull latest wiki bundle and review state from GitHub" style="display:none;">↻ Pull</button>
     <button id="saveBtn" class="btn-primary" disabled title="Commit local edits to main:core/wiki_review.json (Ctrl/Cmd+S)">Save to GitHub (0)</button>
     <button id="themeBtn" class="btn-ghost" style="font-size:15px;padding:4px 9px;" title="Toggle light/dark theme">◐</button>
@@ -888,7 +945,7 @@
     <div class="sidebar-controls">
       <div class="search-wrap">
         <span class="search-icon">⌕</span>
-        <input type="text" id="searchInput" placeholder="Search entries… (press /)" autocomplete="off">
+        <input type="text" id="searchInput" placeholder="Search entries or aliases… (press /)" autocomplete="off">
         <button class="search-clear" id="searchClearBtn" title="Clear search">×</button>
       </div>
 
@@ -898,14 +955,15 @@
         <button class="pill-btn" data-quick="needs_review">Needs Review <span class="pill-count" id="cntNeeds">0</span></button>
         <button class="pill-btn" data-quick="debate_me">Debate Me <span class="pill-count" id="cntDebate">0</span></button>
         <button class="pill-btn" data-quick="pinned">Pinned <span class="pill-count" id="cntPinned">0</span></button>
+        <button class="pill-btn amber-pill" data-quick="modified" title="Reviewed entries updated substantively since your last review">Modified <span class="pill-count" id="cntModified">0</span></button>
         <button class="pill-btn amber-pill" data-quick="pending_sync">Pending Sync <span class="pill-count" id="cntPending">0</span></button>
         <button class="pill-btn red-pill" data-quick="audit">Audit <span class="pill-count" id="cntAudit">0</span></button>
       </div>
 
       <div class="filter-grid">
         <select id="filterType" title="Filter by Entry Type"><option value="">All Types</option></select>
-        <select id="filterDomain" title="Filter by Domain"><option value="">All Domains</option></select>
-        <select id="filterCategory" title="Filter by Wiki Category"><option value="">All Categories</option></select>
+        <select id="filterBranch" title="Filter by Philosophical Branch"><option value="">All Branches</option></select>
+        <select id="filterDomain" title="Filter by Curriculum Domain"><option value="">All Domains</option></select>
         <select id="filterStatus" title="Filter by Review Status">
           <option value="">All Review Statuses</option>
           <option value="unread">Unread</option>
@@ -1010,7 +1068,7 @@
 (() => {
   "use strict";
 
-  const APP_VERSION = "1.3.0";
+  const APP_VERSION = "1.4.0";
   const DEFAULT_REPO = "";
   const LS_CONFIG = "phi_wiki_studio_cfg_v1";
   const LS_THEME = "phi_wiki_studio_theme_v1";
@@ -1051,8 +1109,8 @@
       q: "",
       quick: "all",
       type: "",
+      branch: "",
       domain: "",
-      category: "",
       status: "",
       stance: "",
       sort: "az",
@@ -1068,6 +1126,7 @@
   const elConnText = $("connText");
   const elBranchWrap = $("branchWrap");
   const elBranchSelect = $("branchSelect");
+  const elGhWikiTopLink = $("ghWikiTopLink");
   const elPullBtn = $("pullBtn");
   const elSaveBtn = $("saveBtn");
   const elThemeBtn = $("themeBtn");
@@ -1079,8 +1138,8 @@
   const elSearch = $("searchInput");
   const elSearchClear = $("searchClearBtn");
   const elFilterType = $("filterType");
+  const elFilterBranch = $("filterBranch");
   const elFilterDomain = $("filterDomain");
-  const elFilterCategory = $("filterCategory");
   const elFilterStatus = $("filterStatus");
   const elFilterStance = $("filterStance");
   const elSort = $("sortSelect");
@@ -1146,6 +1205,9 @@
 
   function ghBlobUrl(relPath) {
     const clean = relPath.replace(/^\/+/, "");
+    if (!state.repo) {
+      return `../${clean}`;
+    }
     return `https://github.com/${state.repo}/blob/${encodeURIComponent(state.branch)}/${clean}`;
   }
 
@@ -1243,6 +1305,7 @@
       comments: [],
       stance_override: {},
       audit_actions: {},
+      seen_rev: 1,
       pending_sync: false,
       dirty_fields: [],
       updated_at: "",
@@ -1263,10 +1326,24 @@
       comments: Array.isArray(raw.comments) ? raw.comments.map((c) => ({ ...c })) : [],
       stance_override: raw.stance_override ? { ...raw.stance_override } : {},
       audit_actions: raw.audit_actions ? clone(raw.audit_actions) : {},
+      seen_rev: Number.isFinite(Number(raw.seen_rev)) && Number(raw.seen_rev) >= 1 ? Number(raw.seen_rev) : 1,
       pending_sync: !!raw.pending_sync,
       dirty_fields: Array.isArray(raw.dirty_fields) ? [...raw.dirty_fields] : [],
       updated_at: raw.updated_at || "",
     };
+  }
+
+  function isRecordActive(rec) {
+    const hasFlags = !!(rec.flags.needs_review || rec.flags.debate_me || rec.flags.pinned);
+    const hasOverrides = Object.keys(rec.stance_override || {}).length > 0;
+    return rec.status !== "unread" || hasFlags || rec.refs_checked.length > 0 || rec.comments.length > 0 || hasOverrides;
+  }
+
+  function isEntryModified(entry, rec) {
+    if (!entry || !isRecordActive(rec)) return false;
+    const curRev = Number(entry.substantive_rev || 1);
+    const seenRev = Number(rec.seen_rev || 1);
+    return curRev > 1 && curRev > seenRev;
   }
 
   function getEffectiveAuditState(audit, rec) {
@@ -1348,7 +1425,11 @@
     const entry = state.entriesBySlug.get(slug);
     if (!entry) return;
     const rec = getRecord(slug);
+    const wasActive = isRecordActive(rec);
     mutatorFn(rec, entry);
+    if (!wasActive && isRecordActive(rec)) {
+      rec.seen_rev = Math.max(Number(rec.seen_rev || 1), Number(entry.substantive_rev || 1));
+    }
     recomputePendingSync(entry, rec);
     rec.updated_at = isoNow();
     if (isRecordEmpty(rec)) {
@@ -1396,6 +1477,7 @@
       }
       winner.comments = Array.from(commentMap.values()).sort((a, b) => (a.id > b.id ? 1 : -1));
       winner.audit_actions = { ...(loser.audit_actions || {}), ...(winner.audit_actions || {}) };
+      winner.seen_rev = Math.max(Number(rem.seen_rev || 1), Number(loc.seen_rev || 1));
 
       const entry = state.entriesBySlug.get(slug);
       if (entry) recomputePendingSync(entry, winner);
@@ -1649,8 +1731,13 @@
     elConnPill.className = `conn-pill ${kind}`;
     elConnText.textContent = label;
     const isGh = kind === "connected";
+    const isReady = kind === "connected" || kind === "local";
     elBranchWrap.style.display = isGh ? "inline-flex" : "none";
     elPullBtn.style.display = isGh ? "inline-flex" : "none";
+    if (elGhWikiTopLink) {
+      elGhWikiTopLink.style.display = isReady ? "inline-flex" : "none";
+      elGhWikiTopLink.href = ghBlobUrl("wiki/INDEX.md");
+    }
     if (isGh && state.branch !== "main") {
       elBranchBannerText.textContent = `Previewing wiki from branch "${state.branch}". Any review updates still save safely to main:core/wiki_review.json.`;
       elBranchBanner.classList.add("show");
@@ -1690,15 +1777,20 @@
       (bundle.types || []).map((t) => `<option value="${escHtml(t.id)}">${escHtml(t.id)} (${t.count})</option>`).join("");
     elFilterType.value = prevType;
 
+    const prevBranch = elFilterBranch.value;
+    elFilterBranch.innerHTML = `<option value="">All Branches</option>` +
+      (bundle.branches || []).map((b) => `<option value="${escHtml(b.id)}">${escHtml(b.id)} (${b.count})</option>`).join("");
+    elFilterBranch.value = prevBranch;
+
     const prevDom = elFilterDomain.value;
     elFilterDomain.innerHTML = `<option value="">All Domains</option>` +
       (bundle.domains || []).map((d) => `<option value="${escHtml(d.id)}">${escHtml(d.id)} — ${escHtml(d.name.replace(/^Domain \d+:\s*/, ""))}</option>`).join("");
     elFilterDomain.value = prevDom;
+  }
 
-    const prevCat = elFilterCategory.value;
-    elFilterCategory.innerHTML = `<option value="">All Categories</option>` +
-      (bundle.categories || []).map((c) => `<option value="${escHtml(c.file)}">${escHtml(c.label)} (${c.count})</option>`).join("");
-    elFilterCategory.value = prevCat;
+  function formatStatusLabel(status) {
+    const step = STATUS_STEPS.find((s) => s.key === status);
+    return step ? step.label : "Unread";
   }
 
   // ---------- Markdown Rendering ----------
@@ -1727,7 +1819,7 @@
         const rel = href.replace(/^\.\.\//, "");
         return `<a href="${escHtml(ghBlobUrl(rel))}" target="_blank" rel="noopener noreferrer" class="gh-link">${safeLabel} ↗</a>`;
       }
-      // Internal wiki cross-link
+      // Internal wiki cross-link (Option A: dashed if unread; solid underline + subtle superscript if reviewed + hover tooltip)
       let targetSlug = null;
       if (href.startsWith("#")) {
         targetSlug = href.slice(1);
@@ -1735,12 +1827,23 @@
         targetSlug = href.split("#")[1];
       }
       if (targetSlug && state.entriesBySlug.has(targetSlug)) {
+        const targetEntry = state.entriesBySlug.get(targetSlug);
         const rec = getRecord(targetSlug);
-        const dotColor = statusColorVar(rec.status);
-        const dotHtml = rec.status !== "unread"
-          ? `<span class="inline-dot" style="background:${dotColor}" title="Status: ${escHtml(rec.status)}"></span>`
-          : "";
-        return `<a href="#entry-${escHtml(targetSlug)}" class="wiki-link" data-slug="${escHtml(targetSlug)}">${dotHtml}${safeLabel}</a>`;
+        const effPos = getEffectiveStanceField(targetEntry, rec, "position");
+        const tip = `${formatStatusLabel(rec.status)}${effPos ? ` · ${effPos}` : ""}`;
+        let cls = "wiki-link";
+        let mark = "";
+        if (rec.status === "deeply-reviewed") {
+          cls += " reviewed-deep";
+          mark = `<sup class="rev-mark rev-deep" aria-hidden="true">✓✓</sup>`;
+        } else if (rec.status === "understood") {
+          cls += " reviewed-understood";
+          mark = `<sup class="rev-mark rev-understood" aria-hidden="true">✓</sup>`;
+        } else if (rec.status === "read" || rec.status === "skimmed") {
+          cls += " reviewed-read";
+          mark = `<sup class="rev-mark rev-read" aria-hidden="true">•</sup>`;
+        }
+        return `<a href="#entry-${escHtml(targetSlug)}" class="${cls}" data-slug="${escHtml(targetSlug)}" title="${escHtml(tip)}">${safeLabel}${mark}</a>`;
       }
       return safeLabel;
     });
@@ -1781,14 +1884,15 @@
     const entries = state.bundle.entries || [];
     const q = state.filters.q.trim().toLowerCase();
 
-    // Update quick-pill counts across whole corpus
-    let cUnread = 0, cNeeds = 0, cDebate = 0, cPinned = 0, cPending = 0, cAudit = 0, cReviewed = 0;
+    // Update quick-pill counts across whole corpus (excluding Redirects)
+    let cUnread = 0, cNeeds = 0, cDebate = 0, cPinned = 0, cModified = 0, cPending = 0, cAudit = 0, cReviewed = 0;
     for (const e of entries) {
       const r = getRecord(e.slug);
       if (r.status === "unread") cUnread++; else cReviewed++;
       if (r.flags.needs_review) cNeeds++;
       if (r.flags.debate_me) cDebate++;
       if (r.flags.pinned) cPinned++;
+      if (isEntryModified(e, r)) cModified++;
       if (r.pending_sync) cPending++;
       if (hasOpenAudit(e, r)) cAudit++;
     }
@@ -1797,6 +1901,7 @@
     $("cntNeeds").textContent = cNeeds;
     $("cntDebate").textContent = cDebate;
     $("cntPinned").textContent = cPinned;
+    $("cntModified").textContent = cModified;
     $("cntPending").textContent = cPending;
     $("cntAudit").textContent = cAudit;
     elProgressFill.style.width = entries.length ? `${Math.round((cReviewed / entries.length) * 100)}%` : "0%";
@@ -1807,12 +1912,13 @@
       if (state.filters.quick === "needs_review" && !r.flags.needs_review) return false;
       if (state.filters.quick === "debate_me" && !r.flags.debate_me) return false;
       if (state.filters.quick === "pinned" && !r.flags.pinned) return false;
+      if (state.filters.quick === "modified" && !isEntryModified(e, r)) return false;
       if (state.filters.quick === "pending_sync" && !r.pending_sync) return false;
       if (state.filters.quick === "audit" && !hasOpenAudit(e, r)) return false;
 
       if (state.filters.type && (e.entry_type || "Concept") !== state.filters.type) return false;
+      if (state.filters.branch && (e.branch || "") !== state.filters.branch) return false;
       if (state.filters.domain && e.domain_id !== state.filters.domain) return false;
-      if (state.filters.category && e.file !== state.filters.category) return false;
       if (state.filters.status && r.status !== state.filters.status) return false;
 
       const effPos = getEffectiveStanceField(e, r, "position");
@@ -1826,7 +1932,7 @@
         const commentBlob = r.comments.map((c) => c.text).join(" ");
         const auditBlob = (e.audits || []).map((a) => `${a.id} ${a.summary} ${a.question}`).join(" ");
         const aliasBlob = (e.also_known_as || []).join(" ");
-        const hay = `${e.title} ${aliasBlob} ${e.entry_type || ""} ${e.category} ${e.definition_md} ${e.elaboration_md || ""} ${e.contrast_md} ${effTake} ${effOq} ${commentBlob} ${auditBlob}`.toLowerCase();
+        const hay = `${e.title} ${aliasBlob} ${e.entry_type || ""} ${e.branch || ""} ${e.category} ${e.definition_md} ${e.elaboration_md || ""} ${e.contrast_md} ${effTake} ${effOq} ${commentBlob} ${auditBlob}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -1860,7 +1966,7 @@
     });
 
     state.filteredEntries = out;
-    const anyFilter = q || state.filters.quick !== "all" || state.filters.type || state.filters.domain || state.filters.category || state.filters.status || state.filters.stance;
+    const anyFilter = q || state.filters.quick !== "all" || state.filters.type || state.filters.branch || state.filters.domain || state.filters.status || state.filters.stance;
     elResetFilters.style.display = anyFilter ? "inline-flex" : "none";
     elResultStats.textContent = `${out.length} of ${entries.length} · ${cReviewed} reviewed`;
     return out;
@@ -1874,10 +1980,29 @@
       elEntryList.innerHTML = "";
       return;
     }
-    if (list.length === 0) {
+    const q = state.filters.q.trim().toLowerCase();
+    const matchedRedirects = q
+      ? (state.bundle.redirects || []).filter((rd) =>
+          state.entriesBySlug.has(rd.target_slug) &&
+          (rd.title.toLowerCase().includes(q) || rd.target_title.toLowerCase().includes(q))
+        )
+      : [];
+
+    if (list.length === 0 && matchedRedirects.length === 0) {
       elEntryList.innerHTML = `<div style="padding:28px 14px;text-align:center;color:var(--text-faint);font-size:13px;">No entries match these filters.</div>`;
       return;
     }
+
+    const redirectHtml = matchedRedirects.map((rd) => `
+      <div class="redirect-row" data-redirect-target="${escHtml(rd.target_slug)}" data-redirect-alias="${escHtml(rd.title)}" title="Alias redirect — click to jump to ${escHtml(rd.target_title)}">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+          <span style="font-size:13px;font-weight:600;color:var(--text-muted);">↳ ${escHtml(rd.title)}</span>
+          <span class="badge badge-neutral" style="padding:0 5px;font-size:9.5px;">Redirect</span>
+        </div>
+        <div style="font-size:11.5px;color:var(--text-faint);padding-left:14px;">See <strong>${escHtml(rd.target_title)}</strong> · non-reviewable</div>
+      </div>
+    `).join("");
+
     const html = list.map((e) => {
       const r = getRecord(e.slug);
       const selected = e.slug === state.selectedSlug ? "selected" : "";
@@ -1887,6 +2012,7 @@
       if (r.flags.needs_review) flags.push(`<span style="color:var(--amber);" title="Needs Review">⚑</span>`);
       if (r.flags.debate_me) flags.push(`<span style="color:var(--purple);" title="Debate Me">⚔</span>`);
       if (r.comments.length) flags.push(`<span title="${r.comments.length} note(s)">✎${r.comments.length}</span>`);
+      const modBadge = isEntryModified(e, r) ? `<span class="badge badge-amber" style="padding:0 5px;font-size:10px;" title="Substantively updated since your last review">Mod</span>` : "";
       const auditBadge = hasOpenAudit(e, r) ? `<span class="badge badge-red" style="padding:0 5px;font-size:10px;">Audit</span>` : "";
       const syncDot = r.pending_sync ? `<span class="badge badge-amber" style="padding:0 5px;font-size:10px;">Sync</span>` : "";
       const posBadge = effPos ? `<span class="badge ${stanceBadgeClass(effPos)}" style="padding:0 5px;font-size:10px;">${escHtml(effPos)}</span>` : "";
@@ -1897,7 +2023,7 @@
         <div class="entry-row-top">
           <span class="status-dot ${escHtml(r.status)}" title="Review: ${escHtml(r.status)}"></span>
           <span class="entry-row-title">${escHtml(e.title)}</span>
-          ${auditBadge}${syncDot}
+          ${modBadge}${auditBadge}${syncDot}
         </div>
         <div class="entry-row-sub">
           ${typeBadge}
@@ -1907,7 +2033,7 @@
         </div>
       </div>`;
     }).join("");
-    elEntryList.innerHTML = html;
+    elEntryList.innerHTML = redirectHtml + html;
     if (preserveScroll) elEntryList.scrollTop = prevTop;
   }
 
@@ -2064,6 +2190,16 @@
       ? `<span class="badge badge-amber" title="Modified fields awaiting on-demand Mentor Sync: ${escHtml(r.dirty_fields.join(", "))}">● Pending Mentor Sync (${escHtml(r.dirty_fields.join(", "))})</span>`
       : "";
 
+    const modifiedBannerHtml = isEntryModified(e, r)
+      ? `<div class="modified-notice" id="modifiedNotice">
+          <div>
+            <strong>⚠ Substantively updated</strong> (rev ${escHtml(e.substantive_rev)}${e.substantive_change?.date ? ` · ${escHtml(e.substantive_change.date)}` : ""}):
+            ${escHtml(e.substantive_change?.reason || "Core definition or content changed since your last review.")}
+          </div>
+          <button class="btn-sm btn-amber" id="dismissModBtn">✓ Dismiss Modified</button>
+        </div>`
+      : "";
+
     const auditSectionHtml = renderAuditSection(e, r);
 
     elCardShell.innerHTML = `
@@ -2074,7 +2210,7 @@
         </div>
         <div class="nav-right">
           ${pendingBanner}
-          <a href="${escHtml(sourceGhUrl)}" target="_blank" rel="noopener noreferrer" class="gh-link" style="font-size:12px;">Open on GitHub ↗</a>
+          <a href="${escHtml(sourceGhUrl)}" target="_blank" rel="noopener noreferrer" class="gh-link" style="font-size:12px;">View in GitHub Wiki ↗</a>
         </div>
       </div>
 
@@ -2094,6 +2230,8 @@
             ${r.updated_at ? `<span style="font-size:11.5px;color:var(--text-faint);margin-left:auto;">Updated ${escHtml(r.updated_at.slice(0, 10))}</span>` : ""}
           </div>
         </div>
+
+        ${modifiedBannerHtml}
 
         <div class="review-bar" style="margin-top:16px;">
           <div class="stepper" role="group" aria-label="Review progression">
@@ -2223,6 +2361,16 @@
     const fwdBtn = $("navFwdBtn");
     if (backBtn) backBtn.onclick = navigateBack;
     if (fwdBtn) fwdBtn.onclick = navigateForward;
+
+    const dismissModBtn = $("dismissModBtn");
+    if (dismissModBtn) {
+      dismissModBtn.onclick = () => {
+        mutateEntry(slug, (rec, entry) => {
+          rec.seen_rev = Number(entry.substantive_rev || 1);
+        });
+        showToast("Cleared Modified flag (save to GitHub to sync).");
+      };
+    }
 
     elCardShell.querySelectorAll(".step-btn").forEach((btn) => {
       btn.onclick = () => {
@@ -2427,6 +2575,15 @@
 
   // ---------- Global Event Wiring ----------
   elEntryList.onclick = (ev) => {
+    const rrow = ev.target.closest(".redirect-row");
+    if (rrow && rrow.dataset.redirectTarget) {
+      const tgt = rrow.dataset.redirectTarget;
+      const alias = rrow.dataset.redirectAlias || "";
+      const ent = state.entriesBySlug.get(tgt);
+      selectEntry(tgt, { pushHistory: true });
+      if (ent && alias) showToast(`Redirected: <strong>${escHtml(alias)}</strong> → <strong>${escHtml(ent.title)}</strong>`);
+      return;
+    }
     const row = ev.target.closest(".entry-row");
     if (row && row.dataset.slug) selectEntry(row.dataset.slug, { pushHistory: true });
   };
@@ -2453,19 +2610,19 @@
   };
 
   elFilterType.onchange = () => { state.filters.type = elFilterType.value; renderList(false); };
+  elFilterBranch.onchange = () => { state.filters.branch = elFilterBranch.value; renderList(false); };
   elFilterDomain.onchange = () => { state.filters.domain = elFilterDomain.value; renderList(false); };
-  elFilterCategory.onchange = () => { state.filters.category = elFilterCategory.value; renderList(false); };
   elFilterStatus.onchange = () => { state.filters.status = elFilterStatus.value; renderList(false); };
   elFilterStance.onchange = () => { state.filters.stance = elFilterStance.value; renderList(false); };
   elSort.onchange = () => { state.filters.sort = elSort.value; renderList(false); };
 
   elResetFilters.onclick = () => {
-    state.filters = { q: "", quick: "all", type: "", domain: "", category: "", status: "", stance: "", sort: state.filters.sort };
+    state.filters = { q: "", quick: "all", type: "", branch: "", domain: "", status: "", stance: "", sort: state.filters.sort };
     elSearch.value = "";
     elSearchClear.classList.remove("show");
     elFilterType.value = "";
+    elFilterBranch.value = "";
     elFilterDomain.value = "";
-    elFilterCategory.value = "";
     elFilterStatus.value = "";
     elFilterStance.value = "";
     $("quickPills").querySelectorAll(".pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.quick === "all"));
