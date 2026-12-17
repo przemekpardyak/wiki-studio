@@ -1,0 +1,2608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23274c77'/><text x='16' y='23' text-anchor='middle' font-family='Georgia,serif' font-size='20' font-weight='bold' fill='%23f6f3ec'>Φ</text></svg>">
+<title>Wiki Studio</title>
+<style>
+  :root {
+    --bg: #f6f3ec;
+    --surface: #ffffff;
+    --surface-2: #fbfaf7;
+    --surface-hover: #f2ede3;
+    --border: #e5dfd3;
+    --border-strong: #d4cbb9;
+    --text: #1c1917;
+    --text-muted: #5c564e;
+    --text-faint: #8a8277;
+    --accent: #274c77;
+    --accent-soft: #e8f0f9;
+    --accent-hover: #1d3a5c;
+    --amber: #b45309;
+    --amber-bg: #fef3c7;
+    --amber-border: #f59e0b;
+    --green: #166534;
+    --green-bg: #dcfce7;
+    --teal: #0f766e;
+    --teal-bg: #ccfbf1;
+    --blue: #1d4ed8;
+    --blue-bg: #dbeafe;
+    --sky: #0369a1;
+    --sky-bg: #e0f2fe;
+    --red: #b91c1c;
+    --red-bg: #fee2e2;
+    --purple: #6d28d9;
+    --purple-bg: #ede9fe;
+    --shadow-sm: 0 1px 2px rgba(28, 25, 23, 0.05);
+    --shadow-md: 0 6px 20px rgba(28, 25, 23, 0.08);
+    --radius: 10px;
+    --radius-sm: 6px;
+    --font-serif: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  [data-theme="dark"] {
+    --bg: #12151a;
+    --surface: #1a1e25;
+    --surface-2: #161a20;
+    --surface-hover: #232933;
+    --border: #2b323e;
+    --border-strong: #3b4454;
+    --text: #eceae4;
+    --text-muted: #a6adb8;
+    --text-faint: #757e8c;
+    --accent: #7aa2f7;
+    --accent-soft: rgba(122, 162, 247, 0.14);
+    --accent-hover: #99b8fa;
+    --amber: #fbbf24;
+    --amber-bg: rgba(245, 158, 11, 0.15);
+    --amber-border: #d97706;
+    --green: #4ade80;
+    --green-bg: rgba(34, 197, 94, 0.15);
+    --teal: #2dd4bf;
+    --teal-bg: rgba(45, 212, 191, 0.15);
+    --blue: #60a5fa;
+    --blue-bg: rgba(59, 130, 246, 0.15);
+    --sky: #38bdf8;
+    --sky-bg: rgba(56, 189, 248, 0.15);
+    --red: #f87171;
+    --red-bg: rgba(239, 68, 68, 0.15);
+    --purple: #c084fc;
+    --purple-bg: rgba(168, 85, 247, 0.15);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+    --shadow-md: 0 8px 28px rgba(0, 0, 0, 0.45);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.55;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Top Bar */
+  .topbar {
+    height: 54px;
+    flex: 0 0 auto;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    z-index: 20;
+  }
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    white-space: nowrap;
+  }
+  .brand-title {
+    font-family: var(--font-serif);
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .brand-sub {
+    font-size: 11px;
+    color: var(--text-faint);
+    font-family: var(--font-mono);
+  }
+  .conn-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 500;
+    background: var(--surface-hover);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .conn-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--text-faint);
+  }
+  .conn-pill.connected .conn-dot { background: #16a34a; }
+  .conn-pill.local .conn-dot { background: var(--sky); }
+  .conn-pill.error .conn-dot { background: var(--red); }
+
+  .topbar-spacer { flex: 1; }
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .branch-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  select, input[type="text"], input[type="password"], textarea {
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--text);
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 6px 9px;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  select:focus, input:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-soft);
+  }
+
+  button {
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    padding: 6px 11px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.12s, border-color 0.12s, color 0.12s, opacity 0.12s;
+    white-space: nowrap;
+  }
+  button:hover:not(:disabled) { background: var(--surface-hover); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  [data-theme="dark"] .btn-primary { color: #0e131b; font-weight: 600; }
+  .btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn-amber {
+    background: var(--amber);
+    border-color: var(--amber);
+    color: #fff;
+  }
+  [data-theme="dark"] .btn-amber { color: #1a1204; font-weight: 600; }
+  .btn-amber:hover:not(:disabled) { filter: brightness(1.06); }
+  .btn-ghost {
+    border-color: transparent;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 5px 8px;
+  }
+  .btn-ghost:hover:not(:disabled) { background: var(--surface-hover); color: var(--text); }
+  .btn-sm { padding: 4px 8px; font-size: 12px; }
+
+  /* Banners */
+  .banner {
+    display: none;
+    padding: 7px 16px;
+    font-size: 12.5px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .banner.show { display: flex; }
+  .banner-info { background: var(--accent-soft); color: var(--accent); }
+  .banner-amber { background: var(--amber-bg); color: var(--amber); }
+
+  /* Main Split Workspace */
+  .workspace {
+    flex: 1 1 auto;
+    display: flex;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* Left Sidebar: Wiki Browser */
+  .sidebar {
+    width: 390px;
+    min-width: 320px;
+    max-width: 44vw;
+    flex: 0 0 auto;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .sidebar-controls {
+    padding: 12px 12px 10px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: var(--surface-2);
+  }
+  .search-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .search-wrap input {
+    width: 100%;
+    padding-left: 30px;
+    padding-right: 28px;
+    background: var(--surface);
+  }
+  .search-icon {
+    position: absolute;
+    left: 9px;
+    color: var(--text-faint);
+    font-size: 13px;
+    pointer-events: none;
+  }
+  .search-clear {
+    position: absolute;
+    right: 6px;
+    border: none;
+    background: transparent;
+    color: var(--text-faint);
+    padding: 2px 5px;
+    font-size: 14px;
+    display: none;
+  }
+  .search-clear.show { display: inline-flex; }
+
+  .quick-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .pill-btn {
+    padding: 3px 8px;
+    font-size: 11.5px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+  }
+  .pill-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  [data-theme="dark"] .pill-btn.active { color: #0e131b; font-weight: 600; }
+  .pill-btn.amber-pill.active {
+    background: var(--amber);
+    border-color: var(--amber);
+    color: #fff;
+  }
+  .pill-count {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    opacity: 0.8;
+  }
+
+  .filter-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .filter-grid select {
+    width: 100%;
+    font-size: 12px;
+    padding: 4px 7px;
+    background: var(--surface);
+  }
+  .sidebar-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--text-faint);
+    padding-top: 2px;
+  }
+  .progress-bar-bg {
+    height: 4px;
+    width: 100%;
+    background: var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--green);
+    width: 0%;
+    transition: width 0.25s ease;
+  }
+
+  .entry-list {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 6px;
+  }
+  .entry-row {
+    padding: 9px 10px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    border: 1px solid transparent;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 2px;
+    transition: background 0.1s, border-color 0.1s;
+  }
+  .entry-row:hover { background: var(--surface-hover); }
+  .entry-row.selected {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
+  .entry-row-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .status-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    margin-top: 5px;
+    flex: 0 0 auto;
+    background: var(--border-strong);
+  }
+  .status-dot.skimmed { background: var(--sky); }
+  .status-dot.read { background: var(--blue); }
+  .status-dot.understood { background: var(--teal); }
+  .status-dot.deeply-reviewed { background: var(--green); }
+
+  .entry-row-title {
+    font-weight: 600;
+    font-size: 13.5px;
+    line-height: 1.3;
+    flex: 1;
+    color: var(--text);
+  }
+  .entry-row-sub {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-left: 16px;
+    flex-wrap: wrap;
+    font-size: 11px;
+    color: var(--text-faint);
+  }
+
+  /* Badges */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1.5px 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.4;
+    border: 1px solid transparent;
+  }
+  .badge-neutral { background: var(--surface-hover); color: var(--text-muted); border-color: var(--border); }
+  .badge-accent { background: var(--accent-soft); color: var(--accent); }
+  .badge-amber { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-border); }
+  .badge-green { background: var(--green-bg); color: var(--green); }
+  .badge-teal { background: var(--teal-bg); color: var(--teal); }
+  .badge-blue { background: var(--blue-bg); color: var(--blue); }
+  .badge-sky { background: var(--sky-bg); color: var(--sky); }
+  .badge-red { background: var(--red-bg); color: var(--red); }
+  .badge-purple { background: var(--purple-bg); color: var(--purple); }
+  .badge-mono { font-family: var(--font-mono); font-size: 10.5px; }
+
+  /* Right Pane: Individual Entry Card */
+  .main-pane {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 22px 28px 60px;
+    min-width: 0;
+  }
+  .card-shell {
+    max-width: 860px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .nav-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .nav-left { display: flex; align-items: center; gap: 6px; }
+  .nav-right { display: flex; align-items: center; gap: 8px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    box-shadow: var(--shadow-sm);
+  }
+  .card-header {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .entry-h1 {
+    font-family: var(--font-serif);
+    font-size: 27px;
+    line-height: 1.22;
+    margin: 0;
+    letter-spacing: -0.015em;
+  }
+  .meta-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  /* Review Bar */
+  .review-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 16px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .stepper {
+    display: inline-flex;
+    flex-wrap: wrap;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .step-btn {
+    border: none;
+    border-right: 1px solid var(--border);
+    border-radius: 0;
+    padding: 6px 10px;
+    font-size: 12px;
+    color: var(--text-muted);
+    background: transparent;
+  }
+  .step-btn:last-child { border-right: none; }
+  .step-btn.active {
+    background: var(--accent);
+    color: #fff;
+    font-weight: 600;
+  }
+  [data-theme="dark"] .step-btn.active { color: #0e131b; }
+  .step-btn.active[data-status="understood"] { background: var(--teal); color: #fff; }
+  .step-btn.active[data-status="deeply-reviewed"] { background: var(--green); color: #fff; }
+  [data-theme="dark"] .step-btn.active[data-status="understood"],
+  [data-theme="dark"] .step-btn.active[data-status="deeply-reviewed"] { color: #08150e; }
+
+  .flag-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .flag-btn {
+    padding: 5px 10px;
+    font-size: 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text-muted);
+  }
+  .flag-btn.active-needs { background: var(--amber-bg); border-color: var(--amber-border); color: var(--amber); font-weight: 600; }
+  .flag-btn.active-debate { background: var(--purple-bg); border-color: var(--purple); color: var(--purple); font-weight: 600; }
+  .flag-btn.active-pinned { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+
+  /* Entry Prose */
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text-faint);
+    margin: 0 0 8px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .prose {
+    font-size: 15.5px;
+    line-height: 1.68;
+    color: var(--text);
+  }
+  .prose + .section-block { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
+  .section-block { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
+
+  a.wiki-link {
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 1px dashed var(--accent);
+    padding-bottom: 0.5px;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    cursor: pointer;
+  }
+  a.wiki-link:hover { background: var(--accent-soft); border-bottom-style: solid; border-radius: 3px; }
+  .inline-dot {
+    display: inline-block;
+    width: 6px; height: 6px; border-radius: 50%;
+    vertical-align: middle;
+    margin-right: 1px;
+  }
+  a.gh-link, a.ext-link {
+    color: var(--accent);
+    text-decoration: none;
+  }
+  a.gh-link:hover, a.ext-link:hover { text-decoration: underline; }
+
+  /* External References Checklist */
+  .ref-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .ref-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+  }
+  .ref-item.checked { background: var(--green-bg); border-color: transparent; }
+  .ref-item input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--green); cursor: pointer; margin: 0; }
+  .ref-item a { font-size: 13.5px; word-break: break-word; }
+  .ref-item.checked a { color: var(--green); }
+
+  /* Backlinks */
+  .chip-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .link-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color 0.12s, background 0.12s;
+  }
+  .link-chip:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+
+  /* Stance Editor */
+  .stance-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .field-group label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .field-group.modified select,
+  .field-group.modified textarea {
+    border-color: var(--amber-border);
+    background: var(--amber-bg);
+  }
+  .canonical-hint {
+    font-size: 11.5px;
+    color: var(--text-faint);
+    margin-top: 2px;
+  }
+  .stance-meta-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    margin-bottom: 14px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  /* Comments */
+  .comment-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 12px;
+  }
+  .comment-item {
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+  }
+  .comment-item.mentor-flagged {
+    border-color: var(--amber-border);
+    background: var(--amber-bg);
+  }
+  .comment-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+    font-size: 11.5px;
+    color: var(--text-faint);
+  }
+  .comment-body {
+    white-space: pre-wrap;
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+  .comment-composer {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .composer-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .checkbox-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-muted);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  /* Empty / Welcome State */
+  .empty-state {
+    max-width: 560px;
+    margin: 56px auto;
+    text-align: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px 28px;
+    box-shadow: var(--shadow-sm);
+  }
+  .empty-state h2 {
+    font-family: var(--font-serif);
+    margin: 0 0 10px;
+    font-size: 22px;
+  }
+  .empty-state p { color: var(--text-muted); margin: 0 0 18px; }
+  .empty-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+
+  /* Modal */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.48);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    width: 100%;
+    max-width: 500px;
+    padding: 20px 22px;
+    box-shadow: var(--shadow-md);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .modal h3 { margin: 0; font-family: var(--font-serif); font-size: 19px; }
+  .modal-help { font-size: 12px; color: var(--text-muted); line-height: 1.5; margin: 0; }
+  .modal-footer { display: flex; justify-content: flex-end; gap: 8px; padding-top: 6px; border-top: 1px solid var(--border); }
+  .divider { border: none; border-top: 1px solid var(--border); margin: 4px 0; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    right: 20px;
+    background: var(--text);
+    color: var(--bg);
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    box-shadow: var(--shadow-md);
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: opacity 0.18s, transform 0.18s;
+    z-index: 200;
+    max-width: 420px;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .toast a { color: inherit; text-decoration: underline; }
+
+  /* Mentor Audit Notice */
+  .audit-card {
+    border-color: var(--amber-border);
+    background: var(--surface);
+  }
+  .audit-item {
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--amber-bg);
+    border: 1px solid var(--amber-border);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .audit-item + .audit-item { margin-top: 10px; }
+  .audit-item.deferred {
+    background: var(--surface-2);
+    border-color: var(--border-strong);
+  }
+  .audit-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .audit-body { font-size: 13.5px; line-height: 1.55; color: var(--text); }
+  .audit-question {
+    font-size: 13.5px;
+    line-height: 1.5;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+  .audit-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding-top: 2px;
+  }
+  .audit-actions select {
+    font-size: 12px;
+    padding: 4px 8px;
+    max-width: 240px;
+    background: var(--surface);
+  }
+  .pill-btn.red-pill.active {
+    background: var(--red);
+    border-color: var(--red);
+    color: #fff;
+  }
+
+  /* Responsive */
+  @media (max-width: 860px) {
+    body { overflow: auto; }
+    .workspace { flex-direction: column; overflow: visible; }
+    .sidebar { width: 100%; max-width: none; height: 42vh; border-right: none; border-bottom: 1px solid var(--border); }
+    .main-pane { padding: 16px; overflow: visible; }
+    .stance-grid { grid-template-columns: 1fr; }
+    .brand-sub, .conn-pill { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-title">Wiki Studio</span>
+    <span class="brand-sub" id="versionLabel">v1.2.0</span>
+  </div>
+  <span class="conn-pill" id="connPill" title="Connection status">
+    <span class="conn-dot"></span>
+    <span id="connText">Not connected</span>
+  </span>
+  <div class="topbar-spacer"></div>
+  <div class="topbar-actions">
+    <div class="branch-wrap" id="branchWrap" style="display:none;">
+      <label for="branchSelect">Branch:</label>
+      <select id="branchSelect" title="Switch wiki branch (review saves always go to main)"></select>
+    </div>
+    <button id="pullBtn" title="Pull latest wiki bundle and review state from GitHub" style="display:none;">↻ Pull</button>
+    <button id="saveBtn" class="btn-primary" disabled title="Commit local edits to main:core/wiki_review.json (Ctrl/Cmd+S)">Save to GitHub (0)</button>
+    <button id="themeBtn" class="btn-ghost" style="font-size:15px;padding:4px 9px;" title="Toggle light/dark theme">◐</button>
+    <button id="settingsBtn" title="GitHub connection & local file import/export">⚙ Setup</button>
+  </div>
+</header>
+
+<div class="banner banner-amber" id="updateBanner">
+  <span id="updateBannerText">A newer version of Wiki Studio is available on main.</span>
+  <div style="display:flex;gap:8px;">
+    <button class="btn-sm btn-amber" id="downloadUpdateBtn">Download Latest HTML</button>
+    <button class="btn-sm btn-ghost" id="dismissUpdateBtn">Dismiss</button>
+  </div>
+</div>
+
+<div class="banner banner-info" id="branchBanner">
+  <span id="branchBannerText">Previewing branch</span>
+  <button class="btn-sm" id="backToMainBtn">Switch back to main</button>
+</div>
+
+<main class="workspace">
+  <aside class="sidebar">
+    <div class="sidebar-controls">
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input type="text" id="searchInput" placeholder="Search 468 entries… (press /)" autocomplete="off">
+        <button class="search-clear" id="searchClearBtn" title="Clear search">×</button>
+      </div>
+
+      <div class="quick-pills" id="quickPills">
+        <button class="pill-btn active" data-quick="all">All <span class="pill-count" id="cntAll">0</span></button>
+        <button class="pill-btn" data-quick="unread">Unread <span class="pill-count" id="cntUnread">0</span></button>
+        <button class="pill-btn" data-quick="needs_review">Needs Review <span class="pill-count" id="cntNeeds">0</span></button>
+        <button class="pill-btn" data-quick="debate_me">Debate Me <span class="pill-count" id="cntDebate">0</span></button>
+        <button class="pill-btn" data-quick="pinned">Pinned <span class="pill-count" id="cntPinned">0</span></button>
+        <button class="pill-btn amber-pill" data-quick="pending_sync">Pending Sync <span class="pill-count" id="cntPending">0</span></button>
+        <button class="pill-btn red-pill" data-quick="audit">Audit <span class="pill-count" id="cntAudit">0</span></button>
+      </div>
+
+      <div class="filter-grid">
+        <select id="filterDomain" title="Filter by Domain"><option value="">All Domains</option></select>
+        <select id="filterCategory" title="Filter by Wiki Category"><option value="">All Categories</option></select>
+        <select id="filterStatus" title="Filter by Review Status">
+          <option value="">All Review Statuses</option>
+          <option value="unread">Unread</option>
+          <option value="skimmed">Skimmed</option>
+          <option value="read">Read</option>
+          <option value="understood">Understood</option>
+          <option value="deeply-reviewed">Deeply Reviewed</option>
+        </select>
+        <select id="filterStance" title="Filter by Stance">
+          <option value="">All Stances</option>
+          <option value="__mapped">Mapped only</option>
+          <option value="__unrated">Unrated only</option>
+          <option value="endorse">endorse</option>
+          <option value="lean-for">lean-for</option>
+          <option value="nuanced">nuanced</option>
+          <option value="questioning">questioning</option>
+          <option value="suspended">suspended</option>
+          <option value="lean-against">lean-against</option>
+          <option value="reject">reject</option>
+          <option value="context-only">context-only</option>
+        </select>
+      </div>
+
+      <div class="sidebar-meta">
+        <span id="resultStats">No bundle loaded</span>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <select id="sortSelect" style="font-size:11.5px;padding:2px 6px;" title="Sort entries">
+            <option value="az">Sort: A–Z</option>
+            <option value="recent">Sort: Recently Updated</option>
+            <option value="connected">Sort: Most Connected</option>
+            <option value="rigor_desc">Sort: Rigor ↓</option>
+            <option value="rigor_asc">Sort: Rigor ↑</option>
+          </select>
+          <button class="btn-ghost btn-sm" id="resetFiltersBtn" style="display:none;padding:2px 6px;">Reset</button>
+        </div>
+      </div>
+      <div class="progress-bar-bg" title="Entries marked skimmed/read/understood/deeply-reviewed">
+        <div class="progress-bar-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <div class="entry-list" id="entryList"></div>
+  </aside>
+
+  <section class="main-pane" id="mainPane">
+    <div class="empty-state" id="welcomeState">
+      <h2>Wiki Studio</h2>
+      <p>Connect to your GitHub repository with a scoped fine-grained Personal Access Token to browse all wiki entries, track review depth, check off external references, add notes, and stage provisional stance updates.</p>
+      <div class="empty-actions">
+        <button class="btn-primary" id="welcomeConnectBtn">Connect to GitHub</button>
+        <button id="welcomeLocalBtn">Load Local wiki_bundle.json</button>
+      </div>
+    </div>
+    <div class="card-shell" id="cardShell" style="display:none;"></div>
+  </section>
+</main>
+
+<!-- Settings / Connection Modal -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <h3 id="settingsTitle">GitHub Sync &amp; Local Mode</h3>
+    <p class="modal-help">
+      Your fine-grained PAT is stored <strong>only in this browser's localStorage</strong> and talks directly to <code>api.github.com</code>.
+      Scope it exclusively to your target repository with <strong>Contents: Read and write</strong>.
+    </p>
+    <div class="field-group">
+      <label for="cfgRepo">GitHub Owner / Repo</label>
+      <input type="text" id="cfgRepo" placeholder="owner/repository">
+    </div>
+    <div class="field-group">
+      <label for="cfgToken">Fine-Grained Personal Access Token</label>
+      <input type="password" id="cfgToken" placeholder="github_pat_..." autocomplete="off">
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn-primary" id="connectSaveBtn">Connect &amp; Load from GitHub</button>
+      <button id="clearTokenBtn" style="color:var(--red);">Forget Token</button>
+    </div>
+
+    <hr class="divider">
+
+    <div class="field-group">
+      <label>Offline / Local Files Fallback</label>
+      <p class="modal-help">You can also load a local <code>core/wiki_bundle.json</code> or export/import <code>core/wiki_review.json</code> manually.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+        <button id="importBundleBtn">Load Local wiki_bundle.json</button>
+        <button id="importReviewBtn">Import wiki_review.json</button>
+        <button id="exportReviewBtn">Export wiki_review.json</button>
+      </div>
+      <input type="file" id="bundleFileInput" accept=".json" style="display:none;">
+      <input type="file" id="reviewFileInput" accept=".json" style="display:none;">
+    </div>
+
+    <div class="modal-footer">
+      <button id="closeSettingsBtn">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  const APP_VERSION = "1.2.0";
+  const DEFAULT_REPO = "";
+  const LS_CONFIG = "phi_wiki_studio_cfg_v1";
+  const LS_THEME = "phi_wiki_studio_theme_v1";
+  const LS_DRAFT_PREFIX = "phi_wiki_studio_draft_v1:";
+
+  const STATUS_STEPS = [
+    { key: "unread", label: "Unread" },
+    { key: "skimmed", label: "Skimmed" },
+    { key: "read", label: "Read" },
+    { key: "understood", label: "Understood" },
+    { key: "deeply-reviewed", label: "Deeply Reviewed" },
+  ];
+  const POSITIONS = [
+    "", "endorse", "lean-for", "nuanced", "questioning",
+    "suspended", "lean-against", "reject", "context-only"
+  ];
+  const KNOWLEDGES = ["", "unfamiliar", "gap", "cursory", "solid", "deep"];
+  const CONFIDENCES = ["N/A", "Low", "Med", "High"];
+  const STANCE_FIELDS = ["position", "knowledge", "confidence", "take", "open_question"];
+
+  const state = {
+    mode: "disconnected", // disconnected | github | local
+    repo: DEFAULT_REPO,
+    token: "",
+    branch: "main",
+    branches: ["main"],
+    bundle: null,
+    entriesBySlug: new Map(),
+    remoteReview: { schema_version: 1, updated_at: "", entries: {} },
+    remoteReviewSha: null,
+    review: { schema_version: 1, updated_at: "", entries: {} },
+    dirtySlugs: new Set(),
+    selectedSlug: null,
+    initialTargetSlug: null,
+    history: [],
+    historyIdx: -1,
+    filters: {
+      q: "",
+      quick: "all",
+      domain: "",
+      category: "",
+      status: "",
+      stance: "",
+      sort: "az",
+    },
+    filteredEntries: [],
+    showAllBacklinks: false,
+    saving: false,
+  };
+
+  // DOM refs
+  const $ = (id) => document.getElementById(id);
+  const elConnPill = $("connPill");
+  const elConnText = $("connText");
+  const elBranchWrap = $("branchWrap");
+  const elBranchSelect = $("branchSelect");
+  const elPullBtn = $("pullBtn");
+  const elSaveBtn = $("saveBtn");
+  const elThemeBtn = $("themeBtn");
+  const elSettingsBtn = $("settingsBtn");
+  const elUpdateBanner = $("updateBanner");
+  const elUpdateBannerText = $("updateBannerText");
+  const elBranchBanner = $("branchBanner");
+  const elBranchBannerText = $("branchBannerText");
+  const elSearch = $("searchInput");
+  const elSearchClear = $("searchClearBtn");
+  const elFilterDomain = $("filterDomain");
+  const elFilterCategory = $("filterCategory");
+  const elFilterStatus = $("filterStatus");
+  const elFilterStance = $("filterStance");
+  const elSort = $("sortSelect");
+  const elResetFilters = $("resetFiltersBtn");
+  const elResultStats = $("resultStats");
+  const elProgressFill = $("progressFill");
+  const elEntryList = $("entryList");
+  const elWelcomeState = $("welcomeState");
+  const elCardShell = $("cardShell");
+  const elSettingsModal = $("settingsModal");
+  const elToast = $("toast");
+
+  // ---------- Utilities ----------
+  let toastTimer = null;
+  function showToast(html, durationMs = 3600) {
+    elToast.innerHTML = html;
+    elToast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => elToast.classList.remove("show"), durationMs);
+  }
+
+  function escHtml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function isoNow() {
+    return new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
+  }
+
+  function formatPTNow() {
+    try {
+      const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "America/Los_Angeles",
+        year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", hour12: false,
+      }).formatToParts(new Date());
+      const get = (t) => parts.find((p) => p.type === t)?.value || "";
+      return `${get("year")}-${get("month")}-${get("day")} ${get("hour")}:${get("minute")} PT`;
+    } catch {
+      return isoNow();
+    }
+  }
+
+  function utf8ToBase64(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+      bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    }
+    return btoa(bin);
+  }
+
+  function base64ToUtf8(b64) {
+    const bin = atob(b64.replace(/\s/g, ""));
+    const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+    return new TextDecoder().decode(bytes);
+  }
+
+  function ghBlobUrl(relPath) {
+    const clean = relPath.replace(/^\/+/, "");
+    return `https://github.com/${state.repo}/blob/${encodeURIComponent(state.branch)}/${clean}`;
+  }
+
+  function clone(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  // ---------- Theme & Config Persistence ----------
+  function initTheme() {
+    const saved = localStorage.getItem(LS_THEME);
+    const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const theme = saved || (prefersDark ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme", theme);
+  }
+
+  function toggleTheme() {
+    const cur = document.documentElement.getAttribute("data-theme");
+    const next = cur === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    localStorage.setItem(LS_THEME, next);
+  }
+
+  function loadConfig() {
+    try {
+      const raw = localStorage.getItem(LS_CONFIG);
+      if (raw) {
+        const cfg = JSON.parse(raw);
+        if (cfg.repo) state.repo = cfg.repo;
+        if (cfg.token) state.token = cfg.token;
+        if (cfg.branch) state.branch = cfg.branch;
+      }
+    } catch {}
+    $("cfgRepo").value = state.repo;
+    $("cfgToken").value = state.token;
+  }
+
+  function saveConfig() {
+    localStorage.setItem(LS_CONFIG, JSON.stringify({
+      repo: state.repo,
+      token: state.token,
+      branch: state.branch,
+    }));
+  }
+
+  function draftKey() {
+    return `${LS_DRAFT_PREFIX}${state.repo}`;
+  }
+
+  function persistDraft() {
+    try {
+      const payload = {
+        updated_at: isoNow(),
+        dirtySlugs: Array.from(state.dirtySlugs),
+        entries: {},
+      };
+      for (const slug of state.dirtySlugs) {
+        payload.entries[slug] = state.review.entries[slug] || null;
+      }
+      localStorage.setItem(draftKey(), JSON.stringify(payload));
+    } catch {}
+    updateSaveButton();
+  }
+
+  function loadDraftOverlay() {
+    try {
+      const raw = localStorage.getItem(draftKey());
+      if (!raw) return;
+      const draft = JSON.parse(raw);
+      if (!draft || !Array.isArray(draft.dirtySlugs)) return;
+      for (const slug of draft.dirtySlugs) {
+        const rec = draft.entries?.[slug];
+        if (rec) {
+          state.review.entries[slug] = rec;
+        } else {
+          delete state.review.entries[slug];
+        }
+        state.dirtySlugs.add(slug);
+      }
+    } catch {}
+    updateSaveButton();
+  }
+
+  function clearDraft() {
+    state.dirtySlugs.clear();
+    localStorage.removeItem(draftKey());
+    updateSaveButton();
+  }
+
+  // ---------- Review Record Helpers ----------
+  function defaultRecord() {
+    return {
+      status: "unread",
+      flags: { needs_review: false, debate_me: false, pinned: false },
+      refs_checked: [],
+      comments: [],
+      stance_override: {},
+      audit_actions: {},
+      pending_sync: false,
+      dirty_fields: [],
+      updated_at: "",
+    };
+  }
+
+  function getRecord(slug) {
+    const raw = state.review.entries[slug];
+    if (!raw) return defaultRecord();
+    return {
+      status: raw.status || "unread",
+      flags: {
+        needs_review: !!(raw.flags && raw.flags.needs_review),
+        debate_me: !!(raw.flags && raw.flags.debate_me),
+        pinned: !!(raw.flags && raw.flags.pinned),
+      },
+      refs_checked: Array.isArray(raw.refs_checked) ? [...raw.refs_checked] : [],
+      comments: Array.isArray(raw.comments) ? raw.comments.map((c) => ({ ...c })) : [],
+      stance_override: raw.stance_override ? { ...raw.stance_override } : {},
+      audit_actions: raw.audit_actions ? clone(raw.audit_actions) : {},
+      pending_sync: !!raw.pending_sync,
+      dirty_fields: Array.isArray(raw.dirty_fields) ? [...raw.dirty_fields] : [],
+      updated_at: raw.updated_at || "",
+    };
+  }
+
+  function getEffectiveAuditState(audit, rec) {
+    const act = rec.audit_actions && rec.audit_actions[audit.id];
+    if (act && act.action === "defer") {
+      return {
+        status: "deferred",
+        defer_to: act.defer_to || "",
+        provisional: true,
+      };
+    }
+    return {
+      status: audit.status || "open",
+      defer_to: audit.defer_to || "",
+      provisional: false,
+    };
+  }
+
+  function hasOpenAudit(entry, rec) {
+    const audits = entry.audits || [];
+    return audits.some((a) => getEffectiveAuditState(a, rec).status === "open");
+  }
+
+  function canonicalFieldVal(entry, field) {
+    const s = entry.stance || {};
+    if (field === "confidence") return s.confidence || "N/A";
+    return s[field] || "";
+  }
+
+  function getEffectiveStanceField(entry, rec, field) {
+    if (rec.stance_override && Object.prototype.hasOwnProperty.call(rec.stance_override, field)) {
+      return rec.stance_override[field];
+    }
+    return canonicalFieldVal(entry, field);
+  }
+
+  function isRecordEmpty(rec) {
+    const noFlags = !rec.flags.needs_review && !rec.flags.debate_me && !rec.flags.pinned;
+    const noOverrides = Object.keys(rec.stance_override || {}).length === 0;
+    const noAudits = Object.keys(rec.audit_actions || {}).length === 0;
+    return rec.status === "unread" && noFlags && rec.refs_checked.length === 0 && rec.comments.length === 0 && noOverrides && noAudits;
+  }
+
+  function recomputePendingSync(entry, rec) {
+    const cleanedOverride = {};
+    for (const f of STANCE_FIELDS) {
+      if (Object.prototype.hasOwnProperty.call(rec.stance_override, f)) {
+        const val = String(rec.stance_override[f] ?? "").trim();
+        const canon = String(canonicalFieldVal(entry, f) ?? "").trim();
+        if (val !== canon) {
+          cleanedOverride[f] = rec.stance_override[f];
+        }
+      }
+    }
+    rec.stance_override = cleanedOverride;
+
+    // Keep only audit_actions referencing active audits on this entry
+    const activeIds = new Set((entry.audits || []).map((a) => a.id));
+    const cleanedActions = {};
+    for (const [aid, act] of Object.entries(rec.audit_actions || {})) {
+      if (activeIds.has(aid) && act && act.action) {
+        cleanedActions[aid] = act;
+      }
+    }
+    rec.audit_actions = cleanedActions;
+
+    const dirtyFields = Object.keys(cleanedOverride);
+    const hasMentorComment = rec.comments.some((c) => !!c.mentor_flag);
+    if (hasMentorComment) dirtyFields.push("comment");
+    for (const aid of Object.keys(cleanedActions)) {
+      dirtyFields.push(`audit:${aid}`);
+    }
+    rec.dirty_fields = dirtyFields;
+    rec.pending_sync = dirtyFields.length > 0;
+    return rec;
+  }
+
+  function mutateEntry(slug, mutatorFn) {
+    const entry = state.entriesBySlug.get(slug);
+    if (!entry) return;
+    const rec = getRecord(slug);
+    mutatorFn(rec, entry);
+    recomputePendingSync(entry, rec);
+    rec.updated_at = isoNow();
+    if (isRecordEmpty(rec)) {
+      delete state.review.entries[slug];
+    } else {
+      state.review.entries[slug] = rec;
+    }
+    state.review.updated_at = isoNow();
+    state.dirtySlugs.add(slug);
+    persistDraft();
+    renderAll({ preserveScroll: true });
+  }
+
+  function mergeReviewStates(remote, local, dirtySlugs) {
+    const merged = {
+      schema_version: 1,
+      updated_at: isoNow(),
+      entries: clone(remote.entries || {}),
+    };
+    for (const slug of dirtySlugs) {
+      const loc = local.entries[slug];
+      const rem = merged.entries[slug];
+      if (!loc) {
+        // Locally cleared back to empty default
+        if (!rem || (rem.updated_at || "") <= (local.updated_at || "")) {
+          delete merged.entries[slug];
+        }
+        continue;
+      }
+      if (!rem) {
+        merged.entries[slug] = clone(loc);
+        continue;
+      }
+      // Both exist: union refs_checked & comments by id; newer timestamp wins for scalar fields
+      const locNewer = (loc.updated_at || "") >= (rem.updated_at || "");
+      const winner = clone(locNewer ? loc : rem);
+      const loser = locNewer ? rem : loc;
+
+      const refsSet = new Set([...(rem.refs_checked || []), ...(loc.refs_checked || [])]);
+      winner.refs_checked = Array.from(refsSet);
+
+      const commentMap = new Map();
+      for (const c of [...(loser.comments || []), ...(winner.comments || [])]) {
+        commentMap.set(c.id, c);
+      }
+      winner.comments = Array.from(commentMap.values()).sort((a, b) => (a.id > b.id ? 1 : -1));
+      winner.audit_actions = { ...(loser.audit_actions || {}), ...(winner.audit_actions || {}) };
+
+      const entry = state.entriesBySlug.get(slug);
+      if (entry) recomputePendingSync(entry, winner);
+      merged.entries[slug] = winner;
+    }
+    return merged;
+  }
+
+  // ---------- GitHub REST API ----------
+  async function ghFetch(path, opts = {}) {
+    const headers = {
+      Authorization: `Bearer ${state.token}`,
+      "X-GitHub-Api-Version": "2022-11-28",
+      ...(opts.headers || {}),
+    };
+    const res = await fetch(`https://api.github.com/repos/${state.repo}${path}`, {
+      ...opts,
+      headers,
+      cache: "no-store",
+    });
+    if (!res.ok) {
+      let detail = `${res.status} ${res.statusText}`;
+      try {
+        const body = await res.json();
+        if (body && body.message) detail = `${res.status}: ${body.message}`;
+      } catch {}
+      const err = new Error(detail);
+      err.status = res.status;
+      throw err;
+    }
+    return res;
+  }
+
+  async function fetchGithubRawJson(filePath, ref) {
+    const res = await ghFetch(`/contents/${filePath}?ref=${encodeURIComponent(ref)}`, {
+      headers: { Accept: "application/vnd.github.raw+json" },
+    });
+    return await res.json();
+  }
+
+  async function fetchGithubReviewWithSha() {
+    try {
+      const res = await ghFetch(`/contents/core/wiki_review.json?ref=main`, {
+        headers: { Accept: "application/vnd.github+json" },
+      });
+      const meta = await res.json();
+      const sha = meta.sha;
+      let contentObj;
+      if (meta.content) {
+        contentObj = JSON.parse(base64ToUtf8(meta.content));
+      } else {
+        contentObj = await fetchGithubRawJson("core/wiki_review.json", "main");
+      }
+      return { data: contentObj, sha };
+    } catch (err) {
+      if (err.status === 404) {
+        return { data: { schema_version: 1, updated_at: "", entries: {} }, sha: null };
+      }
+      throw err;
+    }
+  }
+
+  async function loadBranches() {
+    try {
+      const res = await ghFetch(`/branches?per_page=100`, {
+        headers: { Accept: "application/vnd.github+json" },
+      });
+      const list = await res.json();
+      const names = list.map((b) => b.name).sort((a, b) => (a === "main" ? -1 : b === "main" ? 1 : a.localeCompare(b)));
+      state.branches = names.length ? names : ["main"];
+      if (!state.branches.includes(state.branch)) state.branch = "main";
+      renderBranchSelector();
+    } catch {
+      state.branches = ["main"];
+      renderBranchSelector();
+    }
+  }
+
+  async function connectAndLoadFromGithub(silent = false) {
+    if (!state.token || !state.repo) {
+      setConnStatus("disconnected", "Not connected");
+      return;
+    }
+    setConnStatus("loading", "Connecting…");
+    try {
+      await loadBranches();
+      const [bundle, revPack] = await Promise.all([
+        fetchGithubRawJson("core/wiki_bundle.json", state.branch),
+        fetchGithubReviewWithSha(),
+      ]);
+      state.mode = "github";
+      applyLoadedBundle(bundle);
+      state.remoteReview = revPack.data || { schema_version: 1, updated_at: "", entries: {} };
+      state.remoteReviewSha = revPack.sha;
+      state.review = clone(state.remoteReview);
+      loadDraftOverlay();
+      setConnStatus("connected", `GitHub · ${state.branch}`);
+      checkAppVersion(bundle);
+      renderAll();
+      if (!silent) showToast(`Connected to <strong>${escHtml(state.repo)}</strong> (${escHtml(state.branch)})`);
+    } catch (err) {
+      setConnStatus("error", "Sync error");
+      showToast(`GitHub load failed: ${escHtml(err.message)}`, 6000);
+    }
+  }
+
+  async function saveReviewToGithub() {
+    if (state.mode !== "github" || state.saving || state.dirtySlugs.size === 0) return;
+    state.saving = true;
+    updateSaveButton();
+    try {
+      const latest = await fetchGithubReviewWithSha();
+      const merged = mergeReviewStates(latest.data, state.review, state.dirtySlugs);
+      const changedCount = state.dirtySlugs.size;
+      const pendingCount = Object.values(merged.entries).filter((r) => r && r.pending_sync).length;
+      const msg = `Wiki review update: ${changedCount} ${changedCount === 1 ? "entry" : "entries"} (${pendingCount} pending mentor sync)`;
+      const bodyObj = {
+        message: msg,
+        branch: "main",
+        content: utf8ToBase64(JSON.stringify(merged, null, 2) + "\n"),
+      };
+      if (latest.sha) bodyObj.sha = latest.sha;
+
+      const res = await ghFetch(`/contents/core/wiki_review.json`, {
+        method: "PUT",
+        headers: {
+          Accept: "application/vnd.github+json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(bodyObj),
+      });
+      const result = await res.json();
+      state.remoteReview = clone(merged);
+      state.remoteReviewSha = result.content?.sha || null;
+      state.review = clone(merged);
+      clearDraft();
+      renderAll({ preserveScroll: true });
+      const commitUrl = result.commit?.html_url;
+      const shortSha = (result.commit?.sha || "").slice(0, 7);
+      showToast(
+        commitUrl
+          ? `Saved to main (<a href="${escHtml(commitUrl)}" target="_blank" rel="noopener">${escHtml(shortSha)}</a>)`
+          : `Saved ${changedCount} updates to main.`
+      );
+    } catch (err) {
+      showToast(`Save failed: ${escHtml(err.message)}`, 6000);
+    } finally {
+      state.saving = false;
+      updateSaveButton();
+    }
+  }
+
+  async function downloadLatestHtml() {
+    if (state.mode !== "github") return;
+    try {
+      const res = await ghFetch(`/contents/app/wiki_studio.html?ref=main`, {
+        headers: { Accept: "application/vnd.github.raw+json" },
+      });
+      const text = await res.text();
+      const blob = new Blob([text], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "wiki_studio.html";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Downloaded latest <code>wiki_studio.html</code> from main.");
+    } catch (err) {
+      showToast(`Download failed: ${escHtml(err.message)}`, 5000);
+    }
+  }
+
+  // ---------- Local Auto-Load Fallback (for http://localhost preview) ----------
+  async function tryLocalHttpAutoload() {
+    if (location.protocol !== "http:" && location.protocol !== "https:") return false;
+    try {
+      const res = await fetch("../core/wiki_bundle.json", { cache: "no-store" });
+      if (!res.ok) return false;
+      const bundle = await res.json();
+      let review = { schema_version: 1, updated_at: "", entries: {} };
+      try {
+        const revRes = await fetch("../core/wiki_review.json", { cache: "no-store" });
+        if (revRes.ok) review = await revRes.json();
+      } catch {}
+      state.mode = "local";
+      applyLoadedBundle(bundle);
+      state.remoteReview = clone(review);
+      state.review = clone(review);
+      loadDraftOverlay();
+      setConnStatus("local", "Local preview");
+      renderAll();
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function applyLoadedBundle(bundle) {
+    state.bundle = bundle;
+    state.entriesBySlug = new Map();
+    for (const e of bundle.entries || []) {
+      state.entriesBySlug.set(e.slug, e);
+    }
+    populateFilterOptions(bundle);
+    elWelcomeState.style.display = "none";
+    elCardShell.style.display = "flex";
+    const target = state.initialTargetSlug;
+    if (target && state.entriesBySlug.has(target)) {
+      state.initialTargetSlug = null;
+      selectEntry(target, { pushHistory: true, skipRender: true });
+      requestAnimationFrame(() => {
+        const row = elEntryList.querySelector(`.entry-row[data-slug="${CSS.escape(target)}"]`);
+        if (row) row.scrollIntoView({ block: "center" });
+      });
+    } else if (!state.selectedSlug || !state.entriesBySlug.has(state.selectedSlug)) {
+      if (bundle.entries && bundle.entries.length > 0) {
+        selectEntry(bundle.entries[0].slug, { pushHistory: true, skipRender: true });
+      }
+    }
+  }
+
+  function checkAppVersion(bundle) {
+    if (bundle && bundle.app_version && bundle.app_version !== APP_VERSION) {
+      if (location.protocol === "file:") {
+        elUpdateBannerText.textContent = `Wiki Studio v${bundle.app_version} is available on main (you are running v${APP_VERSION}).`;
+        $("downloadUpdateBtn").style.display = "inline-flex";
+      } else {
+        elUpdateBannerText.textContent = `Wiki Studio v${bundle.app_version} is available (currently loaded v${APP_VERSION}) — hard-refresh the page to update.`;
+        $("downloadUpdateBtn").style.display = "none";
+      }
+      elUpdateBanner.classList.add("show");
+    } else {
+      elUpdateBanner.classList.remove("show");
+    }
+  }
+
+  function setConnStatus(kind, label) {
+    elConnPill.className = `conn-pill ${kind}`;
+    elConnText.textContent = label;
+    const isGh = kind === "connected";
+    elBranchWrap.style.display = isGh ? "inline-flex" : "none";
+    elPullBtn.style.display = isGh ? "inline-flex" : "none";
+    if (isGh && state.branch !== "main") {
+      elBranchBannerText.textContent = `Previewing wiki from branch "${state.branch}". Any review updates still save safely to main:core/wiki_review.json.`;
+      elBranchBanner.classList.add("show");
+    } else {
+      elBranchBanner.classList.remove("show");
+    }
+    updateSaveButton();
+  }
+
+  function renderBranchSelector() {
+    elBranchSelect.innerHTML = state.branches
+      .map((b) => `<option value="${escHtml(b)}" ${b === state.branch ? "selected" : ""}>${escHtml(b)}</option>`)
+      .join("");
+  }
+
+  function updateSaveButton() {
+    const n = state.dirtySlugs.size;
+    if (state.saving) {
+      elSaveBtn.textContent = "Saving…";
+      elSaveBtn.disabled = true;
+      return;
+    }
+    if (state.mode === "github") {
+      elSaveBtn.textContent = `Save to GitHub (${n})`;
+      elSaveBtn.disabled = n === 0;
+      elSaveBtn.className = n > 0 ? "btn-amber" : "btn-primary";
+    } else {
+      elSaveBtn.textContent = n > 0 ? `Unsaved local (${n})` : "Local mode";
+      elSaveBtn.disabled = true;
+      elSaveBtn.className = "btn-primary";
+    }
+  }
+
+  function populateFilterOptions(bundle) {
+    const prevDom = elFilterDomain.value;
+    elFilterDomain.innerHTML = `<option value="">All Domains</option>` +
+      (bundle.domains || []).map((d) => `<option value="${escHtml(d.id)}">${escHtml(d.id)} — ${escHtml(d.name.replace(/^Domain \d+:\s*/, ""))}</option>`).join("");
+    elFilterDomain.value = prevDom;
+
+    const prevCat = elFilterCategory.value;
+    elFilterCategory.innerHTML = `<option value="">All Categories</option>` +
+      (bundle.categories || []).map((c) => `<option value="${escHtml(c.file)}">${escHtml(c.label)} (${c.count})</option>`).join("");
+    elFilterCategory.value = prevCat;
+  }
+
+  // ---------- Markdown Rendering ----------
+  function renderInlineMarkdown(md, currentFile) {
+    if (!md) return "";
+    const links = [];
+    // Protect markdown links before escaping
+    const tokenized = md.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_m, label, href) => {
+      const idx = links.length;
+      links.push({ label, href });
+      return `\x00L${idx}\x00`;
+    });
+
+    let safe = escHtml(tokenized);
+    safe = safe.replace(/`([^`]+)`/g, "<code>$1</code>");
+    safe = safe.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    safe = safe.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+
+    safe = safe.replace(/\x00L(\d+)\x00/g, (_m, idxStr) => {
+      const { label, href } = links[Number(idxStr)];
+      const safeLabel = escHtml(label).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*([^*]+)\*/g, "<em>$1</em>");
+      if (href.startsWith("http://") || href.startsWith("https://")) {
+        return `<a href="${escHtml(href)}" target="_blank" rel="noopener noreferrer" class="ext-link">${safeLabel} ↗</a>`;
+      }
+      if (href.startsWith("../")) {
+        const rel = href.replace(/^\.\.\//, "");
+        return `<a href="${escHtml(ghBlobUrl(rel))}" target="_blank" rel="noopener noreferrer" class="gh-link">${safeLabel} ↗</a>`;
+      }
+      // Internal wiki cross-link
+      let targetSlug = null;
+      if (href.startsWith("#")) {
+        targetSlug = href.slice(1);
+      } else if (href.includes("#")) {
+        targetSlug = href.split("#")[1];
+      }
+      if (targetSlug && state.entriesBySlug.has(targetSlug)) {
+        const rec = getRecord(targetSlug);
+        const dotColor = statusColorVar(rec.status);
+        const dotHtml = rec.status !== "unread"
+          ? `<span class="inline-dot" style="background:${dotColor}" title="Status: ${escHtml(rec.status)}"></span>`
+          : "";
+        return `<a href="#entry-${escHtml(targetSlug)}" class="wiki-link" data-slug="${escHtml(targetSlug)}">${dotHtml}${safeLabel}</a>`;
+      }
+      return safeLabel;
+    });
+    return safe;
+  }
+
+  function statusColorVar(status) {
+    switch (status) {
+      case "skimmed": return "var(--sky)";
+      case "read": return "var(--blue)";
+      case "understood": return "var(--teal)";
+      case "deeply-reviewed": return "var(--green)";
+      default: return "var(--border-strong)";
+    }
+  }
+
+  function stanceBadgeClass(pos) {
+    if (pos === "endorse" || pos === "lean-for") return "badge-green";
+    if (pos === "reject" || pos === "lean-against") return "badge-red";
+    if (pos === "nuanced") return "badge-teal";
+    if (pos === "questioning" || pos === "suspended") return "badge-amber";
+    if (pos === "context-only") return "badge-neutral";
+    return "badge-neutral";
+  }
+
+  // ---------- Filtering & Sorting ----------
+  function computeFilteredEntries() {
+    if (!state.bundle) return [];
+    const entries = state.bundle.entries || [];
+    const q = state.filters.q.trim().toLowerCase();
+
+    // Update quick-pill counts across whole corpus
+    let cUnread = 0, cNeeds = 0, cDebate = 0, cPinned = 0, cPending = 0, cAudit = 0, cReviewed = 0;
+    for (const e of entries) {
+      const r = getRecord(e.slug);
+      if (r.status === "unread") cUnread++; else cReviewed++;
+      if (r.flags.needs_review) cNeeds++;
+      if (r.flags.debate_me) cDebate++;
+      if (r.flags.pinned) cPinned++;
+      if (r.pending_sync) cPending++;
+      if (hasOpenAudit(e, r)) cAudit++;
+    }
+    $("cntAll").textContent = entries.length;
+    $("cntUnread").textContent = cUnread;
+    $("cntNeeds").textContent = cNeeds;
+    $("cntDebate").textContent = cDebate;
+    $("cntPinned").textContent = cPinned;
+    $("cntPending").textContent = cPending;
+    $("cntAudit").textContent = cAudit;
+    elProgressFill.style.width = entries.length ? `${Math.round((cReviewed / entries.length) * 100)}%` : "0%";
+
+    const out = entries.filter((e) => {
+      const r = getRecord(e.slug);
+      if (state.filters.quick === "unread" && r.status !== "unread") return false;
+      if (state.filters.quick === "needs_review" && !r.flags.needs_review) return false;
+      if (state.filters.quick === "debate_me" && !r.flags.debate_me) return false;
+      if (state.filters.quick === "pinned" && !r.flags.pinned) return false;
+      if (state.filters.quick === "pending_sync" && !r.pending_sync) return false;
+      if (state.filters.quick === "audit" && !hasOpenAudit(e, r)) return false;
+
+      if (state.filters.domain && e.domain_id !== state.filters.domain) return false;
+      if (state.filters.category && e.file !== state.filters.category) return false;
+      if (state.filters.status && r.status !== state.filters.status) return false;
+
+      const effPos = getEffectiveStanceField(e, r, "position");
+      if (state.filters.stance === "__mapped" && !effPos && !e.stance.mapped) return false;
+      if (state.filters.stance === "__unrated" && (effPos || e.stance.mapped)) return false;
+      if (state.filters.stance && !state.filters.stance.startsWith("__") && effPos !== state.filters.stance) return false;
+
+      if (q) {
+        const effTake = getEffectiveStanceField(e, r, "take");
+        const effOq = getEffectiveStanceField(e, r, "open_question");
+        const commentBlob = r.comments.map((c) => c.text).join(" ");
+        const auditBlob = (e.audits || []).map((a) => `${a.id} ${a.summary} ${a.question}`).join(" ");
+        const hay = `${e.title} ${e.category} ${e.definition_md} ${e.contrast_md} ${effTake} ${effOq} ${commentBlob} ${auditBlob}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const sort = state.filters.sort;
+    out.sort((a, b) => {
+      if (sort === "recent") {
+        const ta = getRecord(a.slug).updated_at || "";
+        const tb = getRecord(b.slug).updated_at || "";
+        if (tb !== ta) return tb.localeCompare(ta);
+        return a.title.localeCompare(b.title);
+      }
+      if (sort === "connected") {
+        const ca = (a.outgoing_links?.length || 0) + (a.backlinks?.length || 0);
+        const cb = (b.outgoing_links?.length || 0) + (b.backlinks?.length || 0);
+        if (cb !== ca) return cb - ca;
+        return a.title.localeCompare(b.title);
+      }
+      if (sort === "rigor_desc") {
+        const ra = a.stance?.rigor || 0, rb = b.stance?.rigor || 0;
+        if (rb !== ra) return rb - ra;
+        return a.title.localeCompare(b.title);
+      }
+      if (sort === "rigor_asc") {
+        const ra = a.stance?.rigor || 0, rb = b.stance?.rigor || 0;
+        if (ra !== rb) return ra - rb;
+        return a.title.localeCompare(b.title);
+      }
+      return a.title.localeCompare(b.title);
+    });
+
+    state.filteredEntries = out;
+    const anyFilter = q || state.filters.quick !== "all" || state.filters.domain || state.filters.category || state.filters.status || state.filters.stance;
+    elResetFilters.style.display = anyFilter ? "inline-flex" : "none";
+    elResultStats.textContent = `${out.length} of ${entries.length} · ${cReviewed} reviewed`;
+    return out;
+  }
+
+  // ---------- Rendering ----------
+  function renderList(preserveScroll = false) {
+    const prevTop = elEntryList.scrollTop;
+    const list = computeFilteredEntries();
+    if (!state.bundle) {
+      elEntryList.innerHTML = "";
+      return;
+    }
+    if (list.length === 0) {
+      elEntryList.innerHTML = `<div style="padding:28px 14px;text-align:center;color:var(--text-faint);font-size:13px;">No entries match these filters.</div>`;
+      return;
+    }
+    const html = list.map((e) => {
+      const r = getRecord(e.slug);
+      const selected = e.slug === state.selectedSlug ? "selected" : "";
+      const effPos = getEffectiveStanceField(e, r, "position");
+      const flags = [];
+      if (r.flags.pinned) flags.push(`<span title="Pinned">★</span>`);
+      if (r.flags.needs_review) flags.push(`<span style="color:var(--amber);" title="Needs Review">⚑</span>`);
+      if (r.flags.debate_me) flags.push(`<span style="color:var(--purple);" title="Debate Me">⚔</span>`);
+      if (r.comments.length) flags.push(`<span title="${r.comments.length} note(s)">✎${r.comments.length}</span>`);
+      const auditBadge = hasOpenAudit(e, r) ? `<span class="badge badge-red" style="padding:0 5px;font-size:10px;">Audit</span>` : "";
+      const syncDot = r.pending_sync ? `<span class="badge badge-amber" style="padding:0 5px;font-size:10px;">Sync</span>` : "";
+      const posBadge = effPos ? `<span class="badge ${stanceBadgeClass(effPos)}" style="padding:0 5px;font-size:10px;">${escHtml(effPos)}</span>` : "";
+
+      return `<div class="entry-row ${selected}" data-slug="${escHtml(e.slug)}">
+        <div class="entry-row-top">
+          <span class="status-dot ${escHtml(r.status)}" title="Review: ${escHtml(r.status)}"></span>
+          <span class="entry-row-title">${escHtml(e.title)}</span>
+          ${auditBadge}${syncDot}
+        </div>
+        <div class="entry-row-sub">
+          <span>${escHtml(e.domain_id)}</span>
+          ${posBadge}
+          ${flags.join("")}
+        </div>
+      </div>`;
+    }).join("");
+    elEntryList.innerHTML = html;
+    if (preserveScroll) elEntryList.scrollTop = prevTop;
+  }
+
+  function buildDeferOptionsHtml(defaultTarget) {
+    const doms = (state.bundle?.domains || []).filter((d) => d.id !== "THINKERS");
+    const units = state.bundle?.units || [];
+    const domOpts = doms.map((d) => {
+      const lbl = `${d.id} — ${d.name.replace(/^Domain \d+:\s*/, "")}`;
+      return `<option value="${escHtml(d.id)}" ${defaultTarget === d.id ? "selected" : ""}>${escHtml(lbl)}</option>`;
+    }).join("");
+    const unitOpts = units.map((u) => {
+      const lbl = `${u.id} — ${u.title}`;
+      return `<option value="${escHtml(u.id)}" ${defaultTarget === u.id ? "selected" : ""}>${escHtml(lbl)}</option>`;
+    }).join("");
+    return `<optgroup label="By Domain">${domOpts}</optgroup><optgroup label="By Specific Unit">${unitOpts}</optgroup>`;
+  }
+
+  function renderAuditSection(e, r) {
+    const audits = e.audits || [];
+    if (!audits.length) return "";
+    const defaultTarget = e.domain_id && e.domain_id !== "THINKERS" ? e.domain_id : "D01";
+    const itemsHtml = audits.map((a) => {
+      const eff = getEffectiveAuditState(a, r);
+      const isDef = eff.status === "deferred";
+      const relatedChips = (a.related_slugs || [])
+        .filter((s) => state.entriesBySlug.has(s))
+        .map((s) => {
+          const t = state.entriesBySlug.get(s);
+          return `<a class="link-chip wiki-link" data-slug="${escHtml(s)}" href="#entry-${escHtml(s)}">${escHtml(t.title)}</a>`;
+        }).join("");
+      const statusBadge = isDef
+        ? `<span class="badge badge-neutral">Deferred → ${escHtml(eff.defer_to || "later")}${eff.provisional ? " (pending sync)" : ""}</span>`
+        : `<span class="badge badge-red">Open</span>`;
+      const ghAuditUrl = ghBlobUrl(`core/AUDIT_QUEUE.md#${a.anchor || a.id.toLowerCase()}`);
+
+      return `<div class="audit-item ${isDef ? "deferred" : ""}">
+        <div class="audit-head">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span class="badge badge-mono badge-amber">${escHtml(a.id)}</span>
+            <span class="badge badge-neutral">${escHtml(a.kind)}</span>
+            ${statusBadge}
+          </div>
+          <a href="${escHtml(ghAuditUrl)}" target="_blank" rel="noopener noreferrer" class="gh-link" style="font-size:12px;">Audit Queue ↗</a>
+        </div>
+        <div class="audit-body">${escHtml(a.summary)}</div>
+        ${a.question ? `<div class="audit-question"><strong>Question to decide:</strong> ${escHtml(a.question)}</div>` : ""}
+        ${relatedChips ? `<div class="chip-wrap" style="align-items:center;"><span style="font-size:11.5px;color:var(--text-faint);">Compare with:</span>${relatedChips}</div>` : ""}
+        <div class="audit-actions">
+          <button class="btn-sm btn-primary audit-reply-btn" data-aid="${escHtml(a.id)}">✎ Reply in Notes</button>
+          ${eff.provisional
+            ? `<button class="btn-sm audit-undo-defer-btn" data-aid="${escHtml(a.id)}">↺ Undo Defer</button>`
+            : `<select class="audit-defer-select" data-aid="${escHtml(a.id)}" title="Choose target Domain or Unit for deferral">${buildDeferOptionsHtml(eff.defer_to || defaultTarget)}</select>
+               <button class="btn-sm audit-defer-btn" data-aid="${escHtml(a.id)}">Defer →</button>`}
+        </div>
+      </div>`;
+    }).join("");
+
+    return `<section class="card audit-card">
+      <div class="section-label"><span>Mentor Audit Notice (${audits.length})</span><span style="font-weight:400;text-transform:none;letter-spacing:0;">No rush — answer now, reply in notes, or defer to a future unit</span></div>
+      ${itemsHtml}
+    </section>`;
+  }
+
+  function renderCard() {
+    if (!state.bundle || !state.selectedSlug) return;
+    const e = state.entriesBySlug.get(state.selectedSlug);
+    if (!e) return;
+    const r = getRecord(e.slug);
+
+    const canBack = state.historyIdx > 0;
+    const canFwd = state.historyIdx < state.history.length - 1;
+    const sourceGhUrl = ghBlobUrl(`wiki/${e.file}#${e.slug}`);
+    const myMapGhUrl = e.stance.mapped
+      ? ghBlobUrl(`core/MY_MAP.md#${e.slug}`)
+      : ghBlobUrl(`core/MY_MAP.md#unrated-wiki-entries`);
+
+    // External references
+    const refs = e.references || [];
+    const checkedSet = new Set(r.refs_checked || []);
+    const checkedCount = refs.filter((ref) => checkedSet.has(ref.url)).length;
+    const allRefsDone = refs.length > 0 && checkedCount === refs.length;
+    const refsHtml = refs.length
+      ? refs.map((ref, i) => {
+          const isChk = checkedSet.has(ref.url);
+          return `<label class="ref-item ${isChk ? "checked" : ""}">
+            <input type="checkbox" class="ref-checkbox" data-url="${escHtml(ref.url)}" ${isChk ? "checked" : ""}>
+            <a href="${escHtml(ref.url)}" target="_blank" rel="noopener noreferrer" class="ext-link">${escHtml(ref.label)} ↗</a>
+          </label>`;
+        }).join("")
+      : `<div style="color:var(--text-faint);font-size:13px;">No external references listed on this entry.</div>`;
+
+    // Backlinks
+    const backlinks = e.backlinks || [];
+    const uniqueBacklinks = [];
+    const seenBl = new Set();
+    for (const b of backlinks) {
+      if (!seenBl.has(b.slug) && state.entriesBySlug.has(b.slug)) {
+        seenBl.add(b.slug);
+        uniqueBacklinks.push(b);
+      }
+    }
+    const blLimit = state.showAllBacklinks ? uniqueBacklinks.length : 14;
+    const visibleBl = uniqueBacklinks.slice(0, blLimit);
+    const backlinksHtml = uniqueBacklinks.length
+      ? `<div class="chip-wrap">
+          ${visibleBl.map((b) => {
+            const target = state.entriesBySlug.get(b.slug);
+            const tr = getRecord(b.slug);
+            return `<a class="link-chip wiki-link" data-slug="${escHtml(b.slug)}" href="#entry-${escHtml(b.slug)}">
+              <span class="status-dot ${escHtml(tr.status)}" style="margin-top:0;width:6px;height:6px;"></span>
+              ${escHtml(target.title)}
+            </a>`;
+          }).join("")}
+          ${uniqueBacklinks.length > blLimit ? `<button class="btn-sm btn-ghost" id="showAllBlBtn">Show all ${uniqueBacklinks.length}</button>` : ""}
+        </div>`
+      : `<div style="color:var(--text-faint);font-size:12.5px;">No other wiki entries link here yet.</div>`;
+
+    // Stance fields
+    const effPos = getEffectiveStanceField(e, r, "position");
+    const effKnow = getEffectiveStanceField(e, r, "knowledge");
+    const effConf = getEffectiveStanceField(e, r, "confidence");
+    const effTake = getEffectiveStanceField(e, r, "take");
+    const effOq = getEffectiveStanceField(e, r, "open_question");
+    const hasOverride = Object.keys(r.stance_override || {}).length > 0;
+    const modClass = (f) => Object.prototype.hasOwnProperty.call(r.stance_override || {}, f) ? "modified" : "";
+    const canonHint = (f) => {
+      if (!Object.prototype.hasOwnProperty.call(r.stance_override || {}, f)) return "";
+      const c = canonicalFieldVal(e, f) || "(unrated)";
+      return `<div class="canonical-hint">Canonical: ${escHtml(c)}</div>`;
+    };
+
+    // Pure GitHub links for any TEN-* references (excluded from dynamic app logic per user request)
+    const tenLinksHtml = (e.stance.tensions || []).map((t) =>
+      `<a href="${escHtml(ghBlobUrl(t.path))}" target="_blank" rel="noopener noreferrer" class="gh-link badge badge-neutral badge-mono">${escHtml(t.id)} ↗</a>`
+    ).join(" ");
+
+    // Comments
+    const commentsHtml = r.comments.length
+      ? `<div class="comment-list">${r.comments.map((c) => `
+          <div class="comment-item ${c.mentor_flag ? "mentor-flagged" : ""}">
+            <div class="comment-head">
+              <span>${escHtml(c.ts)} ${c.mentor_flag ? `<span class="badge badge-amber" style="margin-left:5px;">Mentor Sync</span>` : ""}</span>
+              <div style="display:flex;gap:4px;">
+                <button class="btn-ghost btn-sm toggle-mentor-comment" data-cid="${escHtml(c.id)}" title="Toggle Mentor Sync flag on this note">${c.mentor_flag ? "Unflag Sync" : "Flag Sync"}</button>
+                <button class="btn-ghost btn-sm delete-comment" data-cid="${escHtml(c.id)}" title="Delete note" style="color:var(--red);">Delete</button>
+              </div>
+            </div>
+            <div class="comment-body">${escHtml(c.text)}</div>
+          </div>
+        `).join("")}</div>`
+      : `<div style="color:var(--text-faint);font-size:13px;margin-bottom:10px;">No personal notes on this entry yet.</div>`;
+
+    const pendingBanner = r.pending_sync
+      ? `<span class="badge badge-amber" title="Modified fields awaiting on-demand Mentor Sync: ${escHtml(r.dirty_fields.join(", "))}">● Pending Mentor Sync (${escHtml(r.dirty_fields.join(", "))})</span>`
+      : "";
+
+    const auditSectionHtml = renderAuditSection(e, r);
+
+    elCardShell.innerHTML = `
+      <div class="nav-bar">
+        <div class="nav-left">
+          <button class="btn-sm" id="navBackBtn" ${canBack ? "" : "disabled"} title="Previous visited card (Alt+←)">← Back</button>
+          <button class="btn-sm" id="navFwdBtn" ${canFwd ? "" : "disabled"} title="Next visited card (Alt+→)">Forward →</button>
+        </div>
+        <div class="nav-right">
+          ${pendingBanner}
+          <a href="${escHtml(sourceGhUrl)}" target="_blank" rel="noopener noreferrer" class="gh-link" style="font-size:12px;">Open on GitHub ↗</a>
+        </div>
+      </div>
+
+      <article class="card">
+        <div class="card-header">
+          <h1 class="entry-h1">${escHtml(e.title)}</h1>
+          <div class="meta-row">
+            <span class="badge badge-accent badge-mono">${escHtml(e.domain_id)}</span>
+            <span class="badge badge-neutral">${escHtml(e.category || e.group_label)}</span>
+            ${e.stance.mapped
+              ? `<span class="badge badge-mono badge-neutral" title="0–5 Rigor is calibrated during Mentor Sync and unit audits">Rigor R${e.stance.rigor}/5</span>`
+              : `<span class="badge badge-neutral">Unrated in Stance</span>`}
+            ${r.updated_at ? `<span style="font-size:11.5px;color:var(--text-faint);margin-left:auto;">Updated ${escHtml(r.updated_at.slice(0, 10))}</span>` : ""}
+          </div>
+        </div>
+
+        <div class="review-bar" style="margin-top:16px;">
+          <div class="stepper" role="group" aria-label="Review progression">
+            ${STATUS_STEPS.map((st) => `
+              <button class="step-btn ${r.status === st.key ? "active" : ""}" data-status="${st.key}">${st.label}</button>
+            `).join("")}
+          </div>
+          <div class="flag-group">
+            <button class="flag-btn ${r.flags.needs_review ? "active-needs" : ""}" data-flag="needs_review">⚑ Needs Review</button>
+            <button class="flag-btn ${r.flags.debate_me ? "active-debate" : ""}" data-flag="debate_me">⚔ Debate Me</button>
+            <button class="flag-btn ${r.flags.pinned ? "active-pinned" : ""}" data-flag="pinned">★ Pinned</button>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <div class="section-label"><span>Definition</span></div>
+          <div class="prose">${renderInlineMarkdown(e.definition_md, e.file)}</div>
+        </div>
+
+        <div class="section-block">
+          <div class="section-label"><span>Key Contrast / Significance</span></div>
+          <div class="prose">${renderInlineMarkdown(e.contrast_md, e.file)}</div>
+        </div>
+
+        <div class="section-block">
+          <div class="section-label"><span>Discussed In (GitHub)</span></div>
+          <div style="font-size:13.5px;">${renderInlineMarkdown(e.discussed_in_md, e.file)}</div>
+        </div>
+
+        <div class="section-block">
+          <div class="section-label">
+            <span>External References (${checkedCount}/${refs.length} read)</span>
+            ${allRefsDone && r.status !== "deeply-reviewed"
+              ? `<button class="btn-sm btn-primary" id="promoteDeepBtn">All links read → Mark Deeply Reviewed</button>`
+              : ""}
+          </div>
+          <div class="ref-list">${refsHtml}</div>
+        </div>
+
+        <div class="section-block">
+          <div class="section-label"><span>Referenced By (${uniqueBacklinks.length} Backlinks)</span></div>
+          ${backlinksHtml}
+        </div>
+      </article>
+
+      ${auditSectionHtml}
+
+      <section class="card">
+        <div class="section-label">
+          <span>My Stance &amp; Provisional View</span>
+          ${hasOverride ? `<button class="btn-sm" id="revertStanceBtn">↺ Revert Provisional Edits</button>` : ""}
+        </div>
+
+        <div class="stance-meta-bar">
+          <span><strong>Rigor:</strong> <code>R${e.stance.rigor}/5</code> <em>(mentor-audited)</em></span>
+          ${e.stance.source ? `<span>· <strong>Source:</strong> ${escHtml(e.stance.source)}</span>` : ""}
+          <span>· <a href="${escHtml(myMapGhUrl)}" target="_blank" rel="noopener noreferrer" class="gh-link">My Map ↗</a></span>
+          ${tenLinksHtml ? `<span>· <strong>Tensions (GitHub):</strong> ${tenLinksHtml}</span>` : ""}
+        </div>
+
+        <div class="stance-grid">
+          <div class="field-group ${modClass("position")}">
+            <label for="stPos">Position ${modClass("position") ? `<span class="badge badge-amber" style="padding:0 5px;font-size:10px;">Provisional</span>` : ""}</label>
+            <select id="stPos" data-stance-field="position">
+              ${POSITIONS.map((p) => `<option value="${escHtml(p)}" ${effPos === p ? "selected" : ""}>${p || "— Unrated —"}</option>`).join("")}
+            </select>
+            ${canonHint("position")}
+          </div>
+
+          <div class="field-group ${modClass("knowledge")}">
+            <label for="stKnow">Knowledge ${modClass("knowledge") ? `<span class="badge badge-amber" style="padding:0 5px;font-size:10px;">Provisional</span>` : ""}</label>
+            <select id="stKnow" data-stance-field="knowledge">
+              ${KNOWLEDGES.map((k) => `<option value="${escHtml(k)}" ${effKnow === k ? "selected" : ""}>${k || "— Unrated —"}</option>`).join("")}
+            </select>
+            ${canonHint("knowledge")}
+          </div>
+
+          <div class="field-group ${modClass("confidence")}">
+            <label for="stConf">Confidence ${modClass("confidence") ? `<span class="badge badge-amber" style="padding:0 5px;font-size:10px;">Provisional</span>` : ""}</label>
+            <select id="stConf" data-stance-field="confidence">
+              ${CONFIDENCES.map((c) => `<option value="${escHtml(c)}" ${effConf === c ? "selected" : ""}>${c}</option>`).join("")}
+            </select>
+            ${canonHint("confidence")}
+          </div>
+        </div>
+
+        <div class="field-group ${modClass("take")}" style="margin-bottom:10px;">
+          <label for="stTake">My Take ${modClass("take") ? `<span class="badge badge-amber" style="padding:0 5px;font-size:10px;">Provisional</span>` : ""}</label>
+          <textarea id="stTake" rows="3" data-stance-field="take" placeholder="Summarize your view or relationship to this concept…">${escHtml(effTake)}</textarea>
+          ${canonHint("take")}
+        </div>
+
+        <div class="field-group ${modClass("open_question")}">
+          <label for="stOq">Open Question ${modClass("open_question") ? `<span class="badge badge-amber" style="padding:0 5px;font-size:10px;">Provisional</span>` : ""}</label>
+          <textarea id="stOq" rows="2" data-stance-field="open_question" placeholder="What remains unresolved or worth testing?">${escHtml(effOq)}</textarea>
+          ${canonHint("open_question")}
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-label"><span>Notes &amp; Marginalia (${r.comments.length})</span></div>
+        ${commentsHtml}
+        <div class="comment-composer">
+          <textarea id="newCommentText" rows="3" placeholder="Add a reflection, connection, objection, or example… (Ctrl/Cmd+Enter to add)"></textarea>
+          <div class="composer-footer">
+            <label class="checkbox-label">
+              <input type="checkbox" id="newCommentMentorFlag">
+              Flag this note for Mentor Sync
+            </label>
+            <button class="btn-primary" id="addCommentBtn">Add Note</button>
+          </div>
+        </div>
+      </section>
+    `;
+
+    bindCardEvents(e.slug);
+  }
+
+  function bindCardEvents(slug) {
+    const backBtn = $("navBackBtn");
+    const fwdBtn = $("navFwdBtn");
+    if (backBtn) backBtn.onclick = navigateBack;
+    if (fwdBtn) fwdBtn.onclick = navigateForward;
+
+    elCardShell.querySelectorAll(".step-btn").forEach((btn) => {
+      btn.onclick = () => {
+        const nextStatus = btn.dataset.status;
+        mutateEntry(slug, (rec) => { rec.status = nextStatus; });
+      };
+    });
+
+    elCardShell.querySelectorAll(".flag-btn").forEach((btn) => {
+      btn.onclick = () => {
+        const key = btn.dataset.flag;
+        mutateEntry(slug, (rec) => { rec.flags[key] = !rec.flags[key]; });
+      };
+    });
+
+    elCardShell.querySelectorAll(".ref-checkbox").forEach((cb) => {
+      cb.onchange = () => {
+        const url = cb.dataset.url;
+        mutateEntry(slug, (rec) => {
+          const set = new Set(rec.refs_checked);
+          if (cb.checked) set.add(url); else set.delete(url);
+          rec.refs_checked = Array.from(set);
+        });
+      };
+    });
+
+    const promoteBtn = $("promoteDeepBtn");
+    if (promoteBtn) {
+      promoteBtn.onclick = () => {
+        mutateEntry(slug, (rec) => { rec.status = "deeply-reviewed"; });
+      };
+    }
+
+    const showAllBl = $("showAllBlBtn");
+    if (showAllBl) {
+      showAllBl.onclick = () => {
+        state.showAllBacklinks = true;
+        renderCard();
+      };
+    }
+
+    elCardShell.querySelectorAll("a.wiki-link").forEach((a) => {
+      a.onclick = (ev) => {
+        ev.preventDefault();
+        const target = a.dataset.slug;
+        if (target && state.entriesBySlug.has(target)) {
+          selectEntry(target, { pushHistory: true });
+        }
+      };
+    });
+
+    // Audit Defer / Undo Defer / Reply in Notes
+    elCardShell.querySelectorAll(".audit-defer-btn").forEach((btn) => {
+      btn.onclick = () => {
+        const aid = btn.dataset.aid;
+        const sel = elCardShell.querySelector(`.audit-defer-select[data-aid="${aid}"]`);
+        const target = sel ? sel.value : "";
+        mutateEntry(slug, (rec) => {
+          rec.audit_actions[aid] = { action: "defer", defer_to: target, ts: formatPTNow() };
+        });
+        showToast(`Deferred ${escHtml(aid)} → ${escHtml(target)} (save to GitHub to sync).`);
+      };
+    });
+
+    elCardShell.querySelectorAll(".audit-undo-defer-btn").forEach((btn) => {
+      btn.onclick = () => {
+        const aid = btn.dataset.aid;
+        mutateEntry(slug, (rec) => {
+          delete rec.audit_actions[aid];
+        });
+        showToast(`Reopened ${escHtml(aid)}.`);
+      };
+    });
+
+    elCardShell.querySelectorAll(".audit-reply-btn").forEach((btn) => {
+      btn.onclick = () => {
+        const aid = btn.dataset.aid;
+        const ta = $("newCommentText");
+        const chk = $("newCommentMentorFlag");
+        if (chk) chk.checked = true;
+        if (ta) {
+          const prefix = `[${aid}] `;
+          if (!ta.value.startsWith(prefix)) ta.value = prefix + ta.value;
+          ta.focus();
+          ta.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      };
+    });
+
+    // Stance controls (update on change for selects, blur/change for textareas)
+    elCardShell.querySelectorAll("[data-stance-field]").forEach((el) => {
+      const field = el.dataset.stanceField;
+      const commitField = () => {
+        const val = el.value;
+        mutateEntry(slug, (rec) => {
+          rec.stance_override[field] = val;
+        });
+      };
+      el.onchange = commitField;
+    });
+
+    const revertBtn = $("revertStanceBtn");
+    if (revertBtn) {
+      revertBtn.onclick = () => {
+        mutateEntry(slug, (rec) => {
+          rec.stance_override = {};
+        });
+        showToast("Reverted provisional stance edits to canonical values.");
+      };
+    }
+
+    const addComment = () => {
+      const ta = $("newCommentText");
+      const text = (ta?.value || "").trim();
+      if (!text) return;
+      const mentorFlag = !!$("newCommentMentorFlag")?.checked;
+      mutateEntry(slug, (rec) => {
+        rec.comments.push({
+          id: `c_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          ts: formatPTNow(),
+          text,
+          mentor_flag: mentorFlag,
+        });
+      });
+    };
+    const addBtn = $("addCommentBtn");
+    if (addBtn) addBtn.onclick = addComment;
+    const ta = $("newCommentText");
+    if (ta) {
+      ta.onkeydown = (ev) => {
+        if ((ev.metaKey || ev.ctrlKey) && ev.key === "Enter") {
+          ev.preventDefault();
+          addComment();
+        }
+      };
+    }
+
+    elCardShell.querySelectorAll(".delete-comment").forEach((btn) => {
+      btn.onclick = () => {
+        const cid = btn.dataset.cid;
+        mutateEntry(slug, (rec) => {
+          rec.comments = rec.comments.filter((c) => c.id !== cid);
+        });
+      };
+    });
+
+    elCardShell.querySelectorAll(".toggle-mentor-comment").forEach((btn) => {
+      btn.onclick = () => {
+        const cid = btn.dataset.cid;
+        mutateEntry(slug, (rec) => {
+          const item = rec.comments.find((c) => c.id === cid);
+          if (item) item.mentor_flag = !item.mentor_flag;
+        });
+      };
+    });
+  }
+
+  function renderAll(opts = {}) {
+    renderList(!!opts.preserveScroll);
+    renderCard();
+  }
+
+  // ---------- Selection & History ----------
+  function syncUrlToEntry(slug) {
+    if (location.protocol !== "http:" && location.protocol !== "https:") return;
+    try {
+      const u = new URL(location.href);
+      u.searchParams.set("entry", slug);
+      u.hash = "";
+      history.replaceState(null, "", u.toString());
+    } catch {}
+  }
+
+  function selectEntry(slug, { pushHistory = true, skipRender = false } = {}) {
+    if (!state.entriesBySlug.has(slug)) return;
+    if (pushHistory && state.selectedSlug !== slug) {
+      state.history = state.history.slice(0, state.historyIdx + 1);
+      state.history.push(slug);
+      state.historyIdx = state.history.length - 1;
+    }
+    state.selectedSlug = slug;
+    state.showAllBacklinks = false;
+    syncUrlToEntry(slug);
+    if (!skipRender) {
+      renderAll({ preserveScroll: true });
+      $("mainPane").scrollTop = 0;
+    }
+  }
+
+  function navigateBack() {
+    if (state.historyIdx <= 0) return;
+    state.historyIdx--;
+    selectEntry(state.history[state.historyIdx], { pushHistory: false });
+  }
+
+  function navigateForward() {
+    if (state.historyIdx >= state.history.length - 1) return;
+    state.historyIdx++;
+    selectEntry(state.history[state.historyIdx], { pushHistory: false });
+  }
+
+  // ---------- Global Event Wiring ----------
+  elEntryList.onclick = (ev) => {
+    const row = ev.target.closest(".entry-row");
+    if (row && row.dataset.slug) selectEntry(row.dataset.slug, { pushHistory: true });
+  };
+
+  elSearch.oninput = () => {
+    state.filters.q = elSearch.value;
+    elSearchClear.classList.toggle("show", !!elSearch.value);
+    renderList(false);
+  };
+  elSearchClear.onclick = () => {
+    elSearch.value = "";
+    state.filters.q = "";
+    elSearchClear.classList.remove("show");
+    renderList(false);
+    elSearch.focus();
+  };
+
+  $("quickPills").onclick = (ev) => {
+    const btn = ev.target.closest(".pill-btn");
+    if (!btn) return;
+    state.filters.quick = btn.dataset.quick;
+    $("quickPills").querySelectorAll(".pill-btn").forEach((b) => b.classList.toggle("active", b === btn));
+    renderList(false);
+  };
+
+  elFilterDomain.onchange = () => { state.filters.domain = elFilterDomain.value; renderList(false); };
+  elFilterCategory.onchange = () => { state.filters.category = elFilterCategory.value; renderList(false); };
+  elFilterStatus.onchange = () => { state.filters.status = elFilterStatus.value; renderList(false); };
+  elFilterStance.onchange = () => { state.filters.stance = elFilterStance.value; renderList(false); };
+  elSort.onchange = () => { state.filters.sort = elSort.value; renderList(false); };
+
+  elResetFilters.onclick = () => {
+    state.filters = { q: "", quick: "all", domain: "", category: "", status: "", stance: "", sort: state.filters.sort };
+    elSearch.value = "";
+    elSearchClear.classList.remove("show");
+    elFilterDomain.value = "";
+    elFilterCategory.value = "";
+    elFilterStatus.value = "";
+    elFilterStance.value = "";
+    $("quickPills").querySelectorAll(".pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.quick === "all"));
+    renderList(false);
+  };
+
+  elBranchSelect.onchange = async () => {
+    state.branch = elBranchSelect.value;
+    saveConfig();
+    await connectAndLoadFromGithub(false);
+  };
+  $("backToMainBtn").onclick = async () => {
+    state.branch = "main";
+    saveConfig();
+    await connectAndLoadFromGithub(false);
+  };
+  elPullBtn.onclick = () => connectAndLoadFromGithub(false);
+  elSaveBtn.onclick = saveReviewToGithub;
+  elThemeBtn.onclick = toggleTheme;
+  $("downloadUpdateBtn").onclick = downloadLatestHtml;
+  $("dismissUpdateBtn").onclick = () => elUpdateBanner.classList.remove("show");
+
+  // Settings Modal
+  const openModal = () => {
+    $("cfgRepo").value = state.repo;
+    $("cfgToken").value = state.token;
+    elSettingsModal.classList.add("open");
+  };
+  const closeModal = () => elSettingsModal.classList.remove("open");
+  elSettingsBtn.onclick = openModal;
+  $("welcomeConnectBtn").onclick = openModal;
+  $("closeSettingsBtn").onclick = closeModal;
+  elSettingsModal.onclick = (ev) => { if (ev.target === elSettingsModal) closeModal(); };
+
+  $("connectSaveBtn").onclick = async () => {
+    state.repo = $("cfgRepo").value.trim() || DEFAULT_REPO;
+    state.token = $("cfgToken").value.trim();
+    saveConfig();
+    closeModal();
+    await connectAndLoadFromGithub(false);
+  };
+
+  $("clearTokenBtn").onclick = () => {
+    state.token = "";
+    $("cfgToken").value = "";
+    saveConfig();
+    setConnStatus("disconnected", "Token cleared");
+    showToast("Token removed from browser storage.");
+  };
+
+  // Local import/export
+  const triggerBundleImport = () => $("bundleFileInput").click();
+  $("importBundleBtn").onclick = triggerBundleImport;
+  $("welcomeLocalBtn").onclick = triggerBundleImport;
+  $("bundleFileInput").onchange = async (ev) => {
+    const file = ev.target.files?.[0];
+    if (!file) return;
+    try {
+      const bundle = JSON.parse(await file.text());
+      state.mode = "local";
+      applyLoadedBundle(bundle);
+      loadDraftOverlay();
+      setConnStatus("local", "Local file");
+      closeModal();
+      renderAll();
+      showToast(`Loaded local bundle (${bundle.entries?.length || 0} entries).`);
+    } catch (err) {
+      showToast(`Invalid bundle JSON: ${escHtml(err.message)}`, 5000);
+    }
+    ev.target.value = "";
+  };
+
+  $("importReviewBtn").onclick = () => $("reviewFileInput").click();
+  $("reviewFileInput").onchange = async (ev) => {
+    const file = ev.target.files?.[0];
+    if (!file) return;
+    try {
+      const imported = JSON.parse(await file.text());
+      state.review = imported;
+      for (const slug of Object.keys(imported.entries || {})) state.dirtySlugs.add(slug);
+      persistDraft();
+      renderAll();
+      closeModal();
+      showToast(`Imported review state (${Object.keys(imported.entries || {}).length} entries).`);
+    } catch (err) {
+      showToast(`Invalid review JSON: ${escHtml(err.message)}`, 5000);
+    }
+    ev.target.value = "";
+  };
+
+  $("exportReviewBtn").onclick = () => {
+    const blob = new Blob([JSON.stringify(state.review, null, 2) + "\n"], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "wiki_review.json";
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("Exported <code>wiki_review.json</code>.");
+  };
+
+  // Keyboard shortcuts
+  document.addEventListener("keydown", (ev) => {
+    const tag = (ev.target?.tagName || "").toLowerCase();
+    const inInput = tag === "input" || tag === "textarea" || tag === "select";
+
+    if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === "s") {
+      ev.preventDefault();
+      if (state.mode === "github" && state.dirtySlugs.size > 0) saveReviewToGithub();
+      return;
+    }
+    if (ev.key === "Escape" && elSettingsModal.classList.contains("open")) {
+      closeModal();
+      return;
+    }
+    if (ev.altKey && ev.key === "ArrowLeft") {
+      ev.preventDefault();
+      navigateBack();
+      return;
+    }
+    if (ev.altKey && ev.key === "ArrowRight") {
+      ev.preventDefault();
+      navigateForward();
+      return;
+    }
+    if (inInput) return;
+
+    if (ev.key === "/") {
+      ev.preventDefault();
+      elSearch.focus();
+      elSearch.select();
+    } else if (ev.key === "j" || ev.key === "ArrowDown") {
+      if (!state.filteredEntries.length) return;
+      ev.preventDefault();
+      const idx = state.filteredEntries.findIndex((e) => e.slug === state.selectedSlug);
+      const next = state.filteredEntries[Math.min(state.filteredEntries.length - 1, idx + 1)];
+      if (next) selectEntry(next.slug, { pushHistory: true });
+    } else if (ev.key === "k" || ev.key === "ArrowUp") {
+      if (!state.filteredEntries.length) return;
+      ev.preventDefault();
+      const idx = state.filteredEntries.findIndex((e) => e.slug === state.selectedSlug);
+      const prev = state.filteredEntries[Math.max(0, idx - 1)];
+      if (prev) selectEntry(prev.slug, { pushHistory: true });
+    }
+  });
+
+  window.addEventListener("beforeunload", (ev) => {
+    if (state.dirtySlugs.size > 0) {
+      ev.preventDefault();
+      ev.returnValue = "";
+    }
+  });
+
+  // ---------- Boot ----------
+  function readDeepLinkParams() {
+    try {
+      const params = new URLSearchParams(location.search);
+      const entryParam = (params.get("entry") || "").trim();
+      if (entryParam) {
+        state.initialTargetSlug = entryParam;
+      } else if (location.hash && location.hash.startsWith("#entry-")) {
+        state.initialTargetSlug = decodeURIComponent(location.hash.slice(7));
+      }
+      const branchParam = (params.get("branch") || "").trim();
+      if (branchParam) state.branch = branchParam;
+      const repoParam = (params.get("repo") || "").trim();
+      if (repoParam && !state.repo) state.repo = repoParam;
+    } catch {}
+  }
+
+  (async function boot() {
+    $("versionLabel").textContent = `v${APP_VERSION}`;
+    initTheme();
+    loadConfig();
+    readDeepLinkParams();
+    if (state.token && state.repo) {
+      await connectAndLoadFromGithub(true);
+    } else {
+      const loadedLocal = await tryLocalHttpAutoload();
+      if (!loadedLocal) {
+        setConnStatus("disconnected", "Setup required");
+      }
+    }
+  })();
+})();
+</script>
+</body>
+</html>
