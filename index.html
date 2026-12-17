@@ -1189,6 +1189,50 @@
     border-radius: 3px;
   }
 
+  /* Mentor Sync Modal & Button */
+  .ms-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 190px;
+    overflow-y: auto;
+    padding: 2px 0;
+  }
+  .ms-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+  .ms-row:hover { background: var(--surface-hover); border-color: var(--accent); }
+  .ms-status-box {
+    padding: 9px 11px;
+    border-radius: var(--radius-sm);
+    background: var(--teal-bg);
+    border: 1px solid var(--teal);
+    font-size: 12.5px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .ms-prompt-box {
+    width: 100%;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    line-height: 1.45;
+    background: var(--surface-2);
+    color: var(--text);
+    resize: vertical;
+  }
+
   /* Responsive */
   @media (max-width: 860px) {
     body { overflow: auto; }
@@ -1205,7 +1249,7 @@
 <header class="topbar">
   <div class="brand">
     <span class="brand-title">Wiki Studio</span>
-    <span class="brand-sub" id="versionLabel">v1.6.0</span>
+    <span class="brand-sub" id="versionLabel">v1.7.0</span>
   </div>
   <span class="conn-pill" id="connPill" title="Connection status">
     <span class="conn-dot"></span>
@@ -1219,6 +1263,7 @@
     </div>
     <a id="ghWikiTopLink" class="btn-link" href="#" target="_blank" rel="noopener noreferrer" style="display:none;" title="Open full Wiki Index on GitHub">GitHub Wiki ↗</a>
     <button id="pullBtn" title="Pull latest wiki bundle, reviews, and batches from GitHub" style="display:none;">↻ Pull</button>
+    <button id="mentorSyncBtn" style="display:none;" title="Review pending Tier 2 Mentor Sync items, stamp a request on GitHub, or copy a ready-to-paste Mentor Sync prompt">⚖ Mentor Sync</button>
     <button id="saveBtn" class="btn-primary" disabled title="Commit local edits to main:core/wiki_review.json &amp; core/wiki_batches.json (Ctrl/Cmd+S)">Save to GitHub (0)</button>
     <button id="themeBtn" class="btn-ghost" style="font-size:15px;padding:4px 9px;" title="Toggle light/dark theme">◐</button>
     <button id="settingsBtn" title="GitHub connection &amp; local file import/export">⚙ Setup</button>
@@ -1424,13 +1469,44 @@
   </div>
 </div>
 
+<!-- Mentor Sync / Reconciliation Modal -->
+<div class="modal-backdrop" id="mentorSyncModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mentorSyncModalTitle" style="max-width:580px;">
+    <h3 id="mentorSyncModalTitle">⚖ Mentor Sync &amp; Reconciliation</h3>
+    <p class="modal-help">
+      <strong>Tier 1 (Mechanical):</strong> Already runs automatically via GitHub Actions (~15s after every <strong>Save to GitHub</strong>), syncing review statuses, flags, notes, and hints to <code>wiki/*.md</code>.<br>
+      <strong>Tier 2 (Philosophical Audit):</strong> Stance updates, mentor-flagged notes, <code>0–5</code> Rigor calibration, and <code>AUD-###</code> checks run in an Antigravity mentor chat. Request a sync below so any mentor chat auto-detects it on startup, or copy the prompt to run right now.
+    </p>
+    <div id="msActiveReqBox" class="ms-status-box" style="display:none;"></div>
+    <div class="field-group">
+      <label id="msPendingLabel">Pending Mentor Sync Items</label>
+      <div class="ms-list" id="msPendingList"></div>
+    </div>
+    <div class="field-group">
+      <label for="msNoteInput">Optional Focus Note for Mentor</label>
+      <input type="text" id="msNoteInput" placeholder="e.g., Focus on Anselm &amp; Phenomenal Realism first">
+    </div>
+    <div class="field-group">
+      <label for="msPromptPreview">Ready-to-Paste Mentor Chat Prompt</label>
+      <textarea id="msPromptPreview" class="ms-prompt-box" rows="4" readonly></textarea>
+    </div>
+    <div class="modal-footer" style="justify-content:space-between;flex-wrap:wrap;">
+      <button id="msCopyOnlyBtn" title="Copy the prompt without committing to GitHub">📋 Copy Prompt</button>
+      <div style="display:flex;gap:8px;margin-left:auto;">
+        <button id="msCloseBtn">Close</button>
+        <button class="btn-amber" id="msRequestBtn" title="Save any unsaved local changes, stamp sync_requested_at on main:core/wiki_review.json, and copy the prompt">⚖ Save, Request &amp; Copy Prompt</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
 (() => {
   "use strict";
 
-  const APP_VERSION = "1.6.0";
+  const APP_VERSION = "1.7.0";
   const DEFAULT_REPO = "";
   const LS_CONFIG = "phi_wiki_studio_cfg_v1";
   const LS_THEME = "phi_wiki_studio_theme_v1";
@@ -1466,6 +1542,7 @@
     remoteReviewSha: null,
     review: { schema_version: 1, updated_at: "", entries: {} },
     dirtySlugs: new Set(),
+    syncRequestDirty: false,
     remoteBatches: { schema_version: 1, updated_at: "", batches: [] },
     remoteBatchesSha: null,
     batches: { schema_version: 1, updated_at: "", batches: [] },
@@ -1504,6 +1581,8 @@
   const elBranchSelect = $("branchSelect");
   const elGhWikiTopLink = $("ghWikiTopLink");
   const elPullBtn = $("pullBtn");
+  const elMentorSyncBtn = $("mentorSyncBtn");
+  const elMentorSyncModal = $("mentorSyncModal");
   const elSaveBtn = $("saveBtn");
   const elThemeBtn = $("themeBtn");
   const elSettingsBtn = $("settingsBtn");
@@ -1933,7 +2012,7 @@
   }
 
   function hasAnyUnsavedChanges() {
-    return state.dirtySlugs.size > 0 || state.dirtyBatchIds.size > 0 || state.deletedBatchIds.size > 0;
+    return state.dirtySlugs.size > 0 || state.syncRequestDirty || state.dirtyBatchIds.size > 0 || state.deletedBatchIds.size > 0;
   }
 
   // ---------- Reading Queue ("Up Next") & Native New-Tab URL Helpers ----------
@@ -2261,6 +2340,15 @@
       updated_at: isoNow(),
       entries: clone(remote.entries || {}),
     };
+    if (state.syncRequestDirty) {
+      if (local.sync_requested_at) {
+        merged.sync_requested_at = local.sync_requested_at;
+        if (local.sync_request_note) merged.sync_request_note = local.sync_request_note;
+      }
+    } else if (remote.sync_requested_at) {
+      merged.sync_requested_at = remote.sync_requested_at;
+      if (remote.sync_request_note) merged.sync_request_note = remote.sync_request_note;
+    }
     for (const slug of dirtySlugs) {
       const loc = local.entries[slug];
       const rem = merged.entries[slug];
@@ -2444,6 +2532,7 @@
       state.remoteReview = revPack.data || { schema_version: 1, updated_at: "", entries: {} };
       state.remoteReviewSha = revPack.sha;
       state.review = clone(state.remoteReview);
+      state.syncRequestDirty = false;
       loadDraftOverlay();
       applyLoadedBatches(batchPack.data, batchPack.sha);
       setConnStatus("connected", `GitHub · ${state.branch}`);
@@ -2456,20 +2545,24 @@
     }
   }
 
-  async function saveReviewToGithub() {
-    if (state.mode !== "github" || state.saving || !hasAnyUnsavedChanges()) return;
+  async function saveReviewToGithub({ silentToast = false } = {}) {
+    if (state.mode !== "github" || state.saving || !hasAnyUnsavedChanges()) return false;
     state.saving = true;
     updateSaveButton();
     const savedParts = [];
     let lastCommitUrl = "";
     let lastShortSha = "";
     try {
-      if (state.dirtySlugs.size > 0) {
+      if (state.dirtySlugs.size > 0 || state.syncRequestDirty) {
         const latest = await fetchGithubReviewWithSha();
         const merged = mergeReviewStates(latest.data, state.review, state.dirtySlugs);
         const changedCount = state.dirtySlugs.size;
         const pendingCount = Object.values(merged.entries).filter((r) => r && r.pending_sync).length;
-        const msg = `Wiki review update: ${changedCount} ${changedCount === 1 ? "entry" : "entries"} (${pendingCount} pending mentor sync)`;
+        const msg = state.syncRequestDirty && changedCount === 0
+          ? (merged.sync_requested_at
+              ? `Wiki mentor sync requested (${pendingCount} pending mentor sync)`
+              : `Wiki mentor sync request cleared`)
+          : `Wiki review update: ${changedCount} ${changedCount === 1 ? "entry" : "entries"} (${pendingCount} pending mentor sync)${merged.sync_requested_at && state.syncRequestDirty ? " [mentor sync requested]" : ""}`;
         const bodyObj = {
           message: msg,
           branch: "main",
@@ -2489,8 +2582,10 @@
         state.remoteReview = clone(merged);
         state.remoteReviewSha = result.content?.sha || null;
         state.review = clone(merged);
+        state.syncRequestDirty = false;
         clearDraft();
-        savedParts.push(`${changedCount} review ${changedCount === 1 ? "entry" : "entries"}`);
+        if (changedCount > 0) savedParts.push(`${changedCount} review ${changedCount === 1 ? "entry" : "entries"}`);
+        else savedParts.push("Mentor Sync request");
         lastCommitUrl = result.commit?.html_url || "";
         lastShortSha = (result.commit?.sha || "").slice(0, 7);
       }
@@ -2527,14 +2622,18 @@
       }
 
       renderAll({ preserveScroll: true });
-      const summary = savedParts.join(" + ");
-      showToast(
-        lastCommitUrl
-          ? `Saved ${escHtml(summary)} to main (<a href="${escHtml(lastCommitUrl)}" target="_blank" rel="noopener">${escHtml(lastShortSha)}</a>)`
-          : `Saved ${escHtml(summary)} to main.`
-      );
+      if (!silentToast) {
+        const summary = savedParts.join(" + ");
+        showToast(
+          lastCommitUrl
+            ? `Saved ${escHtml(summary)} to main (<a href="${escHtml(lastCommitUrl)}" target="_blank" rel="noopener">${escHtml(lastShortSha)}</a>)`
+            : `Saved ${escHtml(summary)} to main.`
+        );
+      }
+      return true;
     } catch (err) {
       showToast(`Save failed: ${escHtml(err.message)}`, 6000);
+      return false;
     } finally {
       state.saving = false;
       updateSaveButton();
@@ -2582,6 +2681,7 @@
       applyLoadedBundle(bundle);
       state.remoteReview = clone(review);
       state.review = clone(review);
+      state.syncRequestDirty = false;
       loadDraftOverlay();
       applyLoadedBatches(batchesData, null);
       setConnStatus("local", "Local preview");
@@ -2653,6 +2753,9 @@
     const isReady = kind === "connected" || kind === "local";
     elBranchWrap.style.display = isGh ? "inline-flex" : "none";
     elPullBtn.style.display = isGh ? "inline-flex" : "none";
+    if (elMentorSyncBtn) {
+      elMentorSyncBtn.style.display = isReady ? "inline-flex" : "none";
+    }
     if (elGhWikiTopLink) {
       elGhWikiTopLink.style.display = isReady ? "inline-flex" : "none";
       elGhWikiTopLink.href = ghBlobUrl("wiki/INDEX.md");
@@ -2664,6 +2767,7 @@
       elBranchBanner.classList.remove("show");
     }
     updateSaveButton();
+    updateMentorSyncButton();
   }
 
   function renderBranchSelector() {
@@ -2672,8 +2776,57 @@
       .join("");
   }
 
+  function getPendingMentorSyncItems() {
+    if (!state.bundle) return { pendingEntries: [], openAudits: [] };
+    const pendingEntries = [];
+    const openAudits = [];
+    for (const e of state.bundle.entries || []) {
+      const r = getRecord(e.slug);
+      if (r.pending_sync) {
+        pendingEntries.push({
+          entry: e,
+          rec: r,
+          unsaved: state.dirtySlugs.has(e.slug),
+        });
+      }
+      for (const a of e.audits || []) {
+        const eff = getEffectiveAuditState(a, r);
+        if (eff.status === "open") {
+          openAudits.push({ audit: a, entry: e });
+        }
+      }
+    }
+    return { pendingEntries, openAudits };
+  }
+
+  function updateMentorSyncButton() {
+    if (!elMentorSyncBtn || !state.bundle) return;
+    const { pendingEntries, openAudits } = getPendingMentorSyncItems();
+    const pCount = pendingEntries.length;
+    const aCount = openAudits.length;
+    const reqAt = state.review?.sync_requested_at || "";
+
+    if (reqAt) {
+      elMentorSyncBtn.textContent = pCount > 0 ? `⚖ Sync Requested (${pCount})` : `⚖ Sync Requested`;
+      elMentorSyncBtn.className = "btn-primary";
+      elMentorSyncBtn.title = `Mentor Sync requested (${reqAt}) — click to view details or copy chat prompt`;
+    } else if (pCount > 0) {
+      elMentorSyncBtn.textContent = `⚖ Mentor Sync (${pCount})`;
+      elMentorSyncBtn.className = "btn-amber";
+      elMentorSyncBtn.title = `${pCount} ${pCount === 1 ? "entry" : "entries"} pending Tier 2 Mentor Sync${aCount ? ` · ${aCount} open audit(s)` : ""}`;
+    } else if (aCount > 0) {
+      elMentorSyncBtn.textContent = `⚖ Mentor Sync (${aCount} audit)`;
+      elMentorSyncBtn.className = "";
+      elMentorSyncBtn.title = `${aCount} open Audit Queue item(s) — click to review or copy Mentor Sync prompt`;
+    } else {
+      elMentorSyncBtn.textContent = "⚖ Mentor Sync";
+      elMentorSyncBtn.className = "";
+      elMentorSyncBtn.title = "No pending Tier 2 Mentor Sync items (Tier 1 wiki sync runs automatically on every Save)";
+    }
+  }
+
   function updateSaveButton() {
-    const revN = state.dirtySlugs.size;
+    const revN = state.dirtySlugs.size + (state.syncRequestDirty ? 1 : 0);
     const batN = state.dirtyBatchIds.size + state.deletedBatchIds.size;
     const n = revN + batN;
     if (state.saving) {
@@ -2682,7 +2835,8 @@
       return;
     }
     const parts = [];
-    if (revN) parts.push(`${revN} review ${revN === 1 ? "edit" : "edits"}`);
+    if (state.dirtySlugs.size) parts.push(`${state.dirtySlugs.size} review ${state.dirtySlugs.size === 1 ? "edit" : "edits"}`);
+    if (state.syncRequestDirty) parts.push("Mentor Sync request");
     if (batN) parts.push(`${batN} batch ${batN === 1 ? "change" : "changes"}`);
     if (state.mode === "github") {
       elSaveBtn.textContent = `Save to GitHub (${n})`;
@@ -3738,6 +3892,7 @@
     renderList(!!opts.preserveScroll);
     renderQueueDock();
     renderCard();
+    updateMentorSyncButton();
   }
 
   // ---------- Selection & History ----------
@@ -4074,6 +4229,160 @@
     }
   };
 
+  // ---------- Mentor Sync / Reconciliation Modal ----------
+  function buildMentorSyncPrompt(focusNote = "") {
+    const { pendingEntries, openAudits } = getPendingMentorSyncItems();
+    const lines = ["Run Tier 2 Mentor Sync & reconciliation on main:core/wiki_review.json."];
+    if (pendingEntries.length) {
+      const items = pendingEntries.map(({ entry, rec }) => `${entry.slug} (${(rec.dirty_fields || []).join(", ")})`);
+      lines.push(`Pending Mentor Sync (${pendingEntries.length}): ${items.join("; ")}.`);
+    } else {
+      lines.push("No entries are currently marked Pending Mentor Sync.");
+    }
+    if (openAudits.length) {
+      const auds = openAudits.map(({ audit, entry }) => `${audit.id} (${entry.slug})`);
+      lines.push(`Open Audit Queue (${openAudits.length}): ${auds.join("; ")}.`);
+    }
+    const cleanNote = (focusNote || "").trim();
+    if (cleanNote) lines.push(`Focus note: ${cleanNote}`);
+    return lines.join("\n");
+  }
+
+  function renderMentorSyncModal() {
+    const { pendingEntries, openAudits } = getPendingMentorSyncItems();
+    const activeBox = $("msActiveReqBox");
+    const reqAt = state.review?.sync_requested_at || "";
+    if (reqAt) {
+      activeBox.style.display = "flex";
+      const noteHtml = state.review.sync_request_note ? ` · <em>"${escHtml(state.review.sync_request_note)}"</em>` : "";
+      activeBox.innerHTML = `
+        <span>🔔 <strong>Sync requested</strong> (${escHtml(reqAt.slice(0, 16).replace("T", " "))}Z)${noteHtml} — auto-detected by your next mentor chat.</span>
+        ${state.mode === "github" ? `<button class="btn-sm btn-ghost" id="msCancelReqBtn" style="color:var(--red);">Cancel Request</button>` : ""}
+      `;
+      const cancelBtn = $("msCancelReqBtn");
+      if (cancelBtn) {
+        cancelBtn.onclick = async () => {
+          delete state.review.sync_requested_at;
+          delete state.review.sync_request_note;
+          state.syncRequestDirty = true;
+          const ok = await saveReviewToGithub({ silentToast: true });
+          if (ok) {
+            renderMentorSyncModal();
+            showToast("Cleared Mentor Sync request on main.");
+          }
+        };
+      }
+    } else {
+      activeBox.style.display = "none";
+      activeBox.innerHTML = "";
+    }
+
+    $("msPendingLabel").textContent = `Pending Mentor Sync (${pendingEntries.length}) · Open Audits (${openAudits.length})`;
+    const listEl = $("msPendingList");
+    const rows = [];
+    for (const { entry, rec, unsaved } of pendingEntries) {
+      rows.push(`<div class="ms-row" data-slug="${escHtml(entry.slug)}" title="Click to jump to ${escHtml(entry.title)}">
+        <div style="min-width:0;">
+          <strong>${escHtml(entry.title)}</strong>
+          <span class="badge badge-amber" style="margin-left:5px;">${escHtml((rec.dirty_fields || []).join(", "))}</span>
+          ${unsaved ? `<span class="badge badge-neutral" style="margin-left:4px;">unsaved local</span>` : ""}
+        </div>
+        <span style="font-size:11.5px;color:var(--text-faint);">Open →</span>
+      </div>`);
+    }
+    for (const { audit, entry } of openAudits) {
+      rows.push(`<div class="ms-row" data-slug="${escHtml(entry.slug)}" title="Click to jump to ${escHtml(entry.title)}">
+        <div style="min-width:0;">
+          <span class="badge badge-red badge-mono">${escHtml(audit.id)}</span>
+          <strong style="margin-left:5px;">${escHtml(entry.title)}</strong>
+          <span class="badge badge-neutral" style="margin-left:4px;">${escHtml(audit.kind)}</span>
+        </div>
+        <span style="font-size:11.5px;color:var(--text-faint);">Open →</span>
+      </div>`);
+    }
+    listEl.innerHTML = rows.length
+      ? rows.join("")
+      : `<div style="padding:10px 8px;font-size:12.5px;color:var(--text-faint);">Everything is reconciled! No entries are currently waiting for Tier 2 Mentor Sync.</div>`;
+
+    listEl.querySelectorAll(".ms-row").forEach((row) => {
+      row.onclick = () => {
+        closeMentorSyncModal();
+        selectEntry(row.dataset.slug, { pushHistory: true });
+      };
+    });
+
+    const noteVal = $("msNoteInput").value;
+    $("msPromptPreview").value = buildMentorSyncPrompt(noteVal);
+
+    const reqBtn = $("msRequestBtn");
+    if (state.mode === "github") {
+      reqBtn.disabled = state.saving;
+      reqBtn.textContent = hasAnyUnsavedChanges()
+        ? "⚖ Save, Request & Copy Prompt"
+        : "⚖ Request on GitHub & Copy Prompt";
+    } else {
+      reqBtn.disabled = true;
+      reqBtn.textContent = "GitHub required to stamp request";
+    }
+  }
+
+  function openMentorSyncModal() {
+    $("msNoteInput").value = state.review?.sync_request_note || "";
+    renderMentorSyncModal();
+    elMentorSyncModal.classList.add("open");
+  }
+  function closeMentorSyncModal() {
+    elMentorSyncModal.classList.remove("open");
+  }
+
+  async function copyTextToClipboard(text) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch {}
+    try {
+      const ta = $("msPromptPreview");
+      ta.focus();
+      ta.select();
+      return document.execCommand("copy");
+    } catch {
+      return false;
+    }
+  }
+
+  elMentorSyncBtn.onclick = openMentorSyncModal;
+  $("msCloseBtn").onclick = closeMentorSyncModal;
+  elMentorSyncModal.onclick = (ev) => { if (ev.target === elMentorSyncModal) closeMentorSyncModal(); };
+  $("msNoteInput").oninput = () => {
+    $("msPromptPreview").value = buildMentorSyncPrompt($("msNoteInput").value);
+  };
+  $("msCopyOnlyBtn").onclick = async () => {
+    const prompt = buildMentorSyncPrompt($("msNoteInput").value);
+    const copied = await copyTextToClipboard(prompt);
+    showToast(copied ? "Copied Mentor Sync prompt — paste into any Antigravity chat!" : "Select & copy the prompt from the box above.");
+  };
+  $("msRequestBtn").onclick = async () => {
+    if (state.mode !== "github" || state.saving) return;
+    const note = $("msNoteInput").value.trim();
+    state.review.sync_requested_at = isoNow();
+    if (note) state.review.sync_request_note = note;
+    else delete state.review.sync_request_note;
+    state.syncRequestDirty = true;
+    const ok = await saveReviewToGithub({ silentToast: true });
+    const prompt = buildMentorSyncPrompt(note);
+    const copied = await copyTextToClipboard(prompt);
+    if (ok) {
+      renderMentorSyncModal();
+      showToast(
+        copied
+          ? "Saved & stamped Mentor Sync request on main + copied prompt to clipboard!"
+          : "Saved & stamped Mentor Sync request on main (auto-detected by your next mentor chat)."
+      );
+    }
+  };
+
   // Keyboard shortcuts
   document.addEventListener("keydown", (ev) => {
     const tag = (ev.target?.tagName || "").toLowerCase();
@@ -4085,6 +4394,7 @@
       return;
     }
     if (ev.key === "Escape") {
+      if (elMentorSyncModal.classList.contains("open")) { closeMentorSyncModal(); return; }
       if (elBatchModal.classList.contains("open")) { closeBatchModal(); return; }
       if (elSettingsModal.classList.contains("open")) { closeModal(); return; }
       const pop = $("cardBatchPopover");
