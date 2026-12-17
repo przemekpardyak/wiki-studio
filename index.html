@@ -34,6 +34,13 @@
     --red-bg: #fee2e2;
     --purple: #6d28d9;
     --purple-bg: #ede9fe;
+    /* Unified 6-Status Semantic Palette (high-contrast, zero near-duplicate hues) */
+    --st-unread: #a39b8f;
+    --st-deferred: #d97706;
+    --st-skimmed: #db2777;
+    --st-read: #2563eb;
+    --st-understood: #16a34a;
+    --st-deep: #7c3aed;
     --shadow-sm: 0 1px 2px rgba(28, 25, 23, 0.05);
     --shadow-md: 0 6px 20px rgba(28, 25, 23, 0.08);
     --radius: 10px;
@@ -71,6 +78,12 @@
     --red-bg: rgba(239, 68, 68, 0.15);
     --purple: #c084fc;
     --purple-bg: rgba(168, 85, 247, 0.15);
+    --st-unread: #6b7280;
+    --st-deferred: #fbbf24;
+    --st-skimmed: #f472b6;
+    --st-read: #60a5fa;
+    --st-understood: #4ade80;
+    --st-deep: #c084fc;
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
     --shadow-md: 0 8px 28px rgba(0, 0, 0, 0.45);
   }
@@ -372,13 +385,32 @@
     width: 8px; height: 8px; border-radius: 50%;
     margin-top: 5px;
     flex: 0 0 auto;
-    background: var(--border-strong);
+    background: var(--st-unread);
   }
-  .status-dot.deferred { background: var(--amber); }
-  .status-dot.skimmed { background: var(--sky); }
-  .status-dot.read { background: var(--blue); }
-  .status-dot.understood { background: var(--teal); }
-  .status-dot.deeply-reviewed { background: var(--green); }
+  .status-dot.deferred { background: var(--st-deferred); }
+  .status-dot.skimmed { background: var(--st-skimmed); }
+  .status-dot.read { background: var(--st-read); }
+  .status-dot.understood { background: var(--st-understood); }
+  .status-dot.deeply-reviewed { background: var(--st-deep); }
+
+  .status-glyph {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    min-width: 15px;
+    flex: 0 0 auto;
+    color: var(--st-unread);
+  }
+  .status-glyph.compact { font-size: 11px; min-width: 12px; }
+  .status-glyph.unread { color: var(--st-unread); font-weight: 500; }
+  .status-glyph.deferred { color: var(--st-deferred); }
+  .status-glyph.skimmed { color: var(--st-skimmed); }
+  .status-glyph.read { color: var(--st-read); }
+  .status-glyph.understood { color: var(--st-understood); }
+  .status-glyph.deeply-reviewed { color: var(--st-deep); letter-spacing: -0.06em; }
 
   .entry-row-title {
     font-weight: 600;
@@ -501,17 +533,21 @@
   }
   .step-btn:last-child { border-right: none; }
   .step-btn.active {
-    background: var(--accent);
+    background: var(--text-muted);
     color: #fff;
     font-weight: 600;
   }
   [data-theme="dark"] .step-btn.active { color: #0e131b; }
-  .step-btn.active[data-status="deferred"] { background: var(--amber); color: #fff; }
-  .step-btn.active[data-status="understood"] { background: var(--teal); color: #fff; }
-  .step-btn.active[data-status="deeply-reviewed"] { background: var(--green); color: #fff; }
+  .step-btn.active[data-status="deferred"] { background: var(--st-deferred); color: #fff; }
+  .step-btn.active[data-status="skimmed"] { background: var(--st-skimmed); color: #fff; }
+  .step-btn.active[data-status="read"] { background: var(--st-read); color: #fff; }
+  .step-btn.active[data-status="understood"] { background: var(--st-understood); color: #fff; }
+  .step-btn.active[data-status="deeply-reviewed"] { background: var(--st-deep); color: #fff; }
   [data-theme="dark"] .step-btn.active[data-status="deferred"] { color: #1c1404; }
-  [data-theme="dark"] .step-btn.active[data-status="understood"],
-  [data-theme="dark"] .step-btn.active[data-status="deeply-reviewed"] { color: #08150e; }
+  [data-theme="dark"] .step-btn.active[data-status="skimmed"] { color: #240817; }
+  [data-theme="dark"] .step-btn.active[data-status="read"] { color: #071326; }
+  [data-theme="dark"] .step-btn.active[data-status="understood"] { color: #051b0c; }
+  [data-theme="dark"] .step-btn.active[data-status="deeply-reviewed"] { color: #160926; }
 
   .flag-group {
     display: inline-flex;
@@ -560,31 +596,35 @@
     transition: background 0.12s, border-color 0.12s;
   }
   a.wiki-link.reviewed-deferred {
-    border-bottom: 1px dashed color-mix(in srgb, var(--amber) 70%, transparent);
+    border-bottom: 1px dashed color-mix(in srgb, var(--st-deferred) 80%, transparent);
+  }
+  a.wiki-link.reviewed-skimmed {
+    border-bottom: 1px solid color-mix(in srgb, var(--st-skimmed) 65%, transparent);
   }
   a.wiki-link.reviewed-read {
-    border-bottom: 1px solid color-mix(in srgb, var(--blue) 55%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--st-read) 65%, transparent);
   }
   a.wiki-link.reviewed-understood {
-    border-bottom: 1px solid color-mix(in srgb, var(--teal) 65%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--st-understood) 70%, transparent);
   }
   a.wiki-link.reviewed-deep {
-    border-bottom: 1px solid color-mix(in srgb, var(--green) 70%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--st-deep) 75%, transparent);
   }
   a.wiki-link:hover { background: var(--accent-soft); border-bottom-style: solid; border-radius: 3px; }
   .rev-mark {
-    font-size: 0.7em;
+    font-size: 0.72em;
     font-weight: 700;
     line-height: 1;
     margin-left: 2px;
     vertical-align: super;
-    opacity: 0.82;
+    opacity: 0.92;
     pointer-events: none;
   }
-  .rev-mark.rev-deferred { color: var(--amber); }
-  .rev-mark.rev-read { color: var(--text-muted); }
-  .rev-mark.rev-understood { color: var(--teal); }
-  .rev-mark.rev-deep { color: var(--green); }
+  .rev-mark.rev-deferred { color: var(--st-deferred); }
+  .rev-mark.rev-skimmed { color: var(--st-skimmed); }
+  .rev-mark.rev-read { color: var(--st-read); }
+  .rev-mark.rev-understood { color: var(--st-understood); }
+  .rev-mark.rev-deep { color: var(--st-deep); letter-spacing: -0.06em; }
   .redirect-row {
     padding: 7px 10px;
     border-radius: var(--radius-sm);
@@ -962,11 +1002,11 @@
     color: var(--text-faint);
     margin-top: 1px;
   }
-  .done-mark.deferred { color: var(--amber); }
-  .done-mark.skimmed { color: var(--sky); }
-  .done-mark.read { color: var(--blue); }
-  .done-mark.understood { color: var(--teal); }
-  .done-mark.deeply-reviewed { color: var(--green); }
+  .done-mark.deferred { color: var(--st-deferred); }
+  .done-mark.skimmed { color: var(--st-skimmed); }
+  .done-mark.read { color: var(--st-read); }
+  .done-mark.understood { color: var(--st-understood); }
+  .done-mark.deeply-reviewed { color: var(--st-deep); }
   .batch-check-btn {
     width: 17px;
     height: 17px;
@@ -1355,7 +1395,7 @@
 <header class="topbar">
   <div class="brand">
     <span class="brand-title">Wiki Studio</span>
-    <span class="brand-sub" id="versionLabel">v1.9.0</span>
+    <span class="brand-sub" id="versionLabel">v1.10.0</span>
   </div>
   <span class="conn-pill" id="connPill" title="Connection status">
     <span class="conn-dot"></span>
@@ -1626,7 +1666,7 @@
 (() => {
   "use strict";
 
-  const APP_VERSION = "1.9.0";
+  const APP_VERSION = "1.10.0";
   const DEFAULT_REPO = "";
   const LS_CONFIG = "phi_wiki_studio_cfg_v1";
   const LS_THEME = "phi_wiki_studio_theme_v1";
@@ -1637,12 +1677,12 @@
   const LS_TERM_QUEUE_DRAFT_PREFIX = "phi_wiki_studio_term_queue_v1:";
 
   const STATUS_STEPS = [
-    { key: "unread", label: "Unread" },
-    { key: "deferred", label: "Deferred" },
-    { key: "skimmed", label: "Skimmed" },
-    { key: "read", label: "Read" },
-    { key: "understood", label: "Understood" },
-    { key: "deeply-reviewed", label: "Deeply Reviewed" },
+    { key: "unread", label: "Unread", glyph: "○" },
+    { key: "deferred", label: "Deferred", glyph: "◷" },
+    { key: "skimmed", label: "Skimmed", glyph: "◐" },
+    { key: "read", label: "Read", glyph: "●" },
+    { key: "understood", label: "Understood", glyph: "✓" },
+    { key: "deeply-reviewed", label: "Deeply Reviewed", glyph: "✓✓" },
   ];
   const POSITIONS = [
     "", "endorse", "lean-for", "nuanced", "questioning",
@@ -3565,9 +3605,8 @@
       if (targetSlug && state.entriesBySlug.has(targetSlug)) {
         const targetEntry = state.entriesBySlug.get(targetSlug);
         const rec = getRecord(targetSlug);
-        const effPos = getEffectiveStanceField(targetEntry, rec, "position");
         const queued = isQueued(targetSlug);
-        const tip = `${formatStatusLabel(rec.status)}${effPos ? ` · ${effPos}` : ""}${queued ? " · In Reading Queue" : ""} · Alt/Shift+Click to queue · Cmd/Ctrl+Click for new tab`;
+        const tip = buildWikiLinkTooltip(targetEntry, rec, queued);
         let cls = "wiki-link";
         let mark = "";
         if (rec.status === "deeply-reviewed") {
@@ -3576,9 +3615,12 @@
         } else if (rec.status === "understood") {
           cls += " reviewed-understood";
           mark = `<sup class="rev-mark rev-understood" aria-hidden="true">✓</sup>`;
-        } else if (rec.status === "read" || rec.status === "skimmed") {
+        } else if (rec.status === "read") {
           cls += " reviewed-read";
-          mark = `<sup class="rev-mark rev-read" aria-hidden="true">•</sup>`;
+          mark = `<sup class="rev-mark rev-read" aria-hidden="true">●</sup>`;
+        } else if (rec.status === "skimmed") {
+          cls += " reviewed-skimmed";
+          mark = `<sup class="rev-mark rev-skimmed" aria-hidden="true">◐</sup>`;
         } else if (rec.status === "deferred") {
           cls += " reviewed-deferred";
           mark = `<sup class="rev-mark rev-deferred" aria-hidden="true">◷</sup>`;
@@ -3593,13 +3635,29 @@
 
   function statusColorVar(status) {
     switch (status) {
-      case "deferred": return "var(--amber)";
-      case "skimmed": return "var(--sky)";
-      case "read": return "var(--blue)";
-      case "understood": return "var(--teal)";
-      case "deeply-reviewed": return "var(--green)";
-      default: return "var(--border-strong)";
+      case "deferred": return "var(--st-deferred)";
+      case "skimmed": return "var(--st-skimmed)";
+      case "read": return "var(--st-read)";
+      case "understood": return "var(--st-understood)";
+      case "deeply-reviewed": return "var(--st-deep)";
+      default: return "var(--st-unread)";
     }
+  }
+
+  function buildWikiLinkTooltip(entry, rec, queued = false) {
+    const effPos = getEffectiveStanceField(entry, rec, "position");
+    const parts = [`Review: ${formatStatusLabel(rec.status)}`];
+    if (effPos) parts.push(`Stance: ${effPos}`);
+    if (queued) parts.push("In Reading Queue");
+    parts.push("Click to open · Alt/Shift+Click to queue · Cmd/Ctrl+Click for new tab");
+    return parts.join(" · ");
+  }
+
+  function renderStatusGlyph(status, { compact = false, prefix = "Review" } = {}) {
+    const dg = batchDoneGlyph(status);
+    const label = formatStatusLabel(status);
+    const stKey = status || "unread";
+    return `<span class="status-glyph ${compact ? "compact " : ""}${escHtml(stKey)}" title="${escHtml(`${prefix}: ${label}`)}">${dg.glyph}</span>`;
   }
 
   function entryTypeBadgeClass(t) {
@@ -3654,12 +3712,12 @@
   }
 
   function batchDoneGlyph(status) {
-    if (status === "deeply-reviewed") return { glyph: "✓✓", tip: "Global review: Deeply Reviewed" };
-    if (status === "understood") return { glyph: "✓", tip: "Global review: Understood" };
-    if (status === "read") return { glyph: "✓", tip: "Global review: Read" };
-    if (status === "skimmed") return { glyph: "◐", tip: "Global review: Skimmed" };
-    if (status === "deferred") return { glyph: "◷", tip: "Global review: Deferred (read later)" };
-    return { glyph: "○", tip: "Global review: Unread" };
+    if (status === "deeply-reviewed") return { glyph: "✓✓", tip: "Review: Deeply Reviewed" };
+    if (status === "understood") return { glyph: "✓", tip: "Review: Understood" };
+    if (status === "read") return { glyph: "●", tip: "Review: Read" };
+    if (status === "skimmed") return { glyph: "◐", tip: "Review: Skimmed" };
+    if (status === "deferred") return { glyph: "◷", tip: "Review: Deferred (read later)" };
+    return { glyph: "○", tip: "Review: Unread" };
   }
 
   function computeFilteredEntries() {
@@ -3854,10 +3912,10 @@
       if (activeBatch) {
         leadMark = `<button class="batch-check-btn ${checkedInBatch ? "checked" : ""}" data-check-slug="${escHtml(e.slug)}" title="${checkedInBatch ? "Done in this batch — click to uncheck" : "Mark as considered &amp; done in this batch (independent of global review status)"}">${checkedInBatch ? "✓" : ""}</button>`;
       } else {
-        leadMark = `<span class="status-dot ${escHtml(r.status)}" title="Review: ${escHtml(formatStatusLabel(r.status))}"></span>`;
+        leadMark = `<span style="margin-top:2px;display:inline-flex;">${renderStatusGlyph(r.status)}</span>`;
       }
       const subStatusDot = activeBatch
-        ? `<span class="status-dot ${escHtml(r.status)}" style="margin-top:0;width:6px;height:6px;" title="Global review: ${escHtml(formatStatusLabel(r.status))}"></span>`
+        ? renderStatusGlyph(r.status, { compact: true, prefix: "Global review" })
         : "";
       const ordHtml = activeBatch && state.filters.sort === "batch_order"
         ? `<span class="batch-ord">#${batchOrdLookup.get(e.slug) || ""}</span>`
@@ -3911,8 +3969,11 @@
         .filter((s) => state.entriesBySlug.has(s))
         .map((s) => {
           const t = state.entriesBySlug.get(s);
-          const qm = isQueued(s) ? `<sup class="q-mark" title="In Reading Queue">Q</sup>` : "";
-          return `<a class="link-chip wiki-link" data-slug="${escHtml(s)}" href="${escHtml(buildEntryHref(s))}" title="Click to open · Alt/Shift+Click to queue · Cmd/Ctrl+Click for new tab">${escHtml(t.title)}${qm}</a>`;
+          const tr = getRecord(s);
+          const queued = isQueued(s);
+          const qm = queued ? `<sup class="q-mark" title="In Reading Queue">Q</sup>` : "";
+          const tip = buildWikiLinkTooltip(t, tr, queued);
+          return `<a class="link-chip wiki-link" data-slug="${escHtml(s)}" href="${escHtml(buildEntryHref(s))}" title="${escHtml(tip)}">${renderStatusGlyph(tr.status, { compact: true })}${escHtml(t.title)}${qm}</a>`;
         }).join("");
       const statusBadge = isDef
         ? `<span class="badge badge-neutral">Deferred → ${escHtml(eff.defer_to || "later")}${eff.provisional ? " (pending sync)" : ""}</span>`
@@ -3992,9 +4053,11 @@
           ${visibleBl.map((b) => {
             const target = state.entriesBySlug.get(b.slug);
             const tr = getRecord(b.slug);
-            const qm = isQueued(b.slug) ? `<sup class="q-mark" title="In Reading Queue">Q</sup>` : "";
-            return `<a class="link-chip wiki-link" data-slug="${escHtml(b.slug)}" href="${escHtml(buildEntryHref(b.slug))}" title="Click to open · Alt/Shift+Click to queue · Cmd/Ctrl+Click for new tab">
-              <span class="status-dot ${escHtml(tr.status)}" style="margin-top:0;width:6px;height:6px;"></span>
+            const queued = isQueued(b.slug);
+            const qm = queued ? `<sup class="q-mark" title="In Reading Queue">Q</sup>` : "";
+            const tip = buildWikiLinkTooltip(target, tr, queued);
+            return `<a class="link-chip wiki-link" data-slug="${escHtml(b.slug)}" href="${escHtml(buildEntryHref(b.slug))}" title="${escHtml(tip)}">
+              ${renderStatusGlyph(tr.status, { compact: true })}
               ${escHtml(target.title)}${qm}
             </a>`;
           }).join("")}
@@ -4202,7 +4265,7 @@
         <div class="review-bar" style="margin-top:16px;">
           <div class="stepper" role="group" aria-label="Review progression">
             ${STATUS_STEPS.map((st) => `
-              <button class="step-btn ${r.status === st.key ? "active" : ""}" data-status="${st.key}">${st.label}</button>
+              <button class="step-btn ${r.status === st.key ? "active" : ""}" data-status="${st.key}" title="Mark entry as ${escHtml(st.label)}"><span class="status-glyph compact ${r.status === st.key ? "" : escHtml(st.key)}" style="${r.status === st.key ? "color:inherit;" : ""}margin-right:3px;">${st.glyph}</span>${st.label}</button>
             `).join("")}
           </div>
           <div class="flag-group">
