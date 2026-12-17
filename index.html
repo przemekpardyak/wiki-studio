@@ -1567,7 +1567,7 @@
 
   // ---------- Local Auto-Load Fallback (for http://localhost preview) ----------
   async function tryLocalHttpAutoload() {
-    if (location.protocol !== "http:" && location.protocol !== "https:") return false;
+    if (location.hostname !== "localhost" && location.hostname !== "127.0.0.1") return false;
     try {
       const res = await fetch("../core/wiki_bundle.json", { cache: "no-store" });
       if (!res.ok) return false;
