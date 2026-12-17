@@ -1065,6 +1065,130 @@
     color: var(--text-faint);
   }
 
+  /* Reading Queue ("Up Next") & Queue-Clicks Mode */
+  .queue-dock {
+    flex: 0 0 auto;
+    border-top: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    display: flex;
+    flex-direction: column;
+  }
+  .queue-dock-head {
+    padding: 7px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    cursor: pointer;
+    user-select: none;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  .queue-dock-head:hover { background: var(--surface-hover); color: var(--text); }
+  .queue-dock-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .queue-dock-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .queue-dock-body {
+    display: none;
+    max-height: 210px;
+    overflow-y: auto;
+    border-top: 1px solid var(--border);
+    padding: 5px 6px;
+    background: var(--surface);
+  }
+  .queue-dock.open .queue-dock-body { display: block; }
+  .queue-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 7px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 12.5px;
+    transition: background 0.1s;
+  }
+  .queue-row:hover { background: var(--surface-hover); }
+  .queue-row-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .queue-row-title {
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .queue-row-from {
+    font-size: 10.5px;
+    color: var(--text-faint);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .queue-row-remove {
+    border: none;
+    background: transparent;
+    color: var(--text-faint);
+    padding: 2px 5px;
+    font-size: 13px;
+    line-height: 1;
+    border-radius: 4px;
+  }
+  .queue-row-remove:hover { color: var(--red); background: var(--red-bg); }
+
+  .queue-card-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 8px 13px;
+    border-radius: var(--radius-sm);
+    font-size: 12.5px;
+    background: var(--teal-bg);
+    border: 1px solid var(--teal);
+    color: var(--text);
+  }
+  .q-mode-btn.active {
+    background: var(--teal);
+    border-color: var(--teal);
+    color: #fff;
+  }
+  [data-theme="dark"] .q-mode-btn.active { color: #071917; font-weight: 600; }
+  .q-mark {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--teal);
+    background: var(--teal-bg);
+    padding: 0 3px;
+    border-radius: 3px;
+    margin-left: 2px;
+    vertical-align: super;
+    line-height: 1;
+  }
+  .queue-click-active .prose a.wiki-link,
+  .queue-click-active a.link-chip.wiki-link {
+    cursor: copy;
+  }
+  .queue-click-active .prose a.wiki-link:hover {
+    background: var(--teal-bg);
+    border-radius: 3px;
+  }
+
   /* Responsive */
   @media (max-width: 860px) {
     body { overflow: auto; }
@@ -1081,7 +1205,7 @@
 <header class="topbar">
   <div class="brand">
     <span class="brand-title">Wiki Studio</span>
-    <span class="brand-sub" id="versionLabel">v1.5.0</span>
+    <span class="brand-sub" id="versionLabel">v1.6.0</span>
   </div>
   <span class="conn-pill" id="connPill" title="Connection status">
     <span class="conn-dot"></span>
@@ -1199,6 +1323,21 @@
     </div>
 
     <div class="entry-list" id="entryList"></div>
+
+    <div class="queue-dock" id="queueDock">
+      <div class="queue-dock-head" id="queueDockHead" title="Temporary Reading Queue (Up Next) — independent of Batches. Alt/Shift+Click any wiki link or toggle Queue Links (Q).">
+        <div class="queue-dock-left">
+          <span id="queueChevron">▸</span>
+          <span>Reading Queue</span>
+          <span class="badge badge-neutral badge-mono" id="queueCountBadge">0</span>
+        </div>
+        <div class="queue-dock-actions">
+          <button class="btn-sm btn-ghost" id="queueDockNextBtn" style="display:none;padding:2px 6px;color:var(--teal);font-weight:600;" title="Pop and open the next queued entry">Next →</button>
+          <button class="btn-sm btn-ghost" id="queueDockClearBtn" style="display:none;padding:2px 6px;color:var(--text-faint);" title="Clear reading queue">Clear</button>
+        </div>
+      </div>
+      <div class="queue-dock-body" id="queueDockBody"></div>
+    </div>
   </aside>
 
   <section class="main-pane" id="mainPane">
@@ -1291,13 +1430,14 @@
 (() => {
   "use strict";
 
-  const APP_VERSION = "1.5.0";
+  const APP_VERSION = "1.6.0";
   const DEFAULT_REPO = "";
   const LS_CONFIG = "phi_wiki_studio_cfg_v1";
   const LS_THEME = "phi_wiki_studio_theme_v1";
   const LS_DRAFT_PREFIX = "phi_wiki_studio_draft_v1:";
   const LS_BATCH_DRAFT_PREFIX = "phi_wiki_studio_batches_v1:";
   const LS_ACTIVE_BATCH_PREFIX = "phi_wiki_studio_active_batch_v1:";
+  const LS_QUEUE_PREFIX = "phi_wiki_studio_queue_v1:";
 
   const STATUS_STEPS = [
     { key: "unread", label: "Unread" },
@@ -1334,6 +1474,9 @@
     activeBatchId: null,
     initialBatchId: null,
     editingBatchId: null,
+    readingQueue: [], // [{ slug, fromSlug, addedAt }]
+    queueOpen: false,
+    queueClickMode: false,
     selectedSlug: null,
     initialTargetSlug: null,
     history: [],
@@ -1375,6 +1518,13 @@
   const elBatchModal = $("batchModal");
   const elSortBatchOpt = $("sortBatchOpt");
   const elProgressBarWrap = $("progressBarWrap");
+  const elQueueDock = $("queueDock");
+  const elQueueDockHead = $("queueDockHead");
+  const elQueueChevron = $("queueChevron");
+  const elQueueCountBadge = $("queueCountBadge");
+  const elQueueDockNextBtn = $("queueDockNextBtn");
+  const elQueueDockClearBtn = $("queueDockClearBtn");
+  const elQueueDockBody = $("queueDockBody");
   const elSearch = $("searchInput");
   const elSearchClear = $("searchClearBtn");
   const elFilterType = $("filterType");
@@ -1784,6 +1934,178 @@
 
   function hasAnyUnsavedChanges() {
     return state.dirtySlugs.size > 0 || state.dirtyBatchIds.size > 0 || state.deletedBatchIds.size > 0;
+  }
+
+  // ---------- Reading Queue ("Up Next") & Native New-Tab URL Helpers ----------
+  function queueStorageKey() {
+    return `${LS_QUEUE_PREFIX}${state.repo}`;
+  }
+
+  function buildEntryHref(slug) {
+    const resolved = resolveSlug(slug);
+    if (location.protocol !== "http:" && location.protocol !== "https:") {
+      return `#entry-${encodeURIComponent(resolved)}`;
+    }
+    try {
+      const u = new URL(location.href);
+      u.searchParams.set("entry", resolved);
+      u.searchParams.delete("batch");
+      u.hash = "";
+      return `${u.pathname}${u.search}`;
+    } catch {
+      return `?entry=${encodeURIComponent(resolved)}`;
+    }
+  }
+
+  function persistReadingQueue() {
+    try {
+      localStorage.setItem(queueStorageKey(), JSON.stringify({
+        open: !!state.queueOpen,
+        items: state.readingQueue,
+      }));
+    } catch {}
+  }
+
+  function loadReadingQueue() {
+    state.readingQueue = [];
+    try {
+      const raw = localStorage.getItem(queueStorageKey());
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      const list = Array.isArray(parsed) ? parsed : (parsed?.items || []);
+      const seen = new Set();
+      for (const it of list) {
+        const rawSlug = typeof it === "string" ? it : it?.slug;
+        const s = state.bundle ? resolveSlug(rawSlug) : rawSlug;
+        if (!s || seen.has(s)) continue;
+        if (state.bundle && !state.entriesBySlug.has(s)) continue;
+        seen.add(s);
+        state.readingQueue.push({
+          slug: s,
+          fromSlug: it?.fromSlug ? resolveSlug(it.fromSlug) : "",
+          addedAt: it?.addedAt || "",
+        });
+      }
+      if (parsed && typeof parsed.open === "boolean") {
+        state.queueOpen = parsed.open && state.readingQueue.length > 0;
+      } else {
+        state.queueOpen = state.readingQueue.length > 0;
+      }
+    } catch {}
+  }
+
+  function isQueued(slug) {
+    const resolved = resolveSlug(slug);
+    return state.readingQueue.some((it) => it.slug === resolved);
+  }
+
+  function enqueueEntry(slug, fromSlug = "") {
+    const resolved = resolveSlug(slug);
+    const ent = state.entriesBySlug.get(resolved);
+    if (!ent) return false;
+    if (isQueued(resolved)) {
+      showToast(`Already in Reading Queue: <strong>${escHtml(ent.title)}</strong> (${state.readingQueue.length} queued)`);
+      return false;
+    }
+    state.readingQueue.push({
+      slug: resolved,
+      fromSlug: fromSlug ? resolveSlug(fromSlug) : "",
+      addedAt: isoNow(),
+    });
+    if (state.readingQueue.length === 1) state.queueOpen = true;
+    persistReadingQueue();
+    renderQueueDock();
+    renderCard();
+    showToast(`Queued: <strong>${escHtml(ent.title)}</strong> (${state.readingQueue.length} up next — does not alter batch)`);
+    return true;
+  }
+
+  function removeFromQueue(slug) {
+    const resolved = resolveSlug(slug);
+    const before = state.readingQueue.length;
+    state.readingQueue = state.readingQueue.filter((it) => it.slug !== resolved);
+    if (state.readingQueue.length === before) return false;
+    if (state.readingQueue.length === 0) state.queueOpen = false;
+    persistReadingQueue();
+    renderQueueDock();
+    renderCard();
+    return true;
+  }
+
+  function popQueueAt(idx) {
+    if (idx < 0 || idx >= state.readingQueue.length) return;
+    const [item] = state.readingQueue.splice(idx, 1);
+    if (state.readingQueue.length === 0) state.queueOpen = false;
+    persistReadingQueue();
+    selectEntry(item.slug, { pushHistory: true });
+    const ent = state.entriesBySlug.get(item.slug);
+    if (ent) {
+      const rem = state.readingQueue.length;
+      showToast(`Opened from Queue: <strong>${escHtml(ent.title)}</strong> (${rem} remaining)`);
+    }
+  }
+
+  function openNextInQueue() {
+    if (!state.readingQueue.length) return;
+    popQueueAt(0);
+  }
+
+  function clearReadingQueue() {
+    if (!state.readingQueue.length) return;
+    state.readingQueue = [];
+    state.queueOpen = false;
+    persistReadingQueue();
+    renderQueueDock();
+    renderCard();
+    showToast("Cleared Reading Queue.");
+  }
+
+  function toggleQueueClickMode() {
+    state.queueClickMode = !state.queueClickMode;
+    renderCard();
+    showToast(
+      state.queueClickMode
+        ? `<strong>Queue Links ON</strong> — clicking wiki links queues them without leaving this card (press <code>Q</code> to toggle).`
+        : `<strong>Queue Links OFF</strong> — clicking wiki links navigates normally (use <code>Alt/Shift+Click</code> to queue anytime).`
+    );
+  }
+
+  function renderQueueDock() {
+    if (!elQueueDock) return;
+    const items = state.readingQueue || [];
+    const n = items.length;
+    elQueueCountBadge.textContent = String(n);
+    elQueueCountBadge.className = n > 0 ? "badge badge-teal badge-mono" : "badge badge-neutral badge-mono";
+    elQueueDockNextBtn.style.display = n > 0 ? "inline-flex" : "none";
+    elQueueDockClearBtn.style.display = n > 0 ? "inline-flex" : "none";
+    const isOpen = !!state.queueOpen;
+    elQueueDock.classList.toggle("open", isOpen);
+    elQueueChevron.textContent = isOpen ? "▾" : "▸";
+
+    if (!isOpen) return;
+    if (n === 0) {
+      elQueueDockBody.innerHTML = `<div style="padding:10px 8px;font-size:11.5px;color:var(--text-faint);line-height:1.45;">
+        Queue links while reading without leaving your card or altering your batch:<br>
+        <strong>Alt/Shift+Click</strong> any link, toggle <strong>+ Queue Links</strong> (<code>Q</code>), or <strong>Cmd/Ctrl+Click</strong> for a new browser tab.
+      </div>`;
+      return;
+    }
+
+    elQueueDockBody.innerHTML = items.map((it, idx) => {
+      const ent = state.entriesBySlug.get(it.slug);
+      if (!ent) return "";
+      const rec = getRecord(it.slug);
+      const dg = batchDoneGlyph(rec.status);
+      const fromEnt = it.fromSlug ? state.entriesBySlug.get(it.fromSlug) : null;
+      return `<div class="queue-row" data-qidx="${idx}" title="Click to open &amp; dequeue ${escHtml(ent.title)}">
+        <span class="done-mark ${escHtml(rec.status)}" style="width:14px;flex-basis:14px;font-size:11px;" title="${escHtml(dg.tip)}">${dg.glyph}</span>
+        <div class="queue-row-main">
+          <span class="queue-row-title">${escHtml(ent.title)}</span>
+          ${fromEnt ? `<span class="queue-row-from">from ${escHtml(fromEnt.title)}</span>` : ""}
+        </div>
+        <button class="queue-row-remove" data-qrem="${escHtml(it.slug)}" title="Remove from queue">×</button>
+      </div>`;
+    }).join("");
   }
 
   // ---------- Review Record Helpers ----------
@@ -2290,6 +2612,7 @@
       state.entriesBySlug.set(e.slug, e);
     }
     populateFilterOptions(bundle);
+    loadReadingQueue();
     elWelcomeState.style.display = "none";
     elCardShell.style.display = "flex";
     const target = resolveSlug(state.initialTargetSlug);
@@ -2434,7 +2757,8 @@
         const targetEntry = state.entriesBySlug.get(targetSlug);
         const rec = getRecord(targetSlug);
         const effPos = getEffectiveStanceField(targetEntry, rec, "position");
-        const tip = `${formatStatusLabel(rec.status)}${effPos ? ` · ${effPos}` : ""}`;
+        const queued = isQueued(targetSlug);
+        const tip = `${formatStatusLabel(rec.status)}${effPos ? ` · ${effPos}` : ""}${queued ? " · In Reading Queue" : ""} · Alt/Shift+Click to queue · Cmd/Ctrl+Click for new tab`;
         let cls = "wiki-link";
         let mark = "";
         if (rec.status === "deeply-reviewed") {
@@ -2447,7 +2771,8 @@
           cls += " reviewed-read";
           mark = `<sup class="rev-mark rev-read" aria-hidden="true">•</sup>`;
         }
-        return `<a href="#entry-${escHtml(targetSlug)}" class="${cls}" data-slug="${escHtml(targetSlug)}" title="${escHtml(tip)}">${safeLabel}${mark}</a>`;
+        const qMark = queued ? `<sup class="q-mark" title="In Reading Queue">Q</sup>` : "";
+        return `<a href="${escHtml(buildEntryHref(targetSlug))}" class="${cls}" data-slug="${escHtml(targetSlug)}" title="${escHtml(tip)}">${safeLabel}${mark}${qMark}</a>`;
       }
       return safeLabel;
     });
@@ -2760,7 +3085,8 @@
         .filter((s) => state.entriesBySlug.has(s))
         .map((s) => {
           const t = state.entriesBySlug.get(s);
-          return `<a class="link-chip wiki-link" data-slug="${escHtml(s)}" href="#entry-${escHtml(s)}">${escHtml(t.title)}</a>`;
+          const qm = isQueued(s) ? `<sup class="q-mark" title="In Reading Queue">Q</sup>` : "";
+          return `<a class="link-chip wiki-link" data-slug="${escHtml(s)}" href="${escHtml(buildEntryHref(s))}" title="Click to open · Alt/Shift+Click to queue · Cmd/Ctrl+Click for new tab">${escHtml(t.title)}${qm}</a>`;
         }).join("");
       const statusBadge = isDef
         ? `<span class="badge badge-neutral">Deferred → ${escHtml(eff.defer_to || "later")}${eff.provisional ? " (pending sync)" : ""}</span>`
@@ -2840,9 +3166,10 @@
           ${visibleBl.map((b) => {
             const target = state.entriesBySlug.get(b.slug);
             const tr = getRecord(b.slug);
-            return `<a class="link-chip wiki-link" data-slug="${escHtml(b.slug)}" href="#entry-${escHtml(b.slug)}">
+            const qm = isQueued(b.slug) ? `<sup class="q-mark" title="In Reading Queue">Q</sup>` : "";
+            return `<a class="link-chip wiki-link" data-slug="${escHtml(b.slug)}" href="${escHtml(buildEntryHref(b.slug))}" title="Click to open · Alt/Shift+Click to queue · Cmd/Ctrl+Click for new tab">
               <span class="status-dot ${escHtml(tr.status)}" style="margin-top:0;width:6px;height:6px;"></span>
-              ${escHtml(target.title)}
+              ${escHtml(target.title)}${qm}
             </a>`;
           }).join("")}
           ${uniqueBacklinks.length > blLimit ? `<button class="btn-sm btn-ghost" id="showAllBlBtn">Show all ${uniqueBacklinks.length}</button>` : ""}
@@ -2961,20 +3288,48 @@
       }
     }
 
+    // Reading Queue ("Up Next") strip
+    let queueStripHtml = "";
+    if (state.readingQueue.length > 0) {
+      const nextQ = state.readingQueue[0];
+      const nextEnt = state.entriesBySlug.get(nextQ.slug);
+      if (nextEnt) {
+        queueStripHtml = `
+          <div class="queue-card-strip" id="queueCardStrip">
+            <div class="batch-strip-left">
+              <strong style="color:var(--teal);">Reading Queue (${state.readingQueue.length}):</strong>
+              <span>Up next → <strong>${escHtml(nextEnt.title)}</strong></span>
+            </div>
+            <div class="batch-strip-right">
+              <button class="btn-sm" id="cardOpenNextQueueBtn" style="border-color:var(--teal);color:var(--teal);font-weight:600;">Open Next →</button>
+              <button class="btn-sm btn-ghost" id="cardShowQueueBtn" title="Expand Reading Queue drawer in sidebar">View Queue</button>
+            </div>
+          </div>`;
+      }
+    }
+
+    const curQueued = isQueued(e.slug);
+    elCardShell.classList.toggle("queue-click-active", !!state.queueClickMode);
+
     elCardShell.innerHTML = `
       <div class="nav-bar">
         <div class="nav-left">
           <button class="btn-sm" id="navBackBtn" ${canBack ? "" : "disabled"} title="Previous visited card (Alt+←)">← Back</button>
           <button class="btn-sm" id="navFwdBtn" ${canFwd ? "" : "disabled"} title="Next visited card (Alt+→)">Forward →</button>
+          <button class="btn-sm q-mode-btn ${state.queueClickMode ? "active" : ""}" id="queueClickModeBtn" title="When ON, clicking any wiki link adds it to your Reading Queue instead of leaving this entry (Shortcut: Q). Or Alt/Shift+Click any link anytime; Cmd/Ctrl+Click opens a new browser tab.">
+            ${state.queueClickMode ? "● Queueing Links (ON)" : "+ Queue Links"}
+          </button>
         </div>
         <div class="nav-right">
           ${pendingBanner}
+          <button class="btn-sm" id="toggleQueueCurrentBtn" title="${curQueued ? "Remove this entry from Reading Queue" : "Bookmark this entry to your Reading Queue"}">${curQueued ? "✓ Queued" : "+ Queue"}</button>
           ${batchMenuHtml}
           <a href="${escHtml(sourceGhUrl)}" target="_blank" rel="noopener noreferrer" class="gh-link" style="font-size:12px;">View in GitHub Wiki ↗</a>
         </div>
       </div>
 
       ${batchStripHtml}
+      ${queueStripHtml}
 
       <article class="card">
         <div class="card-header">
@@ -3124,6 +3479,32 @@
     if (backBtn) backBtn.onclick = navigateBack;
     if (fwdBtn) fwdBtn.onclick = navigateForward;
 
+    // Reading Queue controls on card
+    const qModeBtn = $("queueClickModeBtn");
+    if (qModeBtn) qModeBtn.onclick = toggleQueueClickMode;
+    const toggleQCurBtn = $("toggleQueueCurrentBtn");
+    if (toggleQCurBtn) {
+      toggleQCurBtn.onclick = () => {
+        if (isQueued(slug)) {
+          removeFromQueue(slug);
+          showToast("Removed from Reading Queue.");
+        } else {
+          enqueueEntry(slug, "");
+        }
+      };
+    }
+    const cardOpenNextQ = $("cardOpenNextQueueBtn");
+    if (cardOpenNextQ) cardOpenNextQ.onclick = openNextInQueue;
+    const cardShowQ = $("cardShowQueueBtn");
+    if (cardShowQ) {
+      cardShowQ.onclick = () => {
+        state.queueOpen = true;
+        persistReadingQueue();
+        renderQueueDock();
+        elQueueDock.scrollIntoView({ behavior: "smooth", block: "end" });
+      };
+    }
+
     // Card batch controls (Prev/Next/Add/Remove + multi-batch popover)
     const batchPrevBtn = $("batchPrevBtn");
     if (batchPrevBtn && batchPrevBtn.dataset.slug) {
@@ -3234,11 +3615,16 @@
 
     elCardShell.querySelectorAll("a.wiki-link").forEach((a) => {
       a.onclick = (ev) => {
+        // Allow native browser new-tab open on Cmd/Ctrl+Click or middle-click
+        if (ev.metaKey || ev.ctrlKey || ev.button === 1) return;
         ev.preventDefault();
         const target = a.dataset.slug;
-        if (target && state.entriesBySlug.has(target)) {
-          selectEntry(target, { pushHistory: true });
+        if (!target || !state.entriesBySlug.has(target)) return;
+        if (ev.altKey || ev.shiftKey || state.queueClickMode) {
+          enqueueEntry(target, slug);
+          return;
         }
+        selectEntry(target, { pushHistory: true });
       };
     });
 
@@ -3350,6 +3736,7 @@
 
   function renderAll(opts = {}) {
     renderList(!!opts.preserveScroll);
+    renderQueueDock();
     renderCard();
   }
 
@@ -3660,6 +4047,33 @@
     showToast("Exported <code>wiki_batches.json</code>.");
   };
 
+  // Reading Queue Dock events
+  elQueueDockHead.onclick = () => {
+    state.queueOpen = !state.queueOpen;
+    persistReadingQueue();
+    renderQueueDock();
+  };
+  elQueueDockNextBtn.onclick = (ev) => {
+    ev.stopPropagation();
+    openNextInQueue();
+  };
+  elQueueDockClearBtn.onclick = (ev) => {
+    ev.stopPropagation();
+    clearReadingQueue();
+  };
+  elQueueDockBody.onclick = (ev) => {
+    const rem = ev.target.closest(".queue-row-remove");
+    if (rem && rem.dataset.qrem) {
+      ev.stopPropagation();
+      removeFromQueue(rem.dataset.qrem);
+      return;
+    }
+    const row = ev.target.closest(".queue-row");
+    if (row && row.dataset.qidx !== undefined) {
+      popQueueAt(Number(row.dataset.qidx));
+    }
+  };
+
   // Keyboard shortcuts
   document.addEventListener("keydown", (ev) => {
     const tag = (ev.target?.tagName || "").toLowerCase();
@@ -3692,6 +4106,9 @@
       ev.preventDefault();
       elSearch.focus();
       elSearch.select();
+    } else if (ev.key.toLowerCase() === "q" && !ev.metaKey && !ev.ctrlKey && !ev.altKey) {
+      ev.preventDefault();
+      toggleQueueClickMode();
     } else if (ev.key === "j" || ev.key === "ArrowDown") {
       if (!state.filteredEntries.length) return;
       ev.preventDefault();
