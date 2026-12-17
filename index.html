@@ -851,7 +851,7 @@
 <header class="topbar">
   <div class="brand">
     <span class="brand-title">Wiki Studio</span>
-    <span class="brand-sub" id="versionLabel">v1.2.0</span>
+    <span class="brand-sub" id="versionLabel">v1.3.0</span>
   </div>
   <span class="conn-pill" id="connPill" title="Connection status">
     <span class="conn-dot"></span>
@@ -888,7 +888,7 @@
     <div class="sidebar-controls">
       <div class="search-wrap">
         <span class="search-icon">⌕</span>
-        <input type="text" id="searchInput" placeholder="Search 468 entries… (press /)" autocomplete="off">
+        <input type="text" id="searchInput" placeholder="Search entries… (press /)" autocomplete="off">
         <button class="search-clear" id="searchClearBtn" title="Clear search">×</button>
       </div>
 
@@ -903,6 +903,7 @@
       </div>
 
       <div class="filter-grid">
+        <select id="filterType" title="Filter by Entry Type"><option value="">All Types</option></select>
         <select id="filterDomain" title="Filter by Domain"><option value="">All Domains</option></select>
         <select id="filterCategory" title="Filter by Wiki Category"><option value="">All Categories</option></select>
         <select id="filterStatus" title="Filter by Review Status">
@@ -913,7 +914,7 @@
           <option value="understood">Understood</option>
           <option value="deeply-reviewed">Deeply Reviewed</option>
         </select>
-        <select id="filterStance" title="Filter by Stance">
+        <select id="filterStance" title="Filter by Stance" style="grid-column: 1 / -1;">
           <option value="">All Stances</option>
           <option value="__mapped">Mapped only</option>
           <option value="__unrated">Unrated only</option>
@@ -1009,7 +1010,7 @@
 (() => {
   "use strict";
 
-  const APP_VERSION = "1.2.0";
+  const APP_VERSION = "1.3.0";
   const DEFAULT_REPO = "";
   const LS_CONFIG = "phi_wiki_studio_cfg_v1";
   const LS_THEME = "phi_wiki_studio_theme_v1";
@@ -1049,6 +1050,7 @@
     filters: {
       q: "",
       quick: "all",
+      type: "",
       domain: "",
       category: "",
       status: "",
@@ -1076,6 +1078,7 @@
   const elBranchBannerText = $("branchBannerText");
   const elSearch = $("searchInput");
   const elSearchClear = $("searchClearBtn");
+  const elFilterType = $("filterType");
   const elFilterDomain = $("filterDomain");
   const elFilterCategory = $("filterCategory");
   const elFilterStatus = $("filterStatus");
@@ -1590,6 +1593,19 @@
     }
   }
 
+  function resolveSlug(slug) {
+    if (!slug) return slug;
+    if (state.entriesBySlug.has(slug)) return slug;
+    const redirs = state.bundle?.slug_redirects || {};
+    let cur = slug;
+    const seen = new Set([cur]);
+    while (redirs[cur] && !seen.has(redirs[cur])) {
+      cur = redirs[cur];
+      seen.add(cur);
+    }
+    return cur;
+  }
+
   function applyLoadedBundle(bundle) {
     state.bundle = bundle;
     state.entriesBySlug = new Map();
@@ -1599,7 +1615,7 @@
     populateFilterOptions(bundle);
     elWelcomeState.style.display = "none";
     elCardShell.style.display = "flex";
-    const target = state.initialTargetSlug;
+    const target = resolveSlug(state.initialTargetSlug);
     if (target && state.entriesBySlug.has(target)) {
       state.initialTargetSlug = null;
       selectEntry(target, { pushHistory: true, skipRender: true });
@@ -1669,6 +1685,11 @@
   }
 
   function populateFilterOptions(bundle) {
+    const prevType = elFilterType.value;
+    elFilterType.innerHTML = `<option value="">All Types</option>` +
+      (bundle.types || []).map((t) => `<option value="${escHtml(t.id)}">${escHtml(t.id)} (${t.count})</option>`).join("");
+    elFilterType.value = prevType;
+
     const prevDom = elFilterDomain.value;
     elFilterDomain.innerHTML = `<option value="">All Domains</option>` +
       (bundle.domains || []).map((d) => `<option value="${escHtml(d.id)}">${escHtml(d.id)} — ${escHtml(d.name.replace(/^Domain \d+:\s*/, ""))}</option>`).join("");
@@ -1736,6 +1757,15 @@
     }
   }
 
+  function entryTypeBadgeClass(t) {
+    if (t === "Concept") return "badge-accent";
+    if (t === "Thinker") return "badge-purple";
+    if (t === "Argument") return "badge-sky";
+    if (t === "Distinction") return "badge-teal";
+    if (t === "Science") return "badge-blue";
+    return "badge-neutral";
+  }
+
   function stanceBadgeClass(pos) {
     if (pos === "endorse" || pos === "lean-for") return "badge-green";
     if (pos === "reject" || pos === "lean-against") return "badge-red";
@@ -1780,6 +1810,7 @@
       if (state.filters.quick === "pending_sync" && !r.pending_sync) return false;
       if (state.filters.quick === "audit" && !hasOpenAudit(e, r)) return false;
 
+      if (state.filters.type && (e.entry_type || "Concept") !== state.filters.type) return false;
       if (state.filters.domain && e.domain_id !== state.filters.domain) return false;
       if (state.filters.category && e.file !== state.filters.category) return false;
       if (state.filters.status && r.status !== state.filters.status) return false;
@@ -1794,7 +1825,8 @@
         const effOq = getEffectiveStanceField(e, r, "open_question");
         const commentBlob = r.comments.map((c) => c.text).join(" ");
         const auditBlob = (e.audits || []).map((a) => `${a.id} ${a.summary} ${a.question}`).join(" ");
-        const hay = `${e.title} ${e.category} ${e.definition_md} ${e.contrast_md} ${effTake} ${effOq} ${commentBlob} ${auditBlob}`.toLowerCase();
+        const aliasBlob = (e.also_known_as || []).join(" ");
+        const hay = `${e.title} ${aliasBlob} ${e.entry_type || ""} ${e.category} ${e.definition_md} ${e.elaboration_md || ""} ${e.contrast_md} ${effTake} ${effOq} ${commentBlob} ${auditBlob}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -1828,7 +1860,7 @@
     });
 
     state.filteredEntries = out;
-    const anyFilter = q || state.filters.quick !== "all" || state.filters.domain || state.filters.category || state.filters.status || state.filters.stance;
+    const anyFilter = q || state.filters.quick !== "all" || state.filters.type || state.filters.domain || state.filters.category || state.filters.status || state.filters.stance;
     elResetFilters.style.display = anyFilter ? "inline-flex" : "none";
     elResultStats.textContent = `${out.length} of ${entries.length} · ${cReviewed} reviewed`;
     return out;
@@ -1858,6 +1890,8 @@
       const auditBadge = hasOpenAudit(e, r) ? `<span class="badge badge-red" style="padding:0 5px;font-size:10px;">Audit</span>` : "";
       const syncDot = r.pending_sync ? `<span class="badge badge-amber" style="padding:0 5px;font-size:10px;">Sync</span>` : "";
       const posBadge = effPos ? `<span class="badge ${stanceBadgeClass(effPos)}" style="padding:0 5px;font-size:10px;">${escHtml(effPos)}</span>` : "";
+      const etype = e.entry_type || "Concept";
+      const typeBadge = `<span class="badge ${entryTypeBadgeClass(etype)}" style="padding:0 5px;font-size:9.5px;">${escHtml(etype)}</span>`;
 
       return `<div class="entry-row ${selected}" data-slug="${escHtml(e.slug)}">
         <div class="entry-row-top">
@@ -1866,6 +1900,7 @@
           ${auditBadge}${syncDot}
         </div>
         <div class="entry-row-sub">
+          ${typeBadge}
           <span>${escHtml(e.domain_id)}</span>
           ${posBadge}
           ${flags.join("")}
@@ -2046,7 +2081,11 @@
       <article class="card">
         <div class="card-header">
           <h1 class="entry-h1">${escHtml(e.title)}</h1>
+          ${(e.also_known_as && e.also_known_as.length)
+            ? `<div style="font-size:12.5px;color:var(--text-muted);">Also known as: ${e.also_known_as.map((a) => `<span class="badge badge-neutral" style="margin-right:4px;">${escHtml(a)}</span>`).join("")}</div>`
+            : ""}
           <div class="meta-row">
+            <span class="badge ${entryTypeBadgeClass(e.entry_type || "Concept")}">${escHtml(e.entry_type || "Concept")}</span>
             <span class="badge badge-accent badge-mono">${escHtml(e.domain_id)}</span>
             <span class="badge badge-neutral">${escHtml(e.category || e.group_label)}</span>
             ${e.stance.mapped
@@ -2074,8 +2113,14 @@
           <div class="prose">${renderInlineMarkdown(e.definition_md, e.file)}</div>
         </div>
 
+        ${e.elaboration_md ? `
         <div class="section-block">
-          <div class="section-label"><span>Key Contrast / Significance</span></div>
+          <div class="section-label"><span>Elaboration &amp; Context</span></div>
+          <div class="prose">${renderInlineMarkdown(e.elaboration_md, e.file)}</div>
+        </div>` : ""}
+
+        <div class="section-block">
+          <div class="section-label"><span>${escHtml(e.contrast_label || "Key Contrast / Significance")}</span></div>
           <div class="prose">${renderInlineMarkdown(e.contrast_md, e.file)}</div>
         </div>
 
@@ -2352,15 +2397,16 @@
   }
 
   function selectEntry(slug, { pushHistory = true, skipRender = false } = {}) {
-    if (!state.entriesBySlug.has(slug)) return;
-    if (pushHistory && state.selectedSlug !== slug) {
+    const resolved = resolveSlug(slug);
+    if (!state.entriesBySlug.has(resolved)) return;
+    if (pushHistory && state.selectedSlug !== resolved) {
       state.history = state.history.slice(0, state.historyIdx + 1);
-      state.history.push(slug);
+      state.history.push(resolved);
       state.historyIdx = state.history.length - 1;
     }
-    state.selectedSlug = slug;
+    state.selectedSlug = resolved;
     state.showAllBacklinks = false;
-    syncUrlToEntry(slug);
+    syncUrlToEntry(resolved);
     if (!skipRender) {
       renderAll({ preserveScroll: true });
       $("mainPane").scrollTop = 0;
@@ -2406,6 +2452,7 @@
     renderList(false);
   };
 
+  elFilterType.onchange = () => { state.filters.type = elFilterType.value; renderList(false); };
   elFilterDomain.onchange = () => { state.filters.domain = elFilterDomain.value; renderList(false); };
   elFilterCategory.onchange = () => { state.filters.category = elFilterCategory.value; renderList(false); };
   elFilterStatus.onchange = () => { state.filters.status = elFilterStatus.value; renderList(false); };
@@ -2413,9 +2460,10 @@
   elSort.onchange = () => { state.filters.sort = elSort.value; renderList(false); };
 
   elResetFilters.onclick = () => {
-    state.filters = { q: "", quick: "all", domain: "", category: "", status: "", stance: "", sort: state.filters.sort };
+    state.filters = { q: "", quick: "all", type: "", domain: "", category: "", status: "", stance: "", sort: state.filters.sort };
     elSearch.value = "";
     elSearchClear.classList.remove("show");
+    elFilterType.value = "";
     elFilterDomain.value = "";
     elFilterCategory.value = "";
     elFilterStatus.value = "";
