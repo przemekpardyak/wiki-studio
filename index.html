@@ -374,6 +374,7 @@
     flex: 0 0 auto;
     background: var(--border-strong);
   }
+  .status-dot.deferred { background: var(--amber); }
   .status-dot.skimmed { background: var(--sky); }
   .status-dot.read { background: var(--blue); }
   .status-dot.understood { background: var(--teal); }
@@ -505,8 +506,10 @@
     font-weight: 600;
   }
   [data-theme="dark"] .step-btn.active { color: #0e131b; }
+  .step-btn.active[data-status="deferred"] { background: var(--amber); color: #fff; }
   .step-btn.active[data-status="understood"] { background: var(--teal); color: #fff; }
   .step-btn.active[data-status="deeply-reviewed"] { background: var(--green); color: #fff; }
+  [data-theme="dark"] .step-btn.active[data-status="deferred"] { color: #1c1404; }
   [data-theme="dark"] .step-btn.active[data-status="understood"],
   [data-theme="dark"] .step-btn.active[data-status="deeply-reviewed"] { color: #08150e; }
 
@@ -556,6 +559,9 @@
     cursor: pointer;
     transition: background 0.12s, border-color 0.12s;
   }
+  a.wiki-link.reviewed-deferred {
+    border-bottom: 1px dashed color-mix(in srgb, var(--amber) 70%, transparent);
+  }
   a.wiki-link.reviewed-read {
     border-bottom: 1px solid color-mix(in srgb, var(--blue) 55%, transparent);
   }
@@ -575,6 +581,7 @@
     opacity: 0.82;
     pointer-events: none;
   }
+  .rev-mark.rev-deferred { color: var(--amber); }
   .rev-mark.rev-read { color: var(--text-muted); }
   .rev-mark.rev-understood { color: var(--teal); }
   .rev-mark.rev-deep { color: var(--green); }
@@ -955,12 +962,47 @@
     color: var(--text-faint);
     margin-top: 1px;
   }
+  .done-mark.deferred { color: var(--amber); }
   .done-mark.skimmed { color: var(--sky); }
   .done-mark.read { color: var(--blue); }
   .done-mark.understood { color: var(--teal); }
   .done-mark.deeply-reviewed { color: var(--green); }
+  .batch-check-btn {
+    width: 17px;
+    height: 17px;
+    flex: 0 0 17px;
+    padding: 0;
+    margin-top: 1px;
+    border-radius: 4px;
+    border: 1.5px solid var(--border-strong);
+    background: var(--surface);
+    color: transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    transition: background 0.12s, border-color 0.12s, color 0.12s;
+  }
+  .batch-check-btn:hover { border-color: var(--green); background: var(--green-bg); color: var(--green); }
+  .batch-check-btn.checked {
+    background: var(--green);
+    border-color: var(--green);
+    color: #fff;
+  }
+  [data-theme="dark"] .batch-check-btn.checked { color: #08150e; }
+  .batch-done-btn.checked {
+    background: var(--green);
+    border-color: var(--green);
+    color: #fff;
+    font-weight: 600;
+  }
+  [data-theme="dark"] .batch-done-btn.checked { color: #08150e; }
   .entry-row.batch-done .entry-row-title {
     color: var(--text-muted);
+    text-decoration: line-through;
+    text-decoration-color: color-mix(in srgb, var(--text-faint) 65%, transparent);
   }
   .entry-row.batch-done.selected .entry-row-title {
     color: var(--text);
@@ -1114,9 +1156,14 @@
     border-radius: var(--radius-sm);
     cursor: pointer;
     font-size: 12.5px;
-    transition: background 0.1s;
+    border-left: 2px solid transparent;
+    transition: background 0.1s, border-color 0.1s;
   }
   .queue-row:hover { background: var(--surface-hover); }
+  .queue-row.active {
+    background: var(--teal-bg);
+    border-left-color: var(--teal);
+  }
   .queue-row-main {
     flex: 1 1 auto;
     min-width: 0;
@@ -1308,7 +1355,7 @@
 <header class="topbar">
   <div class="brand">
     <span class="brand-title">Wiki Studio</span>
-    <span class="brand-sub" id="versionLabel">v1.8.0</span>
+    <span class="brand-sub" id="versionLabel">v1.9.0</span>
   </div>
   <span class="conn-pill" id="connPill" title="Connection status">
     <span class="conn-dot"></span>
@@ -1371,7 +1418,9 @@
 
       <div class="quick-pills" id="quickPills">
         <button class="pill-btn active" data-quick="all">All <span class="pill-count" id="cntAll">0</span></button>
+        <button class="pill-btn" data-quick="batch_todo" id="pillBatchTodo" style="display:none;" title="Entries not yet manually checked off as done in this batch">Todo <span class="pill-count" id="cntBatchTodo">0</span></button>
         <button class="pill-btn" data-quick="unread">Unread <span class="pill-count" id="cntUnread">0</span></button>
+        <button class="pill-btn amber-pill" data-quick="deferred" title="Entries looked at and deferred to read later">Deferred <span class="pill-count" id="cntDeferred">0</span></button>
         <button class="pill-btn" data-quick="needs_review">Needs Review <span class="pill-count" id="cntNeeds">0</span></button>
         <button class="pill-btn" data-quick="debate_me">Debate Me <span class="pill-count" id="cntDebate">0</span></button>
         <button class="pill-btn" data-quick="pinned">Pinned <span class="pill-count" id="cntPinned">0</span></button>
@@ -1387,6 +1436,7 @@
         <select id="filterStatus" title="Filter by Review Status">
           <option value="">All Review Statuses</option>
           <option value="unread">Unread</option>
+          <option value="deferred">Deferred</option>
           <option value="skimmed">Skimmed</option>
           <option value="read">Read</option>
           <option value="understood">Understood</option>
@@ -1433,7 +1483,7 @@
         <div class="queue-dock-left">
           <span id="queueChevron">▸</span>
           <div class="dock-tabs">
-            <button class="dock-tab active" id="dockTabRead" data-dtab="reading" title="Temporary Reading Queue (Up Next)">
+            <button class="dock-tab active" id="dockTabRead" data-dtab="reading" title="Temporary Reading Queue (navigate back &amp; forth without altering batches)">
               Read <span class="badge badge-neutral badge-mono" id="queueCountBadge">0</span>
             </button>
             <button class="dock-tab" id="dockTabTerms" data-dtab="terms" title="Highlighted terms queued to add/link in Wiki &amp; collect into 'On-Demand Added Terms' batch">
@@ -1442,7 +1492,8 @@
           </div>
         </div>
         <div class="queue-dock-actions">
-          <button class="btn-sm btn-ghost" id="queueDockNextBtn" style="display:none;padding:2px 6px;color:var(--teal);font-weight:600;" title="Pop and open the next queued entry">Next →</button>
+          <button class="btn-sm btn-ghost" id="queueDockPrevBtn" style="display:none;padding:2px 5px;color:var(--teal);font-weight:600;" title="Previous entry in Reading Queue">←</button>
+          <button class="btn-sm btn-ghost" id="queueDockNextBtn" style="display:none;padding:2px 5px;color:var(--teal);font-weight:600;" title="Next entry in Reading Queue">→</button>
           <button class="btn-sm btn-ghost" id="queueDockClearBtn" style="display:none;padding:2px 6px;color:var(--text-faint);" title="Clear reading queue">Clear</button>
         </div>
       </div>
@@ -1575,7 +1626,7 @@
 (() => {
   "use strict";
 
-  const APP_VERSION = "1.8.0";
+  const APP_VERSION = "1.9.0";
   const DEFAULT_REPO = "";
   const LS_CONFIG = "phi_wiki_studio_cfg_v1";
   const LS_THEME = "phi_wiki_studio_theme_v1";
@@ -1587,6 +1638,7 @@
 
   const STATUS_STEPS = [
     { key: "unread", label: "Unread" },
+    { key: "deferred", label: "Deferred" },
     { key: "skimmed", label: "Skimmed" },
     { key: "read", label: "Read" },
     { key: "understood", label: "Understood" },
@@ -1628,6 +1680,7 @@
     deletedTermIds: new Set(),
     activeDockTab: "reading", // reading | terms
     readingQueue: [], // [{ slug, fromSlug, addedAt }]
+    queueCursor: -1,
     queueOpen: false,
     queueClickMode: false,
     selectedSlug: null,
@@ -1673,6 +1726,7 @@
   const elBatchModal = $("batchModal");
   const elSortBatchOpt = $("sortBatchOpt");
   const elProgressBarWrap = $("progressBarWrap");
+  const elPillBatchTodo = $("pillBatchTodo");
   const elQueueDock = $("queueDock");
   const elQueueDockHead = $("queueDockHead");
   const elQueueChevron = $("queueChevron");
@@ -1680,6 +1734,7 @@
   const elDockTabTerms = $("dockTabTerms");
   const elQueueCountBadge = $("queueCountBadge");
   const elTermQueueCountBadge = $("termQueueCountBadge");
+  const elQueueDockPrevBtn = $("queueDockPrevBtn");
   const elQueueDockNextBtn = $("queueDockNextBtn");
   const elQueueDockClearBtn = $("queueDockClearBtn");
   const elQueueDockBody = $("queueDockBody");
@@ -1853,8 +1908,10 @@
     return `${LS_ACTIVE_BATCH_PREFIX}${state.repo}`;
   }
 
-  function isEntryDone(rec) {
-    return rec.status === "read" || rec.status === "understood" || rec.status === "deeply-reviewed";
+  function isBatchEntryDone(batch, slug) {
+    if (!batch || !Array.isArray(batch.done_entries)) return false;
+    const resolved = state.bundle ? resolveSlug(slug) : slug;
+    return batch.done_entries.includes(resolved);
   }
 
   function slugifyBatchId(name) {
@@ -1890,6 +1947,8 @@
     }
     for (const b of state.batches.batches) {
       b.entries = normalizeBatchEntries(b.entries);
+      const memberSet = new Set(b.entries);
+      b.done_entries = normalizeBatchEntries(b.done_entries || []).filter((s) => memberSet.has(s));
     }
   }
 
@@ -1904,14 +1963,35 @@
 
   function getBatchStats(batch) {
     const slugs = normalizeBatchEntries(batch.entries);
-    let done = 0, skimmed = 0, unread = 0;
+    const doneSet = new Set(normalizeBatchEntries(batch.done_entries || []));
+    let done = 0;
     for (const s of slugs) {
-      const r = getRecord(s);
-      if (isEntryDone(r)) done++;
-      else if (r.status === "skimmed") skimmed++;
-      else unread++;
+      if (doneSet.has(s)) done++;
     }
-    return { total: slugs.length, done, skimmed, unread };
+    return { total: slugs.length, done, todo: slugs.length - done };
+  }
+
+  function toggleBatchEntryDone(batchId, slug) {
+    const b = getBatchById(batchId);
+    const resolved = resolveSlug(slug);
+    if (!b || !(b.entries || []).includes(resolved)) return false;
+    if (!Array.isArray(b.done_entries)) b.done_entries = [];
+    const idx = b.done_entries.indexOf(resolved);
+    let nowDone;
+    if (idx >= 0) {
+      b.done_entries.splice(idx, 1);
+      nowDone = false;
+    } else {
+      b.done_entries.push(resolved);
+      nowDone = true;
+    }
+    b.updated_at = isoNow();
+    state.batches.updated_at = isoNow();
+    state.dirtyBatchIds.add(batchId);
+    state.deletedBatchIds.delete(batchId);
+    persistBatchDraft();
+    renderAll({ preserveScroll: true });
+    return nowDone;
   }
 
   function persistBatchDraft() {
@@ -1984,13 +2064,17 @@
         state.filters.sort = "az";
         elSort.value = "az";
       }
+      if (state.filters.quick === "batch_todo") {
+        state.filters.quick = "all";
+        $("quickPills").querySelectorAll(".pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.quick === "all"));
+      }
     }
     if (valid && autoSelectFirst) {
       const b = getBatchById(valid);
       if (b && b.entries.length > 0 && !b.entries.includes(state.selectedSlug)) {
-        const firstUnread = b.entries.find((s) => !isEntryDone(getRecord(s))) || b.entries[0];
-        if (firstUnread && state.entriesBySlug.has(firstUnread)) {
-          selectEntry(firstUnread, { pushHistory: true, skipRender: true });
+        const firstTodo = b.entries.find((s) => !isBatchEntryDone(b, s)) || b.entries[0];
+        if (firstTodo && state.entriesBySlug.has(firstTodo)) {
+          selectEntry(firstTodo, { pushHistory: true, skipRender: true });
         }
       }
     }
@@ -2020,6 +2104,9 @@
     const before = b.entries.length;
     b.entries = b.entries.filter((s) => resolveSlug(s) !== resolved);
     if (b.entries.length === before) return false;
+    if (Array.isArray(b.done_entries)) {
+      b.done_entries = b.done_entries.filter((s) => resolveSlug(s) !== resolved);
+    }
     b.updated_at = isoNow();
     state.batches.updated_at = isoNow();
     state.dirtyBatchIds.add(batchId);
@@ -2038,6 +2125,7 @@
       created_at: now,
       updated_at: now,
       entries: normalizeBatchEntries(initialEntries),
+      done_entries: [],
     };
     state.batches.batches.push(batch);
     state.batches.updated_at = now;
@@ -2424,6 +2512,7 @@
     try {
       localStorage.setItem(queueStorageKey(), JSON.stringify({
         open: !!state.queueOpen,
+        cursor: state.queueCursor,
         items: state.readingQueue,
       }));
     } catch {}
@@ -2431,6 +2520,7 @@
 
   function loadReadingQueue() {
     state.readingQueue = [];
+    state.queueCursor = -1;
     try {
       const raw = localStorage.getItem(queueStorageKey());
       if (!raw) return;
@@ -2449,6 +2539,11 @@
           addedAt: it?.addedAt || "",
         });
       }
+      if (parsed && Number.isInteger(parsed.cursor) && parsed.cursor >= 0 && parsed.cursor < state.readingQueue.length) {
+        state.queueCursor = parsed.cursor;
+      } else if (state.readingQueue.length > 0) {
+        state.queueCursor = 0;
+      }
       if (parsed && typeof parsed.open === "boolean") {
         state.queueOpen = parsed.open && (state.readingQueue.length > 0 || getPendingTermQueueItems().length > 0);
       } else {
@@ -2460,6 +2555,35 @@
   function isQueued(slug) {
     const resolved = resolveSlug(slug);
     return state.readingQueue.some((it) => it.slug === resolved);
+  }
+
+  function getQueueNavContext() {
+    const len = state.readingQueue.length;
+    if (len === 0) {
+      return { len: 0, inQueue: false, curIdx: -1, prevIdx: -1, nextIdx: -1, resumeIdx: -1 };
+    }
+    const curIdx = state.selectedSlug
+      ? state.readingQueue.findIndex((it) => it.slug === state.selectedSlug)
+      : -1;
+    if (curIdx >= 0) {
+      return {
+        len,
+        inQueue: true,
+        curIdx,
+        prevIdx: curIdx > 0 ? curIdx - 1 : -1,
+        nextIdx: curIdx < len - 1 ? curIdx + 1 : -1,
+        resumeIdx: curIdx,
+      };
+    }
+    const resumeIdx = (state.queueCursor >= 0 && state.queueCursor < len) ? state.queueCursor : 0;
+    return {
+      len,
+      inQueue: false,
+      curIdx: -1,
+      prevIdx: resumeIdx > 0 ? resumeIdx - 1 : 0,
+      nextIdx: resumeIdx,
+      resumeIdx,
+    };
   }
 
   function enqueueEntry(slug, fromSlug = "") {
@@ -2475,48 +2599,55 @@
       fromSlug: fromSlug ? resolveSlug(fromSlug) : "",
       addedAt: isoNow(),
     });
+    if (state.queueCursor < 0) state.queueCursor = 0;
     state.activeDockTab = "reading";
     if (state.readingQueue.length === 1) state.queueOpen = true;
     persistReadingQueue();
     renderQueueDock();
     renderCard();
-    showToast(`Queued: <strong>${escHtml(ent.title)}</strong> (${state.readingQueue.length} up next — does not alter batch)`);
+    showToast(`Queued: <strong>${escHtml(ent.title)}</strong> (${state.readingQueue.length} in Reading Queue — does not alter batch)`);
     return true;
   }
 
   function removeFromQueue(slug) {
     const resolved = resolveSlug(slug);
-    const before = state.readingQueue.length;
-    state.readingQueue = state.readingQueue.filter((it) => it.slug !== resolved);
-    if (state.readingQueue.length === before) return false;
-    if (state.readingQueue.length === 0 && state.activeDockTab === "reading") state.queueOpen = false;
+    const idx = state.readingQueue.findIndex((it) => it.slug === resolved);
+    if (idx < 0) return false;
+    state.readingQueue.splice(idx, 1);
+    if (state.readingQueue.length === 0) {
+      state.queueCursor = -1;
+      if (state.activeDockTab === "reading") state.queueOpen = false;
+    } else if (state.queueCursor >= state.readingQueue.length) {
+      state.queueCursor = state.readingQueue.length - 1;
+    }
     persistReadingQueue();
     renderQueueDock();
     renderCard();
     return true;
   }
 
-  function popQueueAt(idx) {
+  function openQueueAt(idx) {
     if (idx < 0 || idx >= state.readingQueue.length) return;
-    const [item] = state.readingQueue.splice(idx, 1);
-    if (state.readingQueue.length === 0 && state.activeDockTab === "reading") state.queueOpen = false;
+    const item = state.readingQueue[idx];
+    state.queueCursor = idx;
     persistReadingQueue();
     selectEntry(item.slug, { pushHistory: true });
-    const ent = state.entriesBySlug.get(item.slug);
-    if (ent) {
-      const rem = state.readingQueue.length;
-      showToast(`Opened from Queue: <strong>${escHtml(ent.title)}</strong> (${rem} remaining)`);
-    }
   }
 
-  function openNextInQueue() {
-    if (!state.readingQueue.length) return;
-    popQueueAt(0);
+  function stepQueuePrev() {
+    const nav = getQueueNavContext();
+    if (nav.prevIdx >= 0) openQueueAt(nav.prevIdx);
+  }
+
+  function stepQueueNext() {
+    const nav = getQueueNavContext();
+    if (nav.nextIdx >= 0) openQueueAt(nav.nextIdx);
   }
 
   function clearReadingQueue() {
     if (!state.readingQueue.length) return;
     state.readingQueue = [];
+    state.queueCursor = -1;
     state.queueOpen = false;
     persistReadingQueue();
     renderQueueDock();
@@ -2551,7 +2682,13 @@
     if (elDockTabTerms) elDockTabTerms.classList.toggle("active", state.activeDockTab === "terms");
 
     const showReadActions = state.activeDockTab === "reading" && rn > 0;
+    const qNav = getQueueNavContext();
+    if (elQueueDockPrevBtn) {
+      elQueueDockPrevBtn.style.display = showReadActions ? "inline-flex" : "none";
+      elQueueDockPrevBtn.disabled = qNav.prevIdx < 0;
+    }
     elQueueDockNextBtn.style.display = showReadActions ? "inline-flex" : "none";
+    elQueueDockNextBtn.disabled = qNav.nextIdx < 0;
     elQueueDockClearBtn.style.display = showReadActions ? "inline-flex" : "none";
 
     const isOpen = !!state.queueOpen;
@@ -2599,7 +2736,7 @@
     if (rn === 0) {
       elQueueDockBody.innerHTML = `<div style="padding:10px 8px;font-size:11.5px;color:var(--text-faint);line-height:1.45;">
         Queue links while reading without leaving your card or altering your batch:<br>
-        <strong>Alt/Shift+Click</strong> any link, toggle <strong>+ Queue Links</strong> (<code>Q</code>), or <strong>Cmd/Ctrl+Click</strong> for a new browser tab.
+        <strong>Alt/Shift+Click</strong> any link, toggle <strong>+ Queue Links</strong> (<code>Q</code>), or <strong>Cmd/Ctrl+Click</strong> for a new browser tab. Step back &amp; forth freely and remove items with <strong>×</strong>.
       </div>`;
       return;
     }
@@ -2610,13 +2747,14 @@
       const rec = getRecord(it.slug);
       const dg = batchDoneGlyph(rec.status);
       const fromEnt = it.fromSlug ? state.entriesBySlug.get(it.fromSlug) : null;
-      return `<div class="queue-row" data-qidx="${idx}" title="Click to open &amp; dequeue ${escHtml(ent.title)}">
+      const isCur = it.slug === state.selectedSlug;
+      return `<div class="queue-row ${isCur ? "active" : ""}" data-qidx="${idx}" title="Click to view ${escHtml(ent.title)} (stays in Reading Queue until removed with ×)">
         <span class="done-mark ${escHtml(rec.status)}" style="width:14px;flex-basis:14px;font-size:11px;" title="${escHtml(dg.tip)}">${dg.glyph}</span>
         <div class="queue-row-main">
           <span class="queue-row-title">${escHtml(ent.title)}</span>
           ${fromEnt ? `<span class="queue-row-from">from ${escHtml(fromEnt.title)}</span>` : ""}
         </div>
-        <button class="queue-row-remove" data-qrem="${escHtml(it.slug)}" title="Remove from queue">×</button>
+        <button class="queue-row-remove" data-qrem="${escHtml(it.slug)}" title="Remove from Reading Queue">×</button>
       </div>`;
     }).join("");
   }
@@ -2964,9 +3102,9 @@
       elSort.value = "batch_order";
       const b = getBatchById(desired);
       if (b && b.entries.length > 0 && !state._hadInitialEntry && !b.entries.includes(state.selectedSlug)) {
-        const firstUnread = b.entries.find((s) => !isEntryDone(getRecord(s))) || b.entries[0];
-        if (firstUnread && state.entriesBySlug.has(firstUnread)) {
-          selectEntry(firstUnread, { pushHistory: false, skipRender: true });
+        const firstTodo = b.entries.find((s) => !isBatchEntryDone(b, s)) || b.entries[0];
+        if (firstTodo && state.entriesBySlug.has(firstTodo)) {
+          selectEntry(firstTodo, { pushHistory: false, skipRender: true });
         }
       }
     } else {
@@ -3441,6 +3579,9 @@
         } else if (rec.status === "read" || rec.status === "skimmed") {
           cls += " reviewed-read";
           mark = `<sup class="rev-mark rev-read" aria-hidden="true">•</sup>`;
+        } else if (rec.status === "deferred") {
+          cls += " reviewed-deferred";
+          mark = `<sup class="rev-mark rev-deferred" aria-hidden="true">◷</sup>`;
         }
         const qMark = queued ? `<sup class="q-mark" title="In Reading Queue">Q</sup>` : "";
         return `<a href="${escHtml(buildEntryHref(targetSlug))}" class="${cls}" data-slug="${escHtml(targetSlug)}" title="${escHtml(tip)}">${safeLabel}${mark}${qMark}</a>`;
@@ -3452,6 +3593,7 @@
 
   function statusColorVar(status) {
     switch (status) {
+      case "deferred": return "var(--amber)";
       case "skimmed": return "var(--sky)";
       case "read": return "var(--blue)";
       case "understood": return "var(--teal)";
@@ -3497,8 +3639,8 @@
 
     if (active) {
       const st = getBatchStats(active);
-      elBatchBannerTitle.textContent = `${active.name} (${st.done}/${st.total} done)`;
-      elBatchBannerScope.textContent = active.scope || "Permanent study batch — click entries to review, or follow links and add new ones.";
+      elBatchBannerTitle.textContent = `${active.name} (${st.done}/${st.total} checked done)`;
+      elBatchBannerScope.textContent = active.scope || "Permanent study batch — manually check off entries as you consider them, or add/remove anytime.";
       elBatchBanner.classList.add("show");
       elSortBatchOpt.style.display = "";
     } else {
@@ -3512,11 +3654,12 @@
   }
 
   function batchDoneGlyph(status) {
-    if (status === "deeply-reviewed") return { glyph: "✓✓", tip: "Done — Deeply Reviewed" };
-    if (status === "understood") return { glyph: "✓", tip: "Done — Understood" };
-    if (status === "read") return { glyph: "✓", tip: "Done — Read" };
-    if (status === "skimmed") return { glyph: "◐", tip: "In progress — Skimmed" };
-    return { glyph: "○", tip: "Not done — Unread" };
+    if (status === "deeply-reviewed") return { glyph: "✓✓", tip: "Global review: Deeply Reviewed" };
+    if (status === "understood") return { glyph: "✓", tip: "Global review: Understood" };
+    if (status === "read") return { glyph: "✓", tip: "Global review: Read" };
+    if (status === "skimmed") return { glyph: "◐", tip: "Global review: Skimmed" };
+    if (status === "deferred") return { glyph: "◷", tip: "Global review: Deferred (read later)" };
+    return { glyph: "○", tip: "Global review: Unread" };
   }
 
   function computeFilteredEntries() {
@@ -3541,12 +3684,13 @@
     const q = state.filters.q.trim().toLowerCase();
 
     // Update quick-pill counts scoped to current pool (All Wiki or active Batch)
-    let cUnread = 0, cNeeds = 0, cDebate = 0, cPinned = 0, cModified = 0, cPending = 0, cAudit = 0, cReviewed = 0, cDone = 0, cSkimmed = 0;
+    let cUnread = 0, cDeferred = 0, cNeeds = 0, cDebate = 0, cPinned = 0, cModified = 0, cPending = 0, cAudit = 0, cReviewed = 0, cBatchDone = 0;
     for (const e of entries) {
       const r = getRecord(e.slug);
-      if (r.status === "unread") cUnread++; else cReviewed++;
-      if (isEntryDone(r)) cDone++;
-      else if (r.status === "skimmed") cSkimmed++;
+      if (r.status === "unread") cUnread++;
+      else if (r.status === "deferred") cDeferred++;
+      else cReviewed++;
+      if (activeBatch && isBatchEntryDone(activeBatch, e.slug)) cBatchDone++;
       if (r.flags.needs_review) cNeeds++;
       if (r.flags.debate_me) cDebate++;
       if (r.flags.pinned) cPinned++;
@@ -3555,7 +3699,12 @@
       if (hasOpenAudit(e, r)) cAudit++;
     }
     $("cntAll").textContent = entries.length;
+    if (elPillBatchTodo) {
+      elPillBatchTodo.style.display = activeBatch ? "inline-flex" : "none";
+      $("cntBatchTodo").textContent = activeBatch ? (entries.length - cBatchDone) : 0;
+    }
     $("cntUnread").textContent = cUnread;
+    $("cntDeferred").textContent = cDeferred;
     $("cntNeeds").textContent = cNeeds;
     $("cntDebate").textContent = cDebate;
     $("cntPinned").textContent = cPinned;
@@ -3563,16 +3712,18 @@
     $("cntPending").textContent = cPending;
     $("cntAudit").textContent = cAudit;
     if (activeBatch) {
-      elProgressFill.style.width = entries.length ? `${Math.round((cDone / entries.length) * 100)}%` : "0%";
-      elProgressBarWrap.title = `${cDone}/${entries.length} done (read/understood/deeply-reviewed) · ${cSkimmed} skimmed · ${cUnread} unread`;
+      elProgressFill.style.width = entries.length ? `${Math.round((cBatchDone / entries.length) * 100)}%` : "0%";
+      elProgressBarWrap.title = `${cBatchDone}/${entries.length} manually checked off as done in this batch (${entries.length - cBatchDone} remaining)`;
     } else {
       elProgressFill.style.width = entries.length ? `${Math.round((cReviewed / entries.length) * 100)}%` : "0%";
-      elProgressBarWrap.title = `Entries marked skimmed/read/understood/deeply-reviewed (${cReviewed}/${entries.length})`;
+      elProgressBarWrap.title = `Entries marked skimmed/read/understood/deeply-reviewed (${cReviewed}/${entries.length}${cDeferred ? ` · ${cDeferred} deferred` : ""})`;
     }
 
     const out = entries.filter((e) => {
       const r = getRecord(e.slug);
+      if (state.filters.quick === "batch_todo" && activeBatch && isBatchEntryDone(activeBatch, e.slug)) return false;
       if (state.filters.quick === "unread" && r.status !== "unread") return false;
+      if (state.filters.quick === "deferred" && r.status !== "deferred") return false;
       if (state.filters.quick === "needs_review" && !r.flags.needs_review) return false;
       if (state.filters.quick === "debate_me" && !r.flags.debate_me) return false;
       if (state.filters.quick === "pinned" && !r.flags.pinned) return false;
@@ -3636,8 +3787,8 @@
     const anyFilter = q || state.filters.quick !== "all" || state.filters.type || state.filters.branch || state.filters.domain || state.filters.status || state.filters.stance;
     elResetFilters.style.display = anyFilter ? "inline-flex" : "none";
     elResultStats.textContent = activeBatch
-      ? `${out.length} of ${entries.length} in batch · ${cDone} done`
-      : `${out.length} of ${entries.length} · ${cReviewed} reviewed`;
+      ? `${out.length} of ${entries.length} in batch · ${cBatchDone} checked done`
+      : `${out.length} of ${entries.length} · ${cReviewed} reviewed${cDeferred ? ` · ${cDeferred} deferred` : ""}`;
     return out;
   }
 
@@ -3684,7 +3835,8 @@
     const html = list.map((e) => {
       const r = getRecord(e.slug);
       const selected = e.slug === state.selectedSlug ? "selected" : "";
-      const doneCls = activeBatch && isEntryDone(r) ? "batch-done" : "";
+      const checkedInBatch = activeBatch ? isBatchEntryDone(activeBatch, e.slug) : false;
+      const doneCls = checkedInBatch ? "batch-done" : "";
       const effPos = getEffectiveStanceField(e, r, "position");
       const flags = [];
       if (r.flags.pinned) flags.push(`<span title="Pinned">★</span>`);
@@ -3700,11 +3852,13 @@
 
       let leadMark;
       if (activeBatch) {
-        const dg = batchDoneGlyph(r.status);
-        leadMark = `<span class="done-mark ${escHtml(r.status)}" title="${escHtml(dg.tip)}">${dg.glyph}</span>`;
+        leadMark = `<button class="batch-check-btn ${checkedInBatch ? "checked" : ""}" data-check-slug="${escHtml(e.slug)}" title="${checkedInBatch ? "Done in this batch — click to uncheck" : "Mark as considered &amp; done in this batch (independent of global review status)"}">${checkedInBatch ? "✓" : ""}</button>`;
       } else {
-        leadMark = `<span class="status-dot ${escHtml(r.status)}" title="Review: ${escHtml(r.status)}"></span>`;
+        leadMark = `<span class="status-dot ${escHtml(r.status)}" title="Review: ${escHtml(formatStatusLabel(r.status))}"></span>`;
       }
+      const subStatusDot = activeBatch
+        ? `<span class="status-dot ${escHtml(r.status)}" style="margin-top:0;width:6px;height:6px;" title="Global review: ${escHtml(formatStatusLabel(r.status))}"></span>`
+        : "";
       const ordHtml = activeBatch && state.filters.sort === "batch_order"
         ? `<span class="batch-ord">#${batchOrdLookup.get(e.slug) || ""}</span>`
         : "";
@@ -3719,7 +3873,8 @@
           <span class="entry-row-title">${escHtml(e.title)}</span>
           ${modBadge}${auditBadge}${syncDot}${removeBtn}
         </div>
-        <div class="entry-row-sub" ${activeBatch ? 'style="padding-left:26px;"' : ""}>
+        <div class="entry-row-sub" ${activeBatch ? 'style="padding-left:25px;"' : ""}>
+          ${subStatusDot}
           ${typeBadge}
           <span>${escHtml(e.domain_id)}</span>
           ${posBadge}
@@ -3934,6 +4089,7 @@
         const ordInBatch = activeBatch.entries.indexOf(e.slug) + 1;
         const prevItem = posInFiltered > 0 ? batchList[posInFiltered - 1] : null;
         const nextItem = posInFiltered >= 0 && posInFiltered < batchList.length - 1 ? batchList[posInFiltered + 1] : null;
+        const doneInBatch = isBatchEntryDone(activeBatch, e.slug);
         batchStripHtml = `
           <div class="batch-card-strip" id="batchCardStrip">
             <div class="batch-strip-left">
@@ -3941,9 +4097,10 @@
               <span class="badge badge-accent badge-mono">#${ordInBatch} of ${activeBatch.entries.length}</span>
             </div>
             <div class="batch-strip-right">
+              <button class="btn-sm batch-done-btn ${doneInBatch ? "checked" : ""}" id="batchToggleDoneBtn" title="Manually mark this entry as considered &amp; done in this batch (independent of global review status)">${doneInBatch ? "✓ Done in Batch" : "☐ Mark Done"}</button>
               <button class="btn-sm" id="batchPrevBtn" ${prevItem ? `data-slug="${escHtml(prevItem.slug)}"` : "disabled"} title="Previous entry in batch">← Prev</button>
               <button class="btn-sm" id="batchNextBtn" ${nextItem ? `data-slug="${escHtml(nextItem.slug)}"` : "disabled"} title="Next entry in batch">Next →</button>
-              <button class="btn-sm btn-ghost" id="batchRemoveCurrentBtn" style="color:var(--red);" title="Remove this entry from ${escHtml(activeBatch.name)}">Remove</button>
+              <button class="btn-sm btn-ghost" id="batchRemoveCurrentBtn" style="color:var(--red);" title="Remove this entry from ${escHtml(activeBatch.name)}">✕ Remove</button>
             </div>
           </div>`;
       } else {
@@ -3959,23 +4116,44 @@
       }
     }
 
-    // Reading Queue ("Up Next") strip
+    // Reading Queue back-and-forth strip (non-destructive; remove explicitly)
     let queueStripHtml = "";
-    if (state.readingQueue.length > 0) {
-      const nextQ = state.readingQueue[0];
-      const nextEnt = state.entriesBySlug.get(nextQ.slug);
-      if (nextEnt) {
+    const qNav = getQueueNavContext();
+    if (qNav.len > 0) {
+      if (qNav.inQueue) {
+        const curQ = state.readingQueue[qNav.curIdx];
+        const fromEnt = curQ?.fromSlug ? state.entriesBySlug.get(curQ.fromSlug) : null;
         queueStripHtml = `
           <div class="queue-card-strip" id="queueCardStrip">
             <div class="batch-strip-left">
-              <strong style="color:var(--teal);">Reading Queue (${state.readingQueue.length}):</strong>
-              <span>Up next → <strong>${escHtml(nextEnt.title)}</strong></span>
+              <strong style="color:var(--teal);">Reading Queue</strong>
+              <span class="badge badge-teal badge-mono">#${qNav.curIdx + 1} of ${qNav.len}</span>
+              ${fromEnt ? `<span style="font-size:12px;color:var(--text-muted);">from ${escHtml(fromEnt.title)}</span>` : ""}
             </div>
             <div class="batch-strip-right">
-              <button class="btn-sm" id="cardOpenNextQueueBtn" style="border-color:var(--teal);color:var(--teal);font-weight:600;">Open Next →</button>
+              <button class="btn-sm" id="cardPrevQueueBtn" ${qNav.prevIdx < 0 ? "disabled" : ""} style="border-color:var(--teal);color:var(--teal);font-weight:600;" title="Previous entry in Reading Queue">← Prev</button>
+              <button class="btn-sm" id="cardNextQueueBtn" ${qNav.nextIdx < 0 ? "disabled" : ""} style="border-color:var(--teal);color:var(--teal);font-weight:600;" title="Next entry in Reading Queue">Next →</button>
+              <button class="btn-sm btn-ghost" id="cardRemoveQueueBtn" style="color:var(--red);" title="Remove this entry from Reading Queue">✕ Remove</button>
               <button class="btn-sm btn-ghost" id="cardShowQueueBtn" title="Expand Reading Queue drawer in sidebar">View Queue</button>
             </div>
           </div>`;
+      } else {
+        const nextQ = state.readingQueue[qNav.resumeIdx];
+        const nextEnt = nextQ ? state.entriesBySlug.get(nextQ.slug) : null;
+        if (nextEnt) {
+          queueStripHtml = `
+            <div class="queue-card-strip" id="queueCardStrip">
+              <div class="batch-strip-left">
+                <strong style="color:var(--teal);">Reading Queue (${qNav.len}):</strong>
+                <span>Resume → <strong>${escHtml(nextEnt.title)}</strong></span>
+              </div>
+              <div class="batch-strip-right">
+                <button class="btn-sm" id="cardPrevQueueBtn" ${qNav.prevIdx < 0 ? "disabled" : ""} style="border-color:var(--teal);color:var(--teal);font-weight:600;" title="Previous entry in Reading Queue">← Prev</button>
+                <button class="btn-sm" id="cardNextQueueBtn" ${qNav.nextIdx < 0 ? "disabled" : ""} style="border-color:var(--teal);color:var(--teal);font-weight:600;" title="Open entry in Reading Queue">Open Queue →</button>
+                <button class="btn-sm btn-ghost" id="cardShowQueueBtn" title="Expand Reading Queue drawer in sidebar">View Queue</button>
+              </div>
+            </div>`;
+        }
       }
     }
 
@@ -3993,7 +4171,7 @@
         </div>
         <div class="nav-right">
           ${pendingBanner}
-          <button class="btn-sm" id="toggleQueueCurrentBtn" title="${curQueued ? "Remove this entry from Reading Queue" : "Bookmark this entry to your Reading Queue"}">${curQueued ? "✓ Queued" : "+ Queue"}</button>
+          <button class="btn-sm" id="toggleQueueCurrentBtn" title="${curQueued ? "Click to remove this entry from your Reading Queue" : "Add this entry to your Reading Queue"}">${curQueued ? "✓ In Queue ×" : "+ Queue"}</button>
           ${batchMenuHtml}
           <a href="${escHtml(sourceGhUrl)}" target="_blank" rel="noopener noreferrer" class="gh-link" style="font-size:12px;">View in GitHub Wiki ↗</a>
         </div>
@@ -4164,11 +4342,22 @@
         }
       };
     }
-    const cardOpenNextQ = $("cardOpenNextQueueBtn");
-    if (cardOpenNextQ) cardOpenNextQ.onclick = openNextInQueue;
+    const cardPrevQ = $("cardPrevQueueBtn");
+    if (cardPrevQ) cardPrevQ.onclick = stepQueuePrev;
+    const cardNextQ = $("cardNextQueueBtn");
+    if (cardNextQ) cardNextQ.onclick = stepQueueNext;
+    const cardRemQ = $("cardRemoveQueueBtn");
+    if (cardRemQ) {
+      cardRemQ.onclick = () => {
+        if (removeFromQueue(slug)) {
+          showToast("Removed from Reading Queue.");
+        }
+      };
+    }
     const cardShowQ = $("cardShowQueueBtn");
     if (cardShowQ) {
       cardShowQ.onclick = () => {
+        state.activeDockTab = "reading";
         state.queueOpen = true;
         persistReadingQueue();
         renderQueueDock();
@@ -4176,7 +4365,16 @@
       };
     }
 
-    // Card batch controls (Prev/Next/Add/Remove + multi-batch popover)
+    // Card batch controls (Manual Done / Prev / Next / Add / Remove + multi-batch popover)
+    const batchToggleDoneBtn = $("batchToggleDoneBtn");
+    if (batchToggleDoneBtn) {
+      batchToggleDoneBtn.onclick = () => {
+        const b = getActiveBatch();
+        if (!b) return;
+        const nowDone = toggleBatchEntryDone(b.id, slug);
+        showToast(nowDone ? `Marked done in <strong>${escHtml(b.name)}</strong>.` : `Unchecked in <strong>${escHtml(b.name)}</strong>.`);
+      };
+    }
     const batchPrevBtn = $("batchPrevBtn");
     if (batchPrevBtn && batchPrevBtn.dataset.slug) {
       batchPrevBtn.onclick = () => selectEntry(batchPrevBtn.dataset.slug, { pushHistory: true });
@@ -4435,6 +4633,11 @@
       state.historyIdx = state.history.length - 1;
     }
     state.selectedSlug = resolved;
+    const qIdx = state.readingQueue.findIndex((it) => it.slug === resolved);
+    if (qIdx >= 0 && state.queueCursor !== qIdx) {
+      state.queueCursor = qIdx;
+      persistReadingQueue();
+    }
     state.showAllBacklinks = false;
     syncUrlToEntry(resolved);
     if (!skipRender) {
@@ -4576,6 +4779,21 @@
   };
 
   elEntryList.onclick = (ev) => {
+    const chkBtn = ev.target.closest(".batch-check-btn");
+    if (chkBtn && chkBtn.dataset.checkSlug) {
+      ev.stopPropagation();
+      const b = getActiveBatch();
+      if (b) {
+        const nowDone = toggleBatchEntryDone(b.id, chkBtn.dataset.checkSlug);
+        const ent = state.entriesBySlug.get(chkBtn.dataset.checkSlug);
+        showToast(
+          nowDone
+            ? `Checked off <strong>${escHtml(ent?.title || chkBtn.dataset.checkSlug)}</strong> in ${escHtml(b.name)}.`
+            : `Unchecked <strong>${escHtml(ent?.title || chkBtn.dataset.checkSlug)}</strong> in ${escHtml(b.name)}.`
+        );
+      }
+      return;
+    }
     const remBtn = ev.target.closest(".row-remove-batch");
     if (remBtn && remBtn.dataset.removeSlug) {
       ev.stopPropagation();
@@ -4817,9 +5035,15 @@
     persistReadingQueue();
     renderQueueDock();
   };
+  if (elQueueDockPrevBtn) {
+    elQueueDockPrevBtn.onclick = (ev) => {
+      ev.stopPropagation();
+      stepQueuePrev();
+    };
+  }
   elQueueDockNextBtn.onclick = (ev) => {
     ev.stopPropagation();
-    openNextInQueue();
+    stepQueueNext();
   };
   elQueueDockClearBtn.onclick = (ev) => {
     ev.stopPropagation();
@@ -4843,7 +5067,9 @@
     const rem = ev.target.closest(".queue-row-remove");
     if (rem && rem.dataset.qrem) {
       ev.stopPropagation();
-      removeFromQueue(rem.dataset.qrem);
+      if (removeFromQueue(rem.dataset.qrem)) {
+        showToast("Removed from Reading Queue.");
+      }
       return;
     }
     if (rem && rem.dataset.tqrem) {
@@ -4854,7 +5080,7 @@
     const row = ev.target.closest(".queue-row");
     if (!row) return;
     if (row.dataset.qidx !== undefined) {
-      popQueueAt(Number(row.dataset.qidx));
+      openQueueAt(Number(row.dataset.qidx));
       return;
     }
     if (row.dataset.tqjump) {
@@ -5108,7 +5334,7 @@
   });
 
   window.addEventListener("beforeunload", (ev) => {
-    if (hasAnyUnsavedChanges()) {
+    if (state.mode === "github" && hasAnyUnsavedChanges()) {
       ev.preventDefault();
       ev.returnValue = "";
     }
