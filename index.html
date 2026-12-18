@@ -470,11 +470,11 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
+    gap: 8px;
+    flex-wrap: nowrap;
   }
-  .nav-left { display: flex; align-items: center; gap: 6px; }
-  .nav-right { display: flex; align-items: center; gap: 8px; }
+  .nav-left { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; white-space: nowrap; }
+  .nav-right { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; white-space: nowrap; }
 
   .card {
     background: var(--surface);
@@ -1385,6 +1385,7 @@
     .workspace { flex-direction: column; overflow: visible; }
     .sidebar { width: 100%; max-width: none; height: 42vh; border-right: none; border-bottom: 1px solid var(--border); }
     .main-pane { padding: 16px; overflow: visible; }
+    .nav-bar { flex-wrap: wrap; }
     .stance-grid { grid-template-columns: 1fr; }
     .brand-sub, .conn-pill { display: none; }
   }
@@ -1395,7 +1396,7 @@
 <header class="topbar">
   <div class="brand">
     <span class="brand-title">Wiki Studio</span>
-    <span class="brand-sub" id="versionLabel">v1.10.1</span>
+    <span class="brand-sub" id="versionLabel">v1.10.2</span>
   </div>
   <span class="conn-pill" id="connPill" title="Connection status">
     <span class="conn-dot"></span>
@@ -1666,7 +1667,7 @@
 (() => {
   "use strict";
 
-  const APP_VERSION = "1.10.1";
+  const APP_VERSION = "1.10.2";
   const DEFAULT_REPO = "";
   const LS_CONFIG = "phi_wiki_studio_cfg_v1";
   const LS_THEME = "phi_wiki_studio_theme_v1";
@@ -4098,7 +4099,7 @@
       : `<div style="color:var(--text-faint);font-size:13px;margin-bottom:10px;">No personal notes on this entry yet.</div>`;
 
     const pendingBanner = r.pending_sync
-      ? `<span class="badge badge-amber" title="Modified fields awaiting on-demand Mentor Sync: ${escHtml(r.dirty_fields.join(", "))}">● Pending Mentor Sync (${escHtml(r.dirty_fields.join(", "))})</span>`
+      ? `<span class="badge badge-amber" style="white-space:nowrap;flex-shrink:0;" title="Awaiting Tier 2 Mentor Sync: ${escHtml(r.dirty_fields.join(", "))}">● Pending Sync</span>`
       : "";
 
     const modifiedBannerHtml = isEntryModified(e, r)
