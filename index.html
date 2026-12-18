@@ -1395,7 +1395,7 @@
 <header class="topbar">
   <div class="brand">
     <span class="brand-title">Wiki Studio</span>
-    <span class="brand-sub" id="versionLabel">v1.10.0</span>
+    <span class="brand-sub" id="versionLabel">v1.10.1</span>
   </div>
   <span class="conn-pill" id="connPill" title="Connection status">
     <span class="conn-dot"></span>
@@ -1666,7 +1666,7 @@
 (() => {
   "use strict";
 
-  const APP_VERSION = "1.10.0";
+  const APP_VERSION = "1.10.1";
   const DEFAULT_REPO = "";
   const LS_CONFIG = "phi_wiki_studio_cfg_v1";
   const LS_THEME = "phi_wiki_studio_theme_v1";
@@ -2364,8 +2364,7 @@
     }
     const existingPending = findPendingTermItem(cleaned);
     if (existingPending) {
-      state.activeDockTab = "terms";
-      state.queueOpen = true;
+      if (state.queueOpen) state.activeDockTab = "terms";
       renderQueueDock();
       showToast(`Already queued for Wiki: <strong>${escHtml(existingPending.term)}</strong>`);
       return existingPending;
@@ -2395,8 +2394,7 @@
     state.termQueue.updated_at = isoNow();
     state.dirtyTermIds.add(item.id);
     state.deletedTermIds.delete(item.id);
-    state.activeDockTab = "terms";
-    state.queueOpen = true;
+    if (state.queueOpen) state.activeDockTab = "terms";
     persistTermQueueDraft();
     renderQueueDock();
     const pendingCount = getPendingTermQueueItems().length;
@@ -2585,9 +2583,9 @@
         state.queueCursor = 0;
       }
       if (parsed && typeof parsed.open === "boolean") {
-        state.queueOpen = parsed.open && (state.readingQueue.length > 0 || getPendingTermQueueItems().length > 0);
+        state.queueOpen = parsed.open;
       } else {
-        state.queueOpen = state.readingQueue.length > 0;
+        state.queueOpen = false;
       }
     } catch {}
   }
@@ -2640,8 +2638,7 @@
       addedAt: isoNow(),
     });
     if (state.queueCursor < 0) state.queueCursor = 0;
-    state.activeDockTab = "reading";
-    if (state.readingQueue.length === 1) state.queueOpen = true;
+    if (state.queueOpen) state.activeDockTab = "reading";
     persistReadingQueue();
     renderQueueDock();
     renderCard();
