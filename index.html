@@ -912,6 +912,11 @@
     border-color: var(--amber-border);
     background: var(--amber-bg);
   }
+  textarea.auto-grow {
+    overflow-y: hidden;
+    resize: vertical;
+    line-height: 1.5;
+  }
   .canonical-hint {
     font-size: 11.5px;
     color: var(--text-faint);
@@ -1842,7 +1847,7 @@
 (() => {
   "use strict";
 
-  const APP_VERSION = "1.12.1";
+  const APP_VERSION = "1.12.2";
   const DEFAULT_REPO = "";
   const LS_CONFIG = "phi_wiki_studio_cfg_v1";
   const LS_THEME = "phi_wiki_studio_theme_v1";
@@ -4996,13 +5001,13 @@
 
         <div class="field-group ${modClass("take")}" style="margin-bottom:10px;">
           <label for="stTake">My Take ${modClass("take") ? `<span class="badge badge-amber" style="padding:0 5px;font-size:10px;">Provisional</span>` : ""}</label>
-          <textarea id="stTake" rows="3" data-stance-field="take" placeholder="Summarize your view or relationship to this concept…">${escHtml(effTake)}</textarea>
+          <textarea id="stTake" class="auto-grow" rows="3" data-stance-field="take" placeholder="Summarize your view or relationship to this concept…">${escHtml(effTake)}</textarea>
           ${canonHint("take")}
         </div>
 
         <div class="field-group ${modClass("open_question")}">
-          <label for="stOq">Open Question ${modClass("open_question") ? `<span class="badge badge-amber" style="padding:0 5px;font-size:10px;">Provisional</span>` : ""}</label>
-          <textarea id="stOq" rows="2" data-stance-field="open_question" placeholder="What remains unresolved or worth testing?">${escHtml(effOq)}</textarea>
+          <label for="stOq">Open Questions ${modClass("open_question") ? `<span class="badge badge-amber" style="padding:0 5px;font-size:10px;">Provisional</span>` : ""}</label>
+          <textarea id="stOq" class="auto-grow" rows="2" data-stance-field="open_question" placeholder="What remains unresolved or worth testing?">${escHtml(effOq)}</textarea>
           ${canonHint("open_question")}
         </div>
       </section>
@@ -5294,7 +5299,14 @@
       };
     });
 
-    // Stance controls (update on change for selects, blur/change for textareas)
+    // Stance controls (update on change for selects, blur/change for textareas; auto-grow textareas on input & load)
+    const autoSizeTextarea = (el) => {
+      if (!el || el.tagName !== "TEXTAREA") return;
+      el.style.height = "auto";
+      const cs = window.getComputedStyle(el);
+      const borders = (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.borderBottomWidth) || 0);
+      el.style.height = `${Math.max(el.scrollHeight + borders, 0)}px`;
+    };
     elCardShell.querySelectorAll("[data-stance-field]").forEach((el) => {
       const field = el.dataset.stanceField;
       const commitField = () => {
@@ -5304,6 +5316,11 @@
         });
       };
       el.onchange = commitField;
+      if (el.classList.contains("auto-grow")) {
+        el.oninput = () => autoSizeTextarea(el);
+        autoSizeTextarea(el);
+        requestAnimationFrame(() => autoSizeTextarea(el));
+      }
     });
 
     const revertBtn = $("revertStanceBtn");
@@ -6046,6 +6063,15 @@
       );
     }
   };
+
+  window.addEventListener("resize", () => {
+    elCardShell.querySelectorAll("textarea.auto-grow").forEach((el) => {
+      el.style.height = "auto";
+      const cs = window.getComputedStyle(el);
+      const borders = (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.borderBottomWidth) || 0);
+      el.style.height = `${Math.max(el.scrollHeight + borders, 0)}px`;
+    });
+  });
 
   // Keyboard shortcuts
   document.addEventListener("keydown", (ev) => {
