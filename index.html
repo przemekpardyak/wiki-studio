@@ -2,7 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#274c77">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23274c77'/><text x='16' y='23' text-anchor='middle' font-family='Georgia,serif' font-size='20' font-weight='bold' fill='%23f6f3ec'>Φ</text></svg>">
 <title>Wiki Studio</title>
 <style>
@@ -1756,30 +1763,156 @@
     max-width: min(92vw, 520px);
   }
   .term-select-pop.show { display: inline-flex; }
+  .term-select-pop.mobile-bottom {
+    left: 12px !important;
+    right: 12px !important;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+    top: auto !important;
+    max-width: none;
+    justify-content: center;
+    flex-wrap: wrap;
+    border-radius: 14px;
+    padding: 8px 10px;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.28);
+  }
   .term-select-pop button {
     border-radius: 999px;
     padding: 4px 10px;
     font-size: 12px;
   }
+  .term-select-pop.mobile-bottom button {
+    padding: 7px 12px;
+    font-size: 13px;
+  }
 
-  /* Responsive */
+  /* Offline connection pill & Mobile Slide-Over Drawer */
+  .conn-pill.offline { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-border); }
+  .conn-pill.offline .conn-dot { background: var(--amber); }
+
+  .mobile-menu-btn {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    font-size: 18px;
+    line-height: 1;
+    border-radius: var(--radius-sm);
+    flex-shrink: 0;
+  }
+  .sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.48);
+    backdrop-filter: blur(2px);
+    z-index: 110;
+  }
+  .sidebar-backdrop.show { display: block; }
+  .sidebar-mobile-head {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  /* Responsive (Android Mobile-First Drawer & Touch Ergonomics) */
   @media (max-width: 860px) {
-    body { overflow: auto; }
-    .workspace { flex-direction: column; overflow: visible; }
-    .sidebar { width: 100%; max-width: none; height: 42vh; border-right: none; border-bottom: 1px solid var(--border); }
-    .main-pane { padding: 16px; overflow: visible; }
-    .nav-bar { flex-wrap: wrap; }
+    html, body {
+      height: 100dvh;
+      overflow: hidden;
+    }
+    .topbar {
+      padding: 6px 10px;
+      padding-top: calc(6px + env(safe-area-inset-top, 0px));
+      gap: 6px;
+      min-height: 48px;
+      height: auto;
+    }
+    .mobile-menu-btn { display: inline-flex; }
+    .brand-title { font-size: 16px; }
+    .brand-sub, .conn-pill, #ghWikiTopLink, .branch-wrap { display: none !important; }
+    .topbar-actions { gap: 5px; }
+    .topbar-actions button {
+      padding: 6px 9px;
+      font-size: 12px;
+      min-height: 34px;
+    }
+    .workspace {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: hidden;
+      position: relative;
+    }
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: min(88vw, 360px);
+      max-width: 360px;
+      height: 100dvh;
+      z-index: 120;
+      transform: translateX(-104%);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.28);
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .sidebar.drawer-open {
+      transform: translateX(0);
+    }
+    .sidebar-mobile-head { display: flex; }
+    .main-pane {
+      padding: 0 12px calc(72px + env(safe-area-inset-bottom, 0px));
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .sticky-entry-wrap { margin: 0 -12px; }
+    .sticky-entry-bar { padding: 7px 12px; gap: 8px; }
+    .sticky-title-btn { font-size: 14.5px; }
+    .card-shell { padding-top: 12px; gap: 12px; }
+    .card { padding: 15px 14px; }
+    .card-title-row {
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .entry-h1 { font-size: 22px; }
+    .card-title-row .timer-pill {
+      padding: 5px 11px;
+      font-size: 13px;
+      margin-top: 0;
+    }
+    .nav-bar { flex-wrap: wrap; gap: 6px; }
+    .nav-left, .nav-right { flex-wrap: wrap; gap: 5px; }
+    .nav-bar button, .review-bar button, .review-bar select { min-height: 36px; }
     .stance-grid { grid-template-columns: 1fr; }
-    .brand-sub, .conn-pill { display: none; }
+    .prose { font-size: 15.5px; line-height: 1.65; }
+    .modal { width: 94vw; max-height: 88dvh; }
+  }
+  @media (max-width: 640px) {
+    .hide-sm { display: none !important; }
+    .topbar-actions button { padding: 5px 8px; }
+  }
+  @media (max-width: 520px) {
+    #stickyTypeBadge, #stickyDomainBadge { display: none !important; }
+    .brand-title { font-size: 15px; }
   }
 </style>
 </head>
 <body>
 
 <header class="topbar">
+  <button type="button" id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Browse wiki entries, filters &amp; queues" aria-expanded="false" title="Browse wiki entries, batches, filters &amp; queues">☰</button>
   <div class="brand">
-    <span class="brand-title">Wiki Studio</span>
-    <span class="brand-sub" id="versionLabel">v1.10.2</span>
+    <span class="brand-title">Wiki<span class="hide-sm"> Studio</span></span>
+    <span class="brand-sub" id="versionLabel">v1.14.0</span>
   </div>
   <span class="conn-pill" id="connPill" title="Connection status">
     <span class="conn-dot"></span>
@@ -1789,14 +1922,14 @@
   <div class="topbar-actions">
     <div class="branch-wrap" id="branchWrap" style="display:none;">
       <label for="branchSelect">Branch:</label>
-      <select id="branchSelect" title="Switch wiki branch (review, batch &amp; term queue saves always go to main)"></select>
+      <select id="branchSelect" title="Switch wiki branch (review, batch, reading queue &amp; term queue saves always go to main)"></select>
     </div>
     <a id="ghWikiTopLink" class="btn-link" href="#" target="_blank" rel="noopener noreferrer" style="display:none;" title="Open full Wiki Index on GitHub">GitHub Wiki ↗</a>
-    <button id="pullBtn" title="Pull latest wiki bundle, reviews, batches, and term queue from GitHub" style="display:none;">↻ Pull</button>
-    <button id="mentorSyncBtn" style="display:none;" title="Review pending Tier 2 Mentor Sync items &amp; queued terms, stamp a request on GitHub, or copy a ready-to-paste Mentor Sync prompt">⚖ Mentor Sync</button>
-    <button id="saveBtn" class="btn-primary" disabled title="Commit local edits to main (reviews, batches &amp; term queue) (Ctrl/Cmd+S)">Save to GitHub (0)</button>
+    <button id="pullBtn" title="Pull latest wiki bundle, reviews, batches, reading queue, and term queue from GitHub" style="display:none;">↻<span class="hide-sm"> Pull</span></button>
+    <button id="mentorSyncBtn" style="display:none;" title="Review pending Tier 2 Mentor Sync items &amp; queued terms, stamp a request on GitHub, or copy a ready-to-paste Mentor Sync prompt">⚖<span class="hide-sm"> Mentor Sync</span></button>
+    <button id="saveBtn" class="btn-primary" disabled title="Commit local edits to main (reviews, batches, reading queue &amp; term queue) (Ctrl/Cmd+S)">Save<span class="hide-sm"> to GitHub</span> (0)</button>
     <button id="themeBtn" class="btn-ghost" style="font-size:15px;padding:4px 9px;" title="Toggle light/dark theme">◐</button>
-    <button id="settingsBtn" title="GitHub connection &amp; local file import/export">⚙ Setup</button>
+    <button id="settingsBtn" title="GitHub connection &amp; local file import/export">⚙<span class="hide-sm"> Setup</span></button>
   </div>
 </header>
 
@@ -1814,7 +1947,12 @@
 </div>
 
 <main class="workspace">
-  <aside class="sidebar">
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-mobile-head">
+      <strong>Browse Wiki</strong>
+      <button type="button" class="btn-sm btn-ghost" id="mobileDrawerCloseBtn" aria-label="Close sidebar" style="font-size:15px;padding:4px 9px;">✕</button>
+    </div>
     <div class="sidebar-controls">
       <div class="batch-bar">
         <select id="batchSelect" title="Switch between Full Wiki and a permanent Review Batch">
@@ -2072,7 +2210,7 @@
 (() => {
   "use strict";
 
-  const APP_VERSION = "1.13.2";
+  const APP_VERSION = "1.14.0";
   const DEFAULT_REPO = "";
   const LS_CONFIG = "phi_wiki_studio_cfg_v1";
   const LS_THEME = "phi_wiki_studio_theme_v1";
@@ -2143,10 +2281,19 @@
     dirtyTermIds: new Set(),
     deletedTermIds: new Set(),
     activeDockTab: "reading", // reading | terms
+    remoteReadingQueue: { schema_version: 1, updated_at: "", items: [] },
+    remoteReadingQueueSha: null,
     readingQueue: [], // [{ slug, fromSlug, addedAt }]
+    dirtyQueueAdded: new Set(),
+    dirtyQueueRemoved: new Set(),
+    queueClearedDirty: false,
     queueCursor: -1,
     queueOpen: false,
     queueClickMode: false,
+    offline: false,
+    lastSyncAt: 0,
+    autoRefreshing: false,
+    mobileSidebarOpen: false,
     selectedSlug: null,
     initialTargetSlug: null,
     history: [],
@@ -2284,11 +2431,17 @@
   }
 
   // ---------- Theme & Config Persistence ----------
+  function syncThemeColorMeta(theme) {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", theme === "dark" ? "#13161b" : "#274c77");
+  }
+
   function initTheme() {
     const saved = localStorage.getItem(LS_THEME);
     const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
     const theme = saved || (prefersDark ? "dark" : "light");
     document.documentElement.setAttribute("data-theme", theme);
+    syncThemeColorMeta(theme);
   }
 
   function toggleTheme() {
@@ -2296,6 +2449,7 @@
     const next = cur === "dark" ? "light" : "dark";
     document.documentElement.setAttribute("data-theme", next);
     localStorage.setItem(LS_THEME, next);
+    syncThemeColorMeta(next);
   }
 
   function loadConfig() {
@@ -2998,6 +3152,15 @@
     state.timerIntervalId = setInterval(tickEntryTimer, 1000);
   }
 
+  function getReadingQueueChangeCount() {
+    const n = state.dirtyQueueAdded.size + state.dirtyQueueRemoved.size;
+    return n > 0 ? n : (state.queueClearedDirty ? 1 : 0);
+  }
+
+  function hasReadingQueueUnsavedChanges() {
+    return getReadingQueueChangeCount() > 0;
+  }
+
   function hasNonTimerUnsavedChanges() {
     return (
       state.dirtySlugs.size > 0 ||
@@ -3005,7 +3168,8 @@
       state.dirtyBatchIds.size > 0 ||
       state.deletedBatchIds.size > 0 ||
       state.dirtyTermIds.size > 0 ||
-      state.deletedTermIds.size > 0
+      state.deletedTermIds.size > 0 ||
+      hasReadingQueueUnsavedChanges()
     );
   }
 
@@ -3297,18 +3461,25 @@
     btns.push(`<button class="btn-sm btn-ghost" data-pop-act="close" title="Dismiss" style="padding:2px 6px;">×</button>`);
 
     elTermSelectPop.innerHTML = btns.join("");
+    const isTouchMobile = window.innerWidth <= 860 || (window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+    elTermSelectPop.classList.toggle("mobile-bottom", isTouchMobile);
     elTermSelectPop.classList.add("show");
 
-    const popW = elTermSelectPop.offsetWidth || 260;
-    const popH = elTermSelectPop.offsetHeight || 36;
-    const left = Math.max(12, Math.min(window.innerWidth - popW - 12, rect.left + rect.width / 2 - popW / 2));
-    let top = rect.top - popH - 8;
-    if (top < 58) top = rect.bottom + 8;
-    elTermSelectPop.style.left = `${Math.round(left)}px`;
-    elTermSelectPop.style.top = `${Math.round(top)}px`;
+    if (isTouchMobile) {
+      elTermSelectPop.style.left = "";
+      elTermSelectPop.style.top = "";
+    } else {
+      const popW = elTermSelectPop.offsetWidth || 260;
+      const popH = elTermSelectPop.offsetHeight || 36;
+      const left = Math.max(12, Math.min(window.innerWidth - popW - 12, rect.left + rect.width / 2 - popW / 2));
+      let top = rect.top - popH - 8;
+      if (top < 58) top = rect.bottom + 8;
+      elTermSelectPop.style.left = `${Math.round(left)}px`;
+      elTermSelectPop.style.top = `${Math.round(top)}px`;
+    }
   }
 
-  // ---------- Reading Queue ("Up Next") & Native New-Tab URL Helpers ----------
+  // ---------- Reading Queue ("Up Next", GitHub-Synced + Local Cache) ----------
   function queueStorageKey() {
     return `${LS_QUEUE_PREFIX}${state.repo}`;
   }
@@ -3329,12 +3500,52 @@
     }
   }
 
+  function clearReadingQueueDirtyFlags() {
+    state.dirtyQueueAdded.clear();
+    state.dirtyQueueRemoved.clear();
+    state.queueClearedDirty = false;
+  }
+
+  function mergeReadingQueueStates(remoteData, localItems, dirtyAdded, dirtyRemoved, cleared) {
+    const out = { schema_version: 1, updated_at: isoNow(), items: [] };
+    const seen = new Set();
+    const baseItems = cleared ? [] : (remoteData?.items || []);
+    for (const it of baseItems) {
+      const rawSlug = typeof it === "string" ? it : it?.slug;
+      const s = state.bundle ? resolveSlug(rawSlug) : rawSlug;
+      if (!s || seen.has(s) || (dirtyRemoved && dirtyRemoved.has(s))) continue;
+      if (state.bundle && !state.entriesBySlug.has(s)) continue;
+      seen.add(s);
+      out.items.push({
+        slug: s,
+        fromSlug: it?.fromSlug ? resolveSlug(it.fromSlug) : "",
+        addedAt: it?.addedAt || "",
+      });
+    }
+    for (const it of (localItems || [])) {
+      const s = state.bundle ? resolveSlug(it?.slug) : it?.slug;
+      if (!s || seen.has(s)) continue;
+      if (dirtyAdded && !dirtyAdded.has(s)) continue;
+      if (state.bundle && !state.entriesBySlug.has(s)) continue;
+      seen.add(s);
+      out.items.push({
+        slug: s,
+        fromSlug: it?.fromSlug ? resolveSlug(it.fromSlug) : "",
+        addedAt: it?.addedAt || isoNow(),
+      });
+    }
+    return out;
+  }
+
   function persistReadingQueue() {
     try {
       localStorage.setItem(queueStorageKey(), JSON.stringify({
         open: !!state.queueOpen,
         cursor: state.queueCursor,
         items: state.readingQueue,
+        dirtyAdded: Array.from(state.dirtyQueueAdded),
+        dirtyRemoved: Array.from(state.dirtyQueueRemoved),
+        cleared: !!state.queueClearedDirty,
       }));
     } catch {}
   }
@@ -3342,6 +3553,7 @@
   function loadReadingQueue() {
     state.readingQueue = [];
     state.queueCursor = -1;
+    clearReadingQueueDirtyFlags();
     try {
       const raw = localStorage.getItem(queueStorageKey());
       if (!raw) return;
@@ -3359,6 +3571,21 @@
           fromSlug: it?.fromSlug ? resolveSlug(it.fromSlug) : "",
           addedAt: it?.addedAt || "",
         });
+      }
+      if (parsed && Array.isArray(parsed.dirtyAdded)) {
+        for (const s of parsed.dirtyAdded) {
+          const rs = state.bundle ? resolveSlug(s) : s;
+          if (rs) state.dirtyQueueAdded.add(rs);
+        }
+      }
+      if (parsed && Array.isArray(parsed.dirtyRemoved)) {
+        for (const s of parsed.dirtyRemoved) {
+          const rs = state.bundle ? resolveSlug(s) : s;
+          if (rs) state.dirtyQueueRemoved.add(rs);
+        }
+      }
+      if (parsed && typeof parsed.cleared === "boolean") {
+        state.queueClearedDirty = parsed.cleared;
       }
       if (parsed && Number.isInteger(parsed.cursor) && parsed.cursor >= 0 && parsed.cursor < state.readingQueue.length) {
         state.queueCursor = parsed.cursor;
@@ -3420,12 +3647,18 @@
       fromSlug: fromSlug ? resolveSlug(fromSlug) : "",
       addedAt: isoNow(),
     });
+    if (state.dirtyQueueRemoved.has(resolved)) {
+      state.dirtyQueueRemoved.delete(resolved);
+    }
+    const inRemote = !state.queueClearedDirty && (state.remoteReadingQueue?.items || []).some((it) => it.slug === resolved);
+    if (!inRemote) state.dirtyQueueAdded.add(resolved);
     if (state.queueCursor < 0) state.queueCursor = 0;
     if (state.queueOpen) state.activeDockTab = "reading";
     persistReadingQueue();
+    updateSaveButton();
     renderQueueDock();
     renderCard();
-    showToast(`Queued: <strong>${escHtml(ent.title)}</strong> (${state.readingQueue.length} in Reading Queue — does not alter batch)`);
+    showToast(`Queued: <strong>${escHtml(ent.title)}</strong> (${state.readingQueue.length} in Reading Queue — Save to sync across devices)`);
     return true;
   }
 
@@ -3434,6 +3667,11 @@
     const idx = state.readingQueue.findIndex((it) => it.slug === resolved);
     if (idx < 0) return false;
     state.readingQueue.splice(idx, 1);
+    if (state.dirtyQueueAdded.has(resolved)) {
+      state.dirtyQueueAdded.delete(resolved);
+    } else {
+      state.dirtyQueueRemoved.add(resolved);
+    }
     if (state.readingQueue.length === 0) {
       state.queueCursor = -1;
       if (state.activeDockTab === "reading") state.queueOpen = false;
@@ -3441,6 +3679,7 @@
       state.queueCursor = state.readingQueue.length - 1;
     }
     persistReadingQueue();
+    updateSaveButton();
     renderQueueDock();
     renderCard();
     return true;
@@ -3466,10 +3705,15 @@
 
   function clearReadingQueue() {
     if (!state.readingQueue.length) return;
+    const hadRemote = (state.remoteReadingQueue?.items || []).length > 0;
     state.readingQueue = [];
     state.queueCursor = -1;
     state.queueOpen = false;
+    state.dirtyQueueAdded.clear();
+    state.dirtyQueueRemoved.clear();
+    state.queueClearedDirty = hadRemote;
     persistReadingQueue();
+    updateSaveButton();
     renderQueueDock();
     renderCard();
     showToast("Cleared Reading Queue.");
@@ -3867,9 +4111,79 @@
     });
   }
 
+  // ---------- IndexedDB Offline Snapshot Cache (Option B) ----------
+  const IDB_NAME = "phi_wiki_studio_offline_v1";
+  const IDB_STORE = "snapshots";
+
+  function openOfflineDb() {
+    return new Promise((resolve, reject) => {
+      if (typeof indexedDB === "undefined") return reject(new Error("IndexedDB unavailable"));
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(IDB_STORE)) {
+          db.createObjectStore(IDB_STORE);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error || new Error("IndexedDB open failed"));
+    });
+  }
+
+  async function idbPutSnapshot(key, value) {
+    try {
+      const db = await openOfflineDb();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).put(value, key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+      db.close();
+    } catch {
+      // Non-fatal in private browsing / restricted environments
+    }
+  }
+
+  async function idbGetSnapshot(key) {
+    try {
+      const db = await openOfflineDb();
+      const val = await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, "readonly");
+        const req = tx.objectStore(IDB_STORE).get(key);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+      db.close();
+      return val;
+    } catch {
+      return null;
+    }
+  }
+
+  async function saveOfflineSnapshot() {
+    if (!state.repo || !state.bundle) return;
+    const expObj = {};
+    for (const [k, v] of state.explanations.entries()) expObj[k] = v;
+    await idbPutSnapshot(`repo:${state.repo}`, {
+      savedAt: isoNow(),
+      branch: state.branch,
+      bundle: state.bundle,
+      explanations: expObj,
+      review: state.remoteReview,
+      reviewSha: state.remoteReviewSha,
+      batches: state.remoteBatches,
+      batchesSha: state.remoteBatchesSha,
+      termQueue: state.remoteTermQueue,
+      termQueueSha: state.remoteTermQueueSha,
+      readingQueue: state.remoteReadingQueue,
+      readingQueueSha: state.remoteReadingQueueSha,
+    });
+  }
+
   function prefetchExplanations() {
     if (state.explanationsPromise) return state.explanationsPromise;
-    if (state.mode !== "github" && state.mode !== "local") return Promise.resolve();
+    if ((state.mode !== "github" && state.mode !== "local") || state.offline) return Promise.resolve();
     const p = (async () => {
       try {
         let data = null;
@@ -3886,6 +4200,9 @@
             }
           }
           state.explanationsLoaded = true;
+          if (state.mode === "github" && !state.offline) {
+            saveOfflineSnapshot();
+          }
         }
       } catch {
         // Non-fatal: fallback to direct per-slug fetch on expand
@@ -3901,6 +4218,7 @@
       await state.explanationsPromise;
       if (state.explanations.has(slug)) return state.explanations.get(slug);
     }
+    if (state.offline) return "";
     try {
       let raw = "";
       if (state.mode === "github") {
@@ -3986,6 +4304,28 @@
     }
   }
 
+  async function fetchGithubReadingQueueWithSha() {
+    try {
+      const res = await ghFetch(`/contents/core/wiki_reading_queue.json?ref=main`, {
+        headers: { Accept: "application/vnd.github+json" },
+      });
+      const meta = await res.json();
+      const sha = meta.sha;
+      let contentObj;
+      if (meta.content) {
+        contentObj = JSON.parse(base64ToUtf8(meta.content));
+      } else {
+        contentObj = await fetchGithubRawJson("core/wiki_reading_queue.json", "main");
+      }
+      return { data: contentObj, sha };
+    } catch (err) {
+      if (err.status === 404) {
+        return { data: { schema_version: 1, updated_at: "", items: [] }, sha: null };
+      }
+      throw err;
+    }
+  }
+
   function applyLoadedTermQueue(tqData, sha = null) {
     state.remoteTermQueue = (tqData && Array.isArray(tqData.items))
       ? clone(tqData)
@@ -3993,6 +4333,48 @@
     state.remoteTermQueueSha = sha;
     state.termQueue = clone(state.remoteTermQueue);
     loadTermQueueDraftOverlay();
+  }
+
+  function applyLoadedReadingQueue(rqData, sha = null) {
+    const cleanRemote = { schema_version: 1, updated_at: rqData?.updated_at || "", items: [] };
+    const seen = new Set();
+    for (const it of (rqData?.items || [])) {
+      const rawSlug = typeof it === "string" ? it : it?.slug;
+      const s = state.bundle ? resolveSlug(rawSlug) : rawSlug;
+      if (!s || seen.has(s)) continue;
+      if (state.bundle && !state.entriesBySlug.has(s)) continue;
+      seen.add(s);
+      cleanRemote.items.push({
+        slug: s,
+        fromSlug: it?.fromSlug ? resolveSlug(it.fromSlug) : "",
+        addedAt: it?.addedAt || "",
+      });
+    }
+    state.remoteReadingQueue = cleanRemote;
+    state.remoteReadingQueueSha = sha;
+
+    // Load local queue overlay & migrate any legacy pre-v1.14 local-only items cleanly
+    loadReadingQueue();
+    const localItems = clone(state.readingQueue);
+    const hasExplicitDraft = hasReadingQueueUnsavedChanges();
+    if (!hasExplicitDraft && cleanRemote.items.length === 0 && localItems.length > 0 && state.mode === "github") {
+      // First-time upgrade migration: stage existing local queue items so they sync to GitHub on next Save
+      for (const it of localItems) state.dirtyQueueAdded.add(it.slug);
+    }
+    const merged = mergeReadingQueueStates(
+      state.remoteReadingQueue,
+      localItems,
+      state.dirtyQueueAdded,
+      state.dirtyQueueRemoved,
+      state.queueClearedDirty
+    );
+    state.readingQueue = merged.items;
+    if (state.readingQueue.length === 0) {
+      state.queueCursor = -1;
+    } else if (state.queueCursor < 0 || state.queueCursor >= state.readingQueue.length) {
+      state.queueCursor = 0;
+    }
+    persistReadingQueue();
   }
 
   async function loadBranches() {
@@ -4047,22 +4429,72 @@
     }
   }
 
-  async function connectAndLoadFromGithub(silent = false) {
+  async function tryLoadOfflineSnapshot() {
+    if (!state.repo) return false;
+    const snap = await idbGetSnapshot(`repo:${state.repo}`);
+    if (!snap || !snap.bundle) return false;
+    state.mode = "github";
+    state.offline = true;
+    if (snap.branch) state.branch = snap.branch;
+    applyLoadedBundle(snap.bundle);
+    if (snap.explanations && typeof snap.explanations === "object") {
+      for (const [slug, md] of Object.entries(snap.explanations)) {
+        if (typeof md === "string" && md.trim()) state.explanations.set(slug, md);
+      }
+      state.explanationsLoaded = true;
+    }
+    state.remoteReview = snap.review || { schema_version: 1, updated_at: "", entries: {} };
+    state.remoteReviewSha = snap.reviewSha || null;
+    state.review = clone(state.remoteReview);
+    state.syncRequestDirty = false;
+    loadDraftOverlay();
+    loadTimeDeltas();
+    loadTimerModes();
+    applyLoadedBatches(snap.batches || { schema_version: 1, updated_at: "", batches: [] }, snap.batchesSha || null);
+    applyLoadedTermQueue(snap.termQueue || { schema_version: 1, updated_at: "", target_batch_id: "on-demand-terms", items: [] }, snap.termQueueSha || null);
+    applyLoadedReadingQueue(snap.readingQueue || { schema_version: 1, updated_at: "", items: [] }, snap.readingQueueSha || null);
+    state.reviewLoaded = true;
+    activateEntryTimer(state.selectedSlug);
+    setConnStatus("offline", "Offline (cached)");
+    renderAll();
+    updateTimerUi();
+    return true;
+  }
+
+  async function connectAndLoadFromGithub(silent = false, { isAutoRefresh = false } = {}) {
     if (!state.token || !state.repo) {
       setConnStatus("disconnected", "Not connected");
       return;
     }
-    setConnStatus("loading", "Connecting…");
+    const prevSelected = state.selectedSlug;
+    const prevScroll = $("mainPane") ? $("mainPane").scrollTop : 0;
+    const prevExpOpen = state.expandedExplanationSlug;
+    const prevSig = JSON.stringify([
+      state.bundle?.generated_at || "",
+      state.remoteReviewSha || "",
+      state.remoteBatchesSha || "",
+      state.remoteTermQueueSha || "",
+      state.remoteReadingQueueSha || "",
+    ]);
+
+    if (!isAutoRefresh) setConnStatus("loading", "Connecting…");
     try {
       await loadBranches();
-      const [bundle, revPack, batchPack, tqPack] = await Promise.all([
+      const [bundle, revPack, batchPack, tqPack, rqPack] = await Promise.all([
         fetchGithubRawJson("core/wiki_bundle.json", state.branch),
         fetchGithubReviewWithSha(),
         fetchGithubBatchesWithSha(),
         fetchGithubTermQueueWithSha(),
+        fetchGithubReadingQueueWithSha(),
       ]);
       state.mode = "github";
+      state.offline = false;
+      state.lastSyncAt = Date.now();
       applyLoadedBundle(bundle);
+      if (isAutoRefresh && prevSelected && state.entriesBySlug.has(prevSelected)) {
+        state.selectedSlug = prevSelected;
+        state.expandedExplanationSlug = prevExpOpen;
+      }
       state.remoteReview = revPack.data || { schema_version: 1, updated_at: "", entries: {} };
       state.remoteReviewSha = revPack.sha;
       state.review = clone(state.remoteReview);
@@ -4072,21 +4504,74 @@
       loadTimerModes();
       applyLoadedBatches(batchPack.data, batchPack.sha);
       applyLoadedTermQueue(tqPack.data, tqPack.sha);
+      applyLoadedReadingQueue(rqPack.data, rqPack.sha);
       state.reviewLoaded = true;
       activateEntryTimer(state.selectedSlug);
       setConnStatus("connected", `GitHub · ${state.branch}`);
       checkAppVersion(bundle);
-      renderAll();
+      renderAll({ preserveScroll: isAutoRefresh });
+      if (isAutoRefresh && $("mainPane")) $("mainPane").scrollTop = prevScroll;
       updateTimerUi();
-      if (!silent) showToast(`Connected to <strong>${escHtml(state.repo)}</strong> (${escHtml(state.branch)})`);
+      saveOfflineSnapshot();
+
+      const newSig = JSON.stringify([
+        bundle?.generated_at || "",
+        revPack.sha || "",
+        batchPack.sha || "",
+        tqPack.sha || "",
+        rqPack.sha || "",
+      ]);
+      if (isAutoRefresh) {
+        if (newSig !== prevSig) {
+          showToast("Synced latest updates from GitHub.");
+        }
+      } else if (!silent) {
+        showToast(`Connected to <strong>${escHtml(state.repo)}</strong> (${escHtml(state.branch)})`);
+      }
     } catch (err) {
+      if (isAutoRefresh) return;
+      const isNetworkErr = !navigator.onLine || /failed to fetch|networkerror|load failed/i.test(String(err?.message || ""));
+      if (isNetworkErr && await tryLoadOfflineSnapshot()) {
+        showToast("Offline — loaded cached Wiki Studio snapshot (edits save locally).", 4500);
+        return;
+      }
       setConnStatus("error", "Sync error");
       showToast(`GitHub load failed: ${escHtml(err.message)}`, 6000);
     }
   }
 
+  async function checkRemoteUpdatesOnResume({ force = false } = {}) {
+    if (state.mode !== "github" || !state.token || !state.repo || !navigator.onLine) return;
+    if (state.saving || state.autoRefreshing) return;
+    const elapsed = Date.now() - (state.lastSyncAt || 0);
+    if (!force && elapsed < 30000) return;
+    state.autoRefreshing = true;
+    try {
+      if (!hasAnyUnsavedChanges()) {
+        await connectAndLoadFromGithub(true, { isAutoRefresh: true });
+      } else {
+        // Lightweight SHA check without overwriting unsaved local edits
+        const [revMeta, batMeta, rqMeta] = await Promise.all([
+          fetchGithubReviewWithSha().catch(() => null),
+          fetchGithubBatchesWithSha().catch(() => null),
+          fetchGithubReadingQueueWithSha().catch(() => null),
+        ]);
+        state.lastSyncAt = Date.now();
+        const changed =
+          (revMeta && revMeta.sha && revMeta.sha !== state.remoteReviewSha) ||
+          (batMeta && batMeta.sha && batMeta.sha !== state.remoteBatchesSha) ||
+          (rqMeta && rqMeta.sha && rqMeta.sha !== state.remoteReadingQueueSha);
+        if (changed) {
+          showToast("Newer updates detected on GitHub — tap <strong>Save to GitHub</strong> to merge cleanly.", 5000);
+        }
+      }
+    } finally {
+      state.autoRefreshing = false;
+    }
+  }
+
   async function saveReviewToGithub({ silentToast = false } = {}) {
-    if (state.mode !== "github" || state.saving || !hasAnyUnsavedChanges()) return false;
+    if (state.mode !== "github" || state.offline || state.saving || !hasAnyUnsavedChanges()) return false;
     state.saving = true;
     updateSaveButton();
     const savedParts = [];
@@ -4215,6 +4700,47 @@
         lastShortSha = (resultT.commit?.sha || "").slice(0, 7) || lastShortSha;
       }
 
+      const rqChangeCount = getReadingQueueChangeCount();
+      if (rqChangeCount > 0) {
+        const latestQ = await fetchGithubReadingQueueWithSha();
+        const mergedQ = mergeReadingQueueStates(
+          latestQ.data,
+          state.readingQueue,
+          state.dirtyQueueAdded,
+          state.dirtyQueueRemoved,
+          state.queueClearedDirty
+        );
+        const msgQ = `Wiki reading queue update: ${mergedQ.items.length} queued [skip ci]`;
+        const bodyQ = {
+          message: msgQ,
+          branch: "main",
+          content: utf8ToBase64(JSON.stringify(mergedQ, null, 2) + "\n"),
+        };
+        if (latestQ.sha) bodyQ.sha = latestQ.sha;
+
+        const resQ = await ghFetch(`/contents/core/wiki_reading_queue.json`, {
+          method: "PUT",
+          headers: {
+            Accept: "application/vnd.github+json",
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(bodyQ),
+        });
+        const resultQ = await resQ.json();
+        state.remoteReadingQueue = clone(mergedQ);
+        state.remoteReadingQueueSha = resultQ.content?.sha || null;
+        state.readingQueue = clone(mergedQ.items);
+        if (state.readingQueue.length === 0) state.queueCursor = -1;
+        else if (state.queueCursor < 0 || state.queueCursor >= state.readingQueue.length) state.queueCursor = 0;
+        clearReadingQueueDirtyFlags();
+        persistReadingQueue();
+        savedParts.push(`${rqChangeCount} reading queue ${rqChangeCount === 1 ? "change" : "changes"}`);
+        lastCommitUrl = resultQ.commit?.html_url || lastCommitUrl;
+        lastShortSha = (resultQ.commit?.sha || "").slice(0, 7) || lastShortSha;
+      }
+
+      state.lastSyncAt = Date.now();
+      saveOfflineSnapshot();
       renderAll({ preserveScroll: true });
       if (!silentToast) {
         const summary = savedParts.join(" + ");
@@ -4276,7 +4802,13 @@
         const tqRes = await fetch("../core/wiki_term_queue.json", { cache: "no-store" });
         if (tqRes.ok) tqData = await tqRes.json();
       } catch {}
+      let rqData = { schema_version: 1, updated_at: "", items: [] };
+      try {
+        const rqRes = await fetch("../core/wiki_reading_queue.json", { cache: "no-store" });
+        if (rqRes.ok) rqData = await rqRes.json();
+      } catch {}
       state.mode = "local";
+      state.offline = false;
       applyLoadedBundle(bundle);
       state.remoteReview = clone(review);
       state.review = clone(review);
@@ -4286,6 +4818,7 @@
       loadTimerModes();
       applyLoadedBatches(batchesData, null);
       applyLoadedTermQueue(tqData, null);
+      applyLoadedReadingQueue(rqData, null);
       state.reviewLoaded = true;
       activateEntryTimer(state.selectedSlug);
       setConnStatus("local", "Local preview");
@@ -4364,9 +4897,9 @@
     elConnPill.className = `conn-pill ${kind}`;
     elConnText.textContent = label;
     const isGh = kind === "connected";
-    const isReady = kind === "connected" || kind === "local";
+    const isReady = kind === "connected" || kind === "local" || kind === "offline";
     elBranchWrap.style.display = isGh ? "inline-flex" : "none";
-    elPullBtn.style.display = isGh ? "inline-flex" : "none";
+    elPullBtn.style.display = (isGh || kind === "offline") ? "inline-flex" : "none";
     if (elMentorSyncBtn) {
       elMentorSyncBtn.style.display = isReady ? "inline-flex" : "none";
     }
@@ -4375,7 +4908,7 @@
       elGhWikiTopLink.href = ghBlobUrl("wiki/INDEX.md");
     }
     if (isGh && state.branch !== "main") {
-      elBranchBannerText.textContent = `Previewing wiki from branch "${state.branch}". Any review, batch & term queue updates still save safely to main.`;
+      elBranchBannerText.textContent = `Previewing wiki from branch "${state.branch}". Any review, batch, reading queue & term queue updates still save safely to main.`;
       elBranchBanner.classList.add("show");
     } else {
       elBranchBanner.classList.remove("show");
@@ -4432,19 +4965,21 @@
     if (aCount) tipParts.push(`${aCount} open audit(s)`);
 
     if (reqAt) {
-      elMentorSyncBtn.textContent = totalActionable > 0 ? `⚖ Sync Requested (${totalActionable})` : `⚖ Sync Requested`;
+      elMentorSyncBtn.innerHTML = totalActionable > 0
+        ? `⚖<span class="hide-sm"> Sync Requested</span> (${totalActionable})`
+        : `⚖<span class="hide-sm"> Sync Requested</span>`;
       elMentorSyncBtn.className = "btn-primary";
       elMentorSyncBtn.title = `Mentor Sync requested (${reqAt})${tipParts.length ? ` · ${tipParts.join(" · ")}` : ""}`;
     } else if (totalActionable > 0) {
-      elMentorSyncBtn.textContent = `⚖ Mentor Sync (${totalActionable})`;
+      elMentorSyncBtn.innerHTML = `⚖<span class="hide-sm"> Mentor Sync</span> (${totalActionable})`;
       elMentorSyncBtn.className = "btn-amber";
       elMentorSyncBtn.title = tipParts.join(" · ");
     } else if (aCount > 0) {
-      elMentorSyncBtn.textContent = `⚖ Mentor Sync (${aCount} audit)`;
+      elMentorSyncBtn.innerHTML = `⚖<span class="hide-sm"> Mentor Sync</span> (${aCount}<span class="hide-sm"> audit</span>)`;
       elMentorSyncBtn.className = "";
       elMentorSyncBtn.title = `${aCount} open Audit Queue item(s) — click to review or copy Mentor Sync prompt`;
     } else {
-      elMentorSyncBtn.textContent = "⚖ Mentor Sync";
+      elMentorSyncBtn.innerHTML = `⚖<span class="hide-sm"> Mentor Sync</span>`;
       elMentorSyncBtn.className = "";
       elMentorSyncBtn.title = "No pending Tier 2 Mentor Sync items or queued terms (Tier 1 wiki sync runs automatically on every Save)";
     }
@@ -4454,7 +4989,8 @@
     const revN = state.dirtySlugs.size + (state.syncRequestDirty ? 1 : 0);
     const batN = state.dirtyBatchIds.size + state.deletedBatchIds.size;
     const termN = state.dirtyTermIds.size + state.deletedTermIds.size;
-    const n = revN + batN + termN;
+    const rqN = getReadingQueueChangeCount();
+    const n = revN + batN + termN + rqN;
     const unsavedTimeSec = getUnsavedTimeSec();
     const hasUnsavedTime = unsavedTimeSec >= 5;
     if (state.saving) {
@@ -4467,20 +5003,32 @@
     if (state.syncRequestDirty) parts.push("Mentor Sync request");
     if (batN) parts.push(`${batN} batch ${batN === 1 ? "change" : "changes"}`);
     if (termN) parts.push(`${termN} queued ${termN === 1 ? "term" : "terms"}`);
+    if (rqN) parts.push(`${rqN} reading queue ${rqN === 1 ? "change" : "changes"}`);
     if (hasUnsavedTime) parts.push(`⏱ ${formatDurationHuman(unsavedTimeSec)} reading time`);
     if (state.mode === "github") {
-      elSaveBtn.textContent = n > 0
-        ? `Save to GitHub (${n})`
-        : hasUnsavedTime
-          ? `Save to GitHub (⏱)`
-          : `Save to GitHub (0)`;
-      elSaveBtn.disabled = n === 0 && !hasUnsavedTime;
-      elSaveBtn.className = n > 0 ? "btn-amber" : "btn-primary";
-      elSaveBtn.title = parts.length
-        ? `Commit ${parts.join(" + ")} to main (Ctrl/Cmd+S)`
-        : "Commit local edits to main:core/wiki_review.json, core/wiki_batches.json & core/wiki_term_queue.json (Ctrl/Cmd+S)";
+      if (state.offline) {
+        elSaveBtn.textContent = n > 0 ? `Offline (${n})` : "Offline";
+        elSaveBtn.disabled = true;
+        elSaveBtn.className = n > 0 ? "btn-amber" : "btn-primary";
+        elSaveBtn.title = parts.length
+          ? `Offline — ${parts.join(" + ")} cached locally and ready to push once back online`
+          : "Offline — reading from local cache";
+      } else {
+        elSaveBtn.innerHTML = n > 0
+          ? `Save<span class="hide-sm"> to GitHub</span> (${n})`
+          : hasUnsavedTime
+            ? `Save<span class="hide-sm"> to GitHub</span> (⏱)`
+            : `Save<span class="hide-sm"> to GitHub</span> (0)`;
+        elSaveBtn.disabled = n === 0 && !hasUnsavedTime;
+        elSaveBtn.className = n > 0 ? "btn-amber" : "btn-primary";
+        elSaveBtn.title = parts.length
+          ? `Commit ${parts.join(" + ")} to main (Ctrl/Cmd+S)`
+          : "Commit local edits to main:core/wiki_review.json, wiki_batches.json, wiki_term_queue.json & wiki_reading_queue.json (Ctrl/Cmd+S)";
+      }
     } else {
-      elSaveBtn.textContent = n > 0 ? `Unsaved local (${n})` : "Local mode";
+      elSaveBtn.innerHTML = n > 0
+        ? `<span class="hide-sm">Unsaved </span>Local (${n})`
+        : `Local<span class="hide-sm"> mode</span>`;
       elSaveBtn.disabled = true;
       elSaveBtn.className = "btn-primary";
     }
@@ -5569,6 +6117,7 @@
         state.queueOpen = true;
         persistReadingQueue();
         renderQueueDock();
+        if (window.innerWidth <= 860) setMobileSidebarOpen(true);
         elQueueDock.scrollIntoView({ behavior: "smooth", block: "end" });
       };
     }
@@ -5884,6 +6433,7 @@
     state.showAllBacklinks = false;
     syncUrlToEntry(resolved);
     if (!skipRender) {
+      closeMobileSidebar();
       renderAll({ preserveScroll: true });
       $("mainPane").scrollTop = 0;
     }
@@ -5936,17 +6486,21 @@
     }
   });
 
-  // Highlight-to-Wiki selection popover wiring
-  const scheduleSelectionCheck = () => {
+  // Highlight-to-Wiki selection popover wiring (desktop mouseup/keyup + Android touch selectionchange)
+  const scheduleSelectionCheck = (delay = 40) => {
     clearTimeout(_selPopTimer);
-    _selPopTimer = setTimeout(handleTextSelection, 40);
+    _selPopTimer = setTimeout(handleTextSelection, delay);
   };
-  elCardShell.addEventListener("mouseup", scheduleSelectionCheck);
-  elCardShell.addEventListener("keyup", scheduleSelectionCheck);
+  elCardShell.addEventListener("mouseup", () => scheduleSelectionCheck(40));
+  elCardShell.addEventListener("keyup", () => scheduleSelectionCheck(40));
   $("mainPane").addEventListener("scroll", hideTermSelectPop, { passive: true });
   document.addEventListener("selectionchange", () => {
     const sel = window.getSelection();
-    if (!sel || sel.isCollapsed) hideTermSelectPop();
+    if (!sel || sel.isCollapsed) {
+      hideTermSelectPop();
+    } else if (window.innerWidth <= 860 || (window.matchMedia && window.matchMedia("(pointer: coarse)").matches)) {
+      scheduleSelectionCheck(220);
+    }
   });
   elTermSelectPop.addEventListener("mousedown", (ev) => {
     ev.preventDefault();
@@ -6553,6 +7107,81 @@
   const stickyTimerPill = $("stickyTimerPill");
   if (stickyTimerPill) stickyTimerPill.onclick = () => toggleCurrentEntryTimer();
 
+  // Mobile slide-over sidebar drawer controls & touch gestures
+  const elSidebar = $("sidebar");
+  const elSidebarBackdrop = $("sidebarBackdrop");
+  const elMobileMenuBtn = $("mobileMenuBtn");
+  const elMobileDrawerClose = $("mobileDrawerCloseBtn");
+
+  function setMobileSidebarOpen(open) {
+    state.mobileSidebarOpen = !!open;
+    if (elSidebar) elSidebar.classList.toggle("drawer-open", state.mobileSidebarOpen);
+    if (elSidebarBackdrop) elSidebarBackdrop.classList.toggle("show", state.mobileSidebarOpen);
+    if (elMobileMenuBtn) elMobileMenuBtn.setAttribute("aria-expanded", state.mobileSidebarOpen ? "true" : "false");
+  }
+  function closeMobileSidebar() {
+    if (state.mobileSidebarOpen) setMobileSidebarOpen(false);
+  }
+  if (elMobileMenuBtn) {
+    elMobileMenuBtn.onclick = () => setMobileSidebarOpen(!state.mobileSidebarOpen);
+  }
+  if (elSidebarBackdrop) elSidebarBackdrop.onclick = closeMobileSidebar;
+  if (elMobileDrawerClose) elMobileDrawerClose.onclick = closeMobileSidebar;
+
+  // Gentle horizontal swipe gestures on touch devices (left-edge swipe opens drawer; swipe-left on drawer closes)
+  let _touchStartX = 0;
+  let _touchStartY = 0;
+  let _touchTracking = "";
+  document.addEventListener("touchstart", (ev) => {
+    if (window.innerWidth > 860 || ev.touches.length !== 1) return;
+    const t = ev.touches[0];
+    _touchStartX = t.clientX;
+    _touchStartY = t.clientY;
+    if (state.mobileSidebarOpen && elSidebar && elSidebar.contains(ev.target)) {
+      _touchTracking = "close";
+    } else if (!state.mobileSidebarOpen && t.clientX <= 26) {
+      _touchTracking = "open";
+    } else {
+      _touchTracking = "";
+    }
+  }, { passive: true });
+  document.addEventListener("touchend", (ev) => {
+    if (!_touchTracking || ev.changedTouches.length !== 1) {
+      _touchTracking = "";
+      return;
+    }
+    const t = ev.changedTouches[0];
+    const dx = t.clientX - _touchStartX;
+    const dy = Math.abs(t.clientY - _touchStartY);
+    if (dy < 60) {
+      if (_touchTracking === "open" && dx > 55) setMobileSidebarOpen(true);
+      else if (_touchTracking === "close" && dx < -55) closeMobileSidebar();
+    }
+    _touchTracking = "";
+  }, { passive: true });
+
+  // Online / Offline & Resume Auto-Refresh (Option B)
+  window.addEventListener("online", () => {
+    if (state.mode === "github" && state.offline) {
+      state.offline = false;
+      updateSaveButton();
+      showToast("Back online — syncing with GitHub…");
+      checkRemoteUpdatesOnResume({ force: true });
+    }
+  });
+  window.addEventListener("offline", () => {
+    if (state.mode === "github") {
+      state.offline = true;
+      setConnStatus("offline", "Offline (cached)");
+      showToast("You are offline — reading & edits continue locally from cache.", 4000);
+    }
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && state.mode === "github" && navigator.onLine) {
+      checkRemoteUpdatesOnResume({ force: false });
+    }
+  });
+
   // Keyboard shortcuts
   document.addEventListener("keydown", (ev) => {
     const tag = (ev.target?.tagName || "").toLowerCase();
@@ -6560,10 +7189,11 @@
 
     if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === "s") {
       ev.preventDefault();
-      if (state.mode === "github" && hasAnyUnsavedChanges()) saveReviewToGithub();
+      if (state.mode === "github" && !state.offline && hasAnyUnsavedChanges()) saveReviewToGithub();
       return;
     }
     if (ev.key === "Escape") {
+      if (state.mobileSidebarOpen) { closeMobileSidebar(); return; }
       if (elTermSelectPop && elTermSelectPop.classList.contains("show")) { hideTermSelectPop(); return; }
       if (elMentorSyncModal.classList.contains("open")) { closeMentorSyncModal(); return; }
       if (elBatchModal.classList.contains("open")) { closeBatchModal(); return; }
@@ -6585,6 +7215,7 @@
 
     if (ev.key === "/") {
       ev.preventDefault();
+      if (window.innerWidth <= 860) setMobileSidebarOpen(true);
       elSearch.focus();
       elSearch.select();
     } else if (ev.key.toLowerCase() === "q" && !ev.metaKey && !ev.ctrlKey && !ev.altKey) {
@@ -6632,10 +7263,17 @@
     } catch {}
   }
 
+  function registerServiceWorker() {
+    if (!("serviceWorker" in navigator)) return;
+    if (location.protocol !== "https:" && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") return;
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+
   (async function boot() {
     $("versionLabel").textContent = `v${APP_VERSION}`;
     initTheme();
     initFocusTimer();
+    registerServiceWorker();
     loadConfig();
     readDeepLinkParams();
     if (state.token && state.repo) {
