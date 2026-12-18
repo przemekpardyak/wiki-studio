@@ -587,75 +587,66 @@
   .prose + .section-block { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
   .section-block { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
 
-  /* Collapsible In-Depth Explanation Drawer (below Definition, minimized by default) */
-  .explanation-box {
-    margin-top: 14px;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    background: var(--surface-2);
-    overflow: hidden;
-    transition: border-color 0.15s, background 0.15s;
+  /* Collapsible Explanation Section (matches Definition / Context section styling) */
+  .explanation-section.collapsed {
+    padding-bottom: 0;
   }
-  .explanation-box.open {
-    border-color: color-mix(in srgb, var(--accent) 42%, var(--border));
-    background: var(--surface);
-  }
-  .explanation-toggle {
+  .section-label-toggle {
     width: 100%;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    padding: 9px 13px;
+    gap: 8px;
+    padding: 2px 0;
+    margin: 0;
     background: transparent;
     border: none;
-    border-radius: 0;
-    color: var(--text);
-    font-size: 13px;
-    font-weight: 600;
+    border-radius: 4px;
+    color: var(--text-faint);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     cursor: pointer;
     text-align: left;
     box-shadow: none;
-    transition: background 0.12s;
+    transition: color 0.12s;
   }
-  .explanation-toggle:hover {
-    background: color-mix(in srgb, var(--accent) 7%, transparent);
+  .section-label-toggle:hover {
+    color: var(--text);
+    background: transparent;
     border-color: transparent;
   }
-  .explanation-toggle-left {
+  .explanation-section.open .section-label-toggle {
+    margin-bottom: 10px;
+  }
+  .section-label-toggle-left {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    min-width: 0;
+    gap: 6px;
   }
   .explanation-chev {
     display: inline-block;
-    font-size: 11px;
-    color: var(--accent);
-    transition: transform 0.16s ease;
-    width: 12px;
+    font-size: 10px;
+    color: var(--text-muted);
+    transition: transform 0.15s ease, color 0.12s;
+    width: 10px;
     text-align: center;
   }
-  .explanation-box.open .explanation-chev {
+  .section-label-toggle:hover .explanation-chev,
+  .explanation-section.open .explanation-chev {
+    color: var(--accent);
+  }
+  .explanation-section.open .explanation-chev {
     transform: rotate(90deg);
   }
   .explanation-meta {
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 500;
-    color: var(--text-muted);
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--text-faint);
     white-space: nowrap;
-  }
-  .explanation-cue {
-    font-size: 11.5px;
-    font-weight: 600;
-    color: var(--accent);
-    margin-left: 6px;
-    white-space: nowrap;
-  }
-  .explanation-body-wrap {
-    padding: 14px 16px 12px 16px;
-    border-top: 1px solid var(--border);
-    background: var(--surface);
   }
   .explanation-body p {
     margin: 0 0 12px 0;
@@ -696,8 +687,7 @@
     justify-content: space-between;
     gap: 10px;
     margin-top: 12px;
-    padding-top: 10px;
-    border-top: 1px dashed var(--border);
+    padding-top: 8px;
     font-size: 12px;
     color: var(--text-muted);
   }
@@ -1788,7 +1778,7 @@
 (() => {
   "use strict";
 
-  const APP_VERSION = "1.11.0";
+  const APP_VERSION = "1.11.1";
   const DEFAULT_REPO = "";
   const LS_CONFIG = "phi_wiki_studio_cfg_v1";
   const LS_THEME = "phi_wiki_studio_theme_v1";
@@ -4526,43 +4516,42 @@
         <div class="section-block">
           <div class="section-label"><span>Definition</span></div>
           <div class="prose">${renderInlineMarkdown(e.definition_md, e.file)}</div>
-          ${e.has_explanation ? (() => {
-            const isExpOpen = state.expandedExplanationSlug === e.slug;
-            const isExpLoading = state.loadingExplanationSlug === e.slug;
-            const expMd = state.explanations.get(e.slug) || "";
-            const words = e.explanation_words || 0;
-            const mins = Math.max(1, Math.round(words / 220));
-            const expGhUrl = ghBlobUrl(`wiki/explanations/${e.slug}.md`);
-            return `
-            <div class="explanation-box ${isExpOpen ? "open" : ""}" id="explanationBox">
-              <button type="button" class="explanation-toggle" id="explanationToggleBtn" aria-expanded="${isExpOpen ? "true" : "false"}" aria-controls="explanationBodyWrap" title="${isExpOpen ? "Click to hide the in-depth explanation" : "Click to expand a medium-length explanation in context"}">
-                <span class="explanation-toggle-left">
-                  <span class="explanation-chev" aria-hidden="true">▸</span>
-                  <span>In-Depth Explanation</span>
-                </span>
-                <span class="explanation-meta">
-                  ${words ? `~${words} words · ~${mins} min` : ""}<span class="explanation-cue">${isExpOpen ? "Hide" : "Show"}</span>
-                </span>
-              </button>
-              ${isExpOpen ? `
-              <div class="explanation-body-wrap" id="explanationBodyWrap">
-                ${isExpLoading && !expMd
-                  ? `<div class="explanation-loading">Loading in-depth explanation…</div>`
-                  : expMd
-                    ? `<div class="prose explanation-body">${renderBlockMarkdown(expMd, e.file)}</div>`
-                    : `<div class="explanation-loading">Explanation could not be loaded. <a href="${escHtml(expGhUrl)}" target="_blank" rel="noopener noreferrer" class="gh-link">Open on GitHub ↗</a></div>`}
-                <div class="explanation-footer">
-                  <a href="${escHtml(expGhUrl)}" target="_blank" rel="noopener noreferrer" class="gh-link">Open explanation on GitHub ↗</a>
-                  <button type="button" class="btn-sm" id="explanationHideBottomBtn">▲ Hide explanation</button>
-                </div>
-              </div>` : ""}
-            </div>`;
-          })() : ""}
         </div>
+
+        ${e.has_explanation ? (() => {
+          const isExpOpen = state.expandedExplanationSlug === e.slug;
+          const isExpLoading = state.loadingExplanationSlug === e.slug;
+          const expMd = state.explanations.get(e.slug) || "";
+          const words = e.explanation_words || 0;
+          const mins = Math.max(1, Math.round(words / 220));
+          const expGhUrl = ghBlobUrl(`wiki/explanations/${e.slug}.md`);
+          return `
+        <div class="section-block explanation-section ${isExpOpen ? "open" : "collapsed"}" id="explanationBox">
+          <button type="button" class="section-label-toggle" id="explanationToggleBtn" aria-expanded="${isExpOpen ? "true" : "false"}" aria-controls="explanationBodyWrap" title="${isExpOpen ? "Click to hide explanation" : "Click to expand explanation"}">
+            <span class="section-label-toggle-left">
+              <span class="explanation-chev" aria-hidden="true">▸</span>
+              <span>Explanation</span>
+            </span>
+            ${words ? `<span class="explanation-meta">~${words} words · ~${mins} min</span>` : ""}
+          </button>
+          ${isExpOpen ? `
+          <div id="explanationBodyWrap">
+            ${isExpLoading && !expMd
+              ? `<div class="explanation-loading">Loading explanation…</div>`
+              : expMd
+                ? `<div class="prose explanation-body">${renderBlockMarkdown(expMd, e.file)}</div>`
+                : `<div class="explanation-loading">Explanation could not be loaded. <a href="${escHtml(expGhUrl)}" target="_blank" rel="noopener noreferrer" class="gh-link">Open on GitHub ↗</a></div>`}
+            <div class="explanation-footer">
+              <a href="${escHtml(expGhUrl)}" target="_blank" rel="noopener noreferrer" class="gh-link">Open on GitHub ↗</a>
+              <button type="button" class="btn-sm" id="explanationHideBottomBtn">▲ Hide</button>
+            </div>
+          </div>` : ""}
+        </div>`;
+        })() : ""}
 
         ${e.elaboration_md ? `
         <div class="section-block">
-          <div class="section-label"><span>Elaboration &amp; Context</span></div>
+          <div class="section-label"><span>Context</span></div>
           <div class="prose">${renderInlineMarkdown(e.elaboration_md, e.file)}</div>
         </div>` : ""}
 
