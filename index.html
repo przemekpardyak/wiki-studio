@@ -456,15 +456,93 @@
   .main-pane {
     flex: 1 1 auto;
     overflow-y: auto;
-    padding: 22px 28px 60px;
+    padding: 0 28px 60px;
     min-width: 0;
   }
+  .sticky-entry-wrap {
+    position: sticky;
+    top: 0;
+    height: 0;
+    overflow: visible;
+    z-index: 45;
+    margin: 0 -28px;
+    pointer-events: none;
+  }
+  .sticky-entry-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px max(28px, calc((100% - 860px) / 2));
+    background: color-mix(in srgb, var(--surface) 93%, transparent);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-sm);
+    opacity: 0;
+    transform: translateY(-8px);
+    pointer-events: none;
+    transition: opacity 0.14s ease, transform 0.14s ease;
+  }
+  .sticky-entry-bar.visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  .sticky-entry-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .sticky-title-btn {
+    border: none;
+    background: transparent;
+    padding: 0;
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    min-width: 0;
+  }
+  .sticky-title-btn:hover { color: var(--accent); }
+  .sticky-entry-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 0 auto;
+  }
+  .math-inline {
+    font-family: var(--font-serif);
+    font-size: 1.03em;
+    white-space: nowrap;
+  }
+  .math-rm { font-style: normal; font-family: var(--sans); font-size: 0.94em; }
+  .math-frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    font-size: 0.8em;
+    line-height: 1.1;
+    margin: 0 2px;
+  }
+  .math-frac .mf-n { border-bottom: 1px solid currentColor; padding: 0 3px 1px; }
+  .math-frac .mf-d { padding: 1px 3px 0; }
   .card-shell {
     max-width: 860px;
     margin: 0 auto;
+    padding-top: 22px;
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: 14px;
   }
   .nav-bar {
     display: flex;
@@ -1274,15 +1352,23 @@
   .entry-row.selected .row-remove-batch { opacity: 0.75; }
   .row-remove-batch:hover { opacity: 1 !important; color: var(--red); background: var(--red-bg); }
 
+  .context-strips-row {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
   .batch-card-strip {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
-    padding: 9px 13px;
+    gap: 6px;
+    flex: 1 1 0;
+    min-width: 0;
+    flex-wrap: nowrap;
+    padding: 5px 9px;
     border-radius: var(--radius-sm);
-    font-size: 12.5px;
+    font-size: 12px;
     background: var(--accent-soft);
     border: 1px solid var(--accent);
   }
@@ -1291,11 +1377,40 @@
     border: 1px dashed var(--border-strong);
     color: var(--text-muted);
   }
-  .batch-strip-left, .batch-strip-right {
+  .batch-strip-left {
     display: flex;
     align-items: center;
-    gap: 7px;
-    flex-wrap: wrap;
+    gap: 5px;
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+  }
+  .batch-strip-right {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+  }
+  .strip-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+  .strip-muted {
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+  .strip-btn {
+    padding: 2px 6px !important;
+    font-size: 11.5px !important;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+  @media (max-width: 780px) {
+    .context-strips-row { flex-wrap: wrap; }
+    .batch-card-strip, .queue-card-strip { flex: 1 1 100%; }
   }
 
   .batch-menu-wrap {
@@ -1445,11 +1560,13 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
-    padding: 8px 13px;
+    gap: 6px;
+    flex: 1 1 0;
+    min-width: 0;
+    flex-wrap: nowrap;
+    padding: 5px 9px;
     border-radius: var(--radius-sm);
-    font-size: 12.5px;
+    font-size: 12px;
     background: var(--teal-bg);
     border: 1px solid var(--teal);
     color: var(--text);
@@ -1752,6 +1869,24 @@
   </aside>
 
   <section class="main-pane" id="mainPane">
+    <div class="sticky-entry-wrap" id="stickyEntryWrap" aria-hidden="true">
+      <div class="sticky-entry-bar" id="stickyEntryBar">
+        <div class="sticky-entry-left">
+          <button type="button" class="sticky-title-btn" id="stickyTitleBtn" title="Scroll to top of entry"></button>
+          <span class="badge badge-neutral" id="stickyTypeBadge"></span>
+          <span class="badge badge-accent badge-mono" id="stickyDomainBadge"></span>
+        </div>
+        <div class="sticky-entry-right">
+          <button type="button" class="timer-pill stopped" id="stickyTimerPill" title="Reading timer for this entry">
+            <span class="timer-dot" aria-hidden="true"></span>
+            <span aria-hidden="true">⏱</span>
+            <span id="stickyTimerValue">0:00</span>
+            <span class="timer-action" id="stickyTimerAction">▶ Start</span>
+          </button>
+          <button type="button" class="btn-sm btn-ghost" id="stickyTopBtn" title="Scroll to top">↑ Top</button>
+        </div>
+      </div>
+    </div>
     <div class="empty-state" id="welcomeState">
       <h2>Wiki Studio</h2>
       <p>Connect to your GitHub repository with a scoped fine-grained Personal Access Token to browse all wiki entries, work through permanent review batches, track review depth, check off external references, add notes, and stage provisional stance updates.</p>
@@ -1876,7 +2011,7 @@
 (() => {
   "use strict";
 
-  const APP_VERSION = "1.13.0";
+  const APP_VERSION = "1.13.1";
   const DEFAULT_REPO = "";
   const LS_CONFIG = "phi_wiki_studio_cfg_v1";
   const LS_THEME = "phi_wiki_studio_theme_v1";
@@ -2653,8 +2788,9 @@
   }
 
   function updateTimerUi() {
-    const pill = $("entryTimerPill");
-    if (pill && state.selectedSlug) {
+    const syncPill = (pillId, valId, actId) => {
+      const pill = $(pillId);
+      if (!pill || !state.selectedSlug) return;
       const sec = getEntryTimeSec(state.selectedSlug);
       const mode = getEntryTimerMode(state.selectedSlug);
       const reason = getTimerPauseReason();
@@ -2664,12 +2800,10 @@
       pill.classList.toggle("running", isActive);
       pill.classList.toggle("paused", isFocusPaused);
       pill.classList.toggle("stopped", isStopped);
-      const valEl = $("entryTimerValue");
+      const valEl = $(valId);
       if (valEl) valEl.textContent = formatTimerDigital(sec);
-      const actEl = $("entryTimerAction");
-      if (actEl) {
-        actEl.textContent = isStopped ? "▶ Start" : "■ Stop";
-      }
+      const actEl = $(actId);
+      if (actEl) actEl.textContent = isStopped ? "▶ Start" : "■ Stop";
       const statusTxt = isActive
         ? "Running on this entry (pauses when you navigate away, switch tabs, or idle >2m) · Click to Stop"
         : isStopped
@@ -2679,7 +2813,9 @@
             : "Auto-paused (window unfocused; resumes on focus) · Click to Stop";
       pill.title = `Time on this entry: ${formatDurationHuman(sec)} · ${statusTxt}`;
       pill.setAttribute("aria-pressed", mode === "running" ? "true" : "false");
-    }
+    };
+    syncPill("entryTimerPill", "entryTimerValue", "entryTimerAction");
+    syncPill("stickyTimerPill", "stickyTimerValue", "stickyTimerAction");
     const totBadge = $("totalTimeBadge");
     if (totBadge) {
       const tot = getTotalWikiTimeSec();
@@ -2692,6 +2828,48 @@
         totBadge.style.display = "none";
       }
     }
+  }
+
+  function syncStickyEntryHeader(slug) {
+    const e = slug ? state.entriesBySlug.get(slug) : null;
+    const titleBtn = $("stickyTitleBtn");
+    const typeBadge = $("stickyTypeBadge");
+    const domBadge = $("stickyDomainBadge");
+    if (!e) {
+      const bar = $("stickyEntryBar");
+      if (bar) bar.classList.remove("visible");
+      return;
+    }
+    if (titleBtn) titleBtn.textContent = e.title;
+    if (typeBadge) {
+      const t = e.entry_type || "Concept";
+      typeBadge.textContent = t;
+      typeBadge.className = `badge ${entryTypeBadgeClass(t)}`;
+    }
+    if (domBadge) {
+      domBadge.textContent = e.domain_id || "";
+      domBadge.style.display = e.domain_id ? "" : "none";
+    }
+    updateTimerUi();
+    updateStickyEntryBarVisibility();
+  }
+
+  function updateStickyEntryBarVisibility() {
+    const bar = $("stickyEntryBar");
+    const wrap = $("stickyEntryWrap");
+    const pane = $("mainPane");
+    if (!bar || !pane) return;
+    const h1 = elCardShell ? elCardShell.querySelector(".entry-h1") : null;
+    if (!h1 || !state.selectedSlug || elCardShell.style.display === "none") {
+      bar.classList.remove("visible");
+      if (wrap) wrap.setAttribute("aria-hidden", "true");
+      return;
+    }
+    const paneTop = pane.getBoundingClientRect().top;
+    const h1Bottom = h1.getBoundingClientRect().bottom;
+    const show = h1Bottom <= paneTop + 8;
+    bar.classList.toggle("visible", show);
+    if (wrap) wrap.setAttribute("aria-hidden", show ? "false" : "true");
   }
 
   function tickEntryTimer() {
@@ -4270,20 +4448,88 @@
   }
 
   // ---------- Markdown Rendering ----------
+  function renderInlineMath(expr) {
+    let s = escHtml(expr.trim());
+    // Upright text macros
+    s = s.replace(/\\(?:text|mathrm)\{([^{}]+)\}/g, '<span class="math-rm">$1</span>');
+    // Inline fractions \frac{a}{b}
+    s = s.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '<span class="math-frac"><span class="mf-n">$1</span><span class="mf-d">$2</span></span>');
+    // Square root \sqrt{x}
+    s = s.replace(/\\sqrt\{([^{}]+)\}/g, "√($1)");
+    // Common LaTeX symbols & Greek letters
+    const MACROS = [
+      [/\\leftrightarrow\b/g, "↔"],
+      [/\\rightarrow\b|\\to\b/g, "→"],
+      [/\\leftarrow\b/g, "←"],
+      [/\\ulcorner\b/g, "⌜"],
+      [/\\urcorner\b/g, "⌝"],
+      [/\\approx\b/g, "≈"],
+      [/\\infty\b/g, "∞"],
+      [/\\lambda\b/g, "λ"],
+      [/\\alpha\b/g, "α"],
+      [/\\beta\b/g, "β"],
+      [/\\gamma\b/g, "γ"],
+      [/\\delta\b/g, "δ"],
+      [/\\Delta\b/g, "Δ"],
+      [/\\theta\b/g, "θ"],
+      [/\\sigma\b/g, "σ"],
+      [/\\omega\b/g, "ω"],
+      [/\\Phi\b/g, "Φ"],
+      [/\\pi\b/g, "π"],
+      [/\\times\b/g, "×"],
+      [/\\cdot\b/g, "·"],
+      [/\\neg\b/g, "¬"],
+      [/\\lor\b/g, "∨"],
+      [/\\land\b/g, "∧"],
+      [/\\mid\b/g, "|"],
+      [/\\neq\b/g, "≠"],
+      [/\\leq\b/g, "≤"],
+      [/\\geq\b/g, "≥"],
+      [/\\forall\b/g, "∀"],
+      [/\\exists\b/g, "∃"],
+      [/\\in\b/g, "∈"],
+      [/\\log\b/g, '<span class="math-rm">log</span>'],
+      [/\\\|/g, "‖"],
+    ];
+    for (const [rx, rep] of MACROS) s = s.replace(rx, rep);
+    // Subscripts & superscripts
+    s = s.replace(/_\{([^{}]+)\}/g, "<sub>$1</sub>");
+    s = s.replace(/_([A-Za-z0-9])/g, "<sub>$1</sub>");
+    s = s.replace(/\^\{([^{}]+)\}/g, "<sup>$1</sup>");
+    s = s.replace(/\^([A-Za-z0-9])/g, "<sup>$1</sup>");
+    return `<span class="math-inline">${s}</span>`;
+  }
+
   function renderInlineMarkdown(md, currentFile) {
     if (!md) return "";
     const links = [];
+    const maths = [];
     // Protect markdown links before escaping
-    const tokenized = md.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_m, label, href) => {
+    let tokenized = md.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_m, label, href) => {
       const idx = links.length;
       links.push({ label, href });
       return `\x00L${idx}\x00`;
     });
+    // Protect inline code spans before math tokenization
+    const codes = [];
+    tokenized = tokenized.replace(/`([^`]+)`/g, (_m, code) => {
+      const idx = codes.length;
+      codes.push(code);
+      return `\x00C${idx}\x00`;
+    });
+    // Tokenize inline LaTeX math ($...$), skipping plain currency like $100
+    tokenized = tokenized.replace(/(?<!\\)\$(?!\s)([^$\n]+?)(?<!\s)\$/g, (full, expr) => {
+      if (/^\d[\d,.\s]*$/.test(expr)) return full;
+      const idx = maths.length;
+      maths.push(expr);
+      return `\x00M${idx}\x00`;
+    });
 
     let safe = escHtml(tokenized);
-    safe = safe.replace(/`([^`]+)`/g, "<code>$1</code>");
     safe = safe.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
     safe = safe.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+    safe = safe.replace(/\x00C(\d+)\x00/g, (_m, idxStr) => `<code>${escHtml(codes[Number(idxStr)])}</code>`);
+    safe = safe.replace(/\x00M(\d+)\x00/g, (_m, idxStr) => renderInlineMath(maths[Number(idxStr)]));
 
     safe = safe.replace(/\x00L(\d+)\x00/g, (_m, idxStr) => {
       const { label, href } = links[Number(idxStr)];
@@ -4899,24 +5145,24 @@
         batchStripHtml = `
           <div class="batch-card-strip" id="batchCardStrip">
             <div class="batch-strip-left">
-              <strong style="color:var(--accent);">Batch: ${escHtml(activeBatch.name)}</strong>
-              <span class="badge badge-accent badge-mono">#${ordInBatch} of ${activeBatch.entries.length}</span>
+              <strong class="strip-name" style="color:var(--accent);" title="Batch: ${escHtml(activeBatch.name)}">${escHtml(activeBatch.name)}</strong>
+              <span class="badge badge-accent badge-mono">${ordInBatch}/${activeBatch.entries.length}</span>
             </div>
             <div class="batch-strip-right">
-              <button class="btn-sm batch-done-btn ${doneInBatch ? "checked" : ""}" id="batchToggleDoneBtn" title="Manually mark this entry as considered &amp; done in this batch (independent of global review status)">${doneInBatch ? "✓ Done in Batch" : "☐ Mark Done"}</button>
-              <button class="btn-sm" id="batchPrevBtn" ${prevItem ? `data-slug="${escHtml(prevItem.slug)}"` : "disabled"} title="Previous entry in batch">← Prev</button>
-              <button class="btn-sm" id="batchNextBtn" ${nextItem ? `data-slug="${escHtml(nextItem.slug)}"` : "disabled"} title="Next entry in batch">Next →</button>
-              <button class="btn-sm btn-ghost" id="batchRemoveCurrentBtn" style="color:var(--red);" title="Remove this entry from ${escHtml(activeBatch.name)}">✕ Remove</button>
+              <button class="btn-sm strip-btn batch-done-btn ${doneInBatch ? "checked" : ""}" id="batchToggleDoneBtn" title="Manually mark this entry as considered &amp; done in this batch (independent of global review status)">${doneInBatch ? "✓ Done" : "☐ Done"}</button>
+              <button class="btn-sm strip-btn" id="batchPrevBtn" ${prevItem ? `data-slug="${escHtml(prevItem.slug)}"` : "disabled"} title="Previous entry in batch">←</button>
+              <button class="btn-sm strip-btn" id="batchNextBtn" ${nextItem ? `data-slug="${escHtml(nextItem.slug)}"` : "disabled"} title="Next entry in batch">→</button>
+              <button class="btn-sm strip-btn btn-ghost" id="batchRemoveCurrentBtn" style="color:var(--red);" title="Remove this entry from ${escHtml(activeBatch.name)}">✕</button>
             </div>
           </div>`;
       } else {
         batchStripHtml = `
           <div class="batch-card-strip outside" id="batchCardStrip">
             <div class="batch-strip-left">
-              <span>Outside active batch <strong>${escHtml(activeBatch.name)}</strong> — full review still works here.</span>
+              <span class="strip-name" title="Outside active batch: ${escHtml(activeBatch.name)} — full review still works here.">Outside: <strong>${escHtml(activeBatch.name)}</strong></span>
             </div>
             <div class="batch-strip-right">
-              <button class="btn-sm btn-primary" id="batchAddCurrentBtn">+ Add to "${escHtml(activeBatch.name)}"</button>
+              <button class="btn-sm strip-btn btn-primary" id="batchAddCurrentBtn" title="Add this entry to ${escHtml(activeBatch.name)}">+ Add</button>
             </div>
           </div>`;
       }
@@ -4929,18 +5175,19 @@
       if (qNav.inQueue) {
         const curQ = state.readingQueue[qNav.curIdx];
         const fromEnt = curQ?.fromSlug ? state.entriesBySlug.get(curQ.fromSlug) : null;
+        const fromTip = fromEnt ? ` · queued from ${fromEnt.title}` : "";
         queueStripHtml = `
           <div class="queue-card-strip" id="queueCardStrip">
             <div class="batch-strip-left">
-              <strong style="color:var(--teal);">Reading Queue</strong>
-              <span class="badge badge-teal badge-mono">#${qNav.curIdx + 1} of ${qNav.len}</span>
-              ${fromEnt ? `<span style="font-size:12px;color:var(--text-muted);">from ${escHtml(fromEnt.title)}</span>` : ""}
+              <strong style="color:var(--teal);flex-shrink:0;" title="Reading Queue${escHtml(fromTip)}">Queue</strong>
+              <span class="badge badge-teal badge-mono">${qNav.curIdx + 1}/${qNav.len}</span>
+              ${fromEnt ? `<span class="strip-name strip-muted" title="Queued from ${escHtml(fromEnt.title)}">from ${escHtml(fromEnt.title)}</span>` : ""}
             </div>
             <div class="batch-strip-right">
-              <button class="btn-sm" id="cardPrevQueueBtn" ${qNav.prevIdx < 0 ? "disabled" : ""} style="border-color:var(--teal);color:var(--teal);font-weight:600;" title="Previous entry in Reading Queue">← Prev</button>
-              <button class="btn-sm" id="cardNextQueueBtn" ${qNav.nextIdx < 0 ? "disabled" : ""} style="border-color:var(--teal);color:var(--teal);font-weight:600;" title="Next entry in Reading Queue">Next →</button>
-              <button class="btn-sm btn-ghost" id="cardRemoveQueueBtn" style="color:var(--red);" title="Remove this entry from Reading Queue">✕ Remove</button>
-              <button class="btn-sm btn-ghost" id="cardShowQueueBtn" title="Expand Reading Queue drawer in sidebar">View Queue</button>
+              <button class="btn-sm strip-btn" id="cardPrevQueueBtn" ${qNav.prevIdx < 0 ? "disabled" : ""} style="border-color:var(--teal);color:var(--teal);font-weight:600;" title="Previous entry in Reading Queue">←</button>
+              <button class="btn-sm strip-btn" id="cardNextQueueBtn" ${qNav.nextIdx < 0 ? "disabled" : ""} style="border-color:var(--teal);color:var(--teal);font-weight:600;" title="Next entry in Reading Queue">→</button>
+              <button class="btn-sm strip-btn btn-ghost" id="cardRemoveQueueBtn" style="color:var(--red);" title="Remove this entry from Reading Queue">✕</button>
+              <button class="btn-sm strip-btn btn-ghost" id="cardShowQueueBtn" title="Expand Reading Queue drawer in sidebar">List</button>
             </div>
           </div>`;
       } else {
@@ -4950,13 +5197,14 @@
           queueStripHtml = `
             <div class="queue-card-strip" id="queueCardStrip">
               <div class="batch-strip-left">
-                <strong style="color:var(--teal);">Reading Queue (${qNav.len}):</strong>
-                <span>Resume → <strong>${escHtml(nextEnt.title)}</strong></span>
+                <strong style="color:var(--teal);flex-shrink:0;">Queue</strong>
+                <span class="badge badge-teal badge-mono">${qNav.len}</span>
+                <span class="strip-name" title="Resume Reading Queue → ${escHtml(nextEnt.title)}">→ <strong>${escHtml(nextEnt.title)}</strong></span>
               </div>
               <div class="batch-strip-right">
-                <button class="btn-sm" id="cardPrevQueueBtn" ${qNav.prevIdx < 0 ? "disabled" : ""} style="border-color:var(--teal);color:var(--teal);font-weight:600;" title="Previous entry in Reading Queue">← Prev</button>
-                <button class="btn-sm" id="cardNextQueueBtn" ${qNav.nextIdx < 0 ? "disabled" : ""} style="border-color:var(--teal);color:var(--teal);font-weight:600;" title="Open entry in Reading Queue">Open Queue →</button>
-                <button class="btn-sm btn-ghost" id="cardShowQueueBtn" title="Expand Reading Queue drawer in sidebar">View Queue</button>
+                <button class="btn-sm strip-btn" id="cardPrevQueueBtn" ${qNav.prevIdx < 0 ? "disabled" : ""} style="border-color:var(--teal);color:var(--teal);font-weight:600;" title="Previous entry in Reading Queue">←</button>
+                <button class="btn-sm strip-btn" id="cardNextQueueBtn" ${qNav.nextIdx < 0 ? "disabled" : ""} style="border-color:var(--teal);color:var(--teal);font-weight:600;" title="Open entry in Reading Queue: ${escHtml(nextEnt.title)}">Open →</button>
+                <button class="btn-sm strip-btn btn-ghost" id="cardShowQueueBtn" title="Expand Reading Queue drawer in sidebar">List</button>
               </div>
             </div>`;
         }
@@ -4983,8 +5231,7 @@
         </div>
       </div>
 
-      ${batchStripHtml}
-      ${queueStripHtml}
+      ${(batchStripHtml || queueStripHtml) ? `<div class="context-strips-row" id="contextStripsRow">${batchStripHtml}${queueStripHtml}</div>` : ""}
 
       <article class="card">
         <div class="card-header">
@@ -5191,6 +5438,7 @@
       };
     }
     updateTimerUi();
+    syncStickyEntryHeader(slug);
 
     // Collapsible In-Depth Explanation toggle (minimized by default)
     const expToggleBtn = $("explanationToggleBtn");
@@ -6227,7 +6475,22 @@
       const borders = (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.borderBottomWidth) || 0);
       el.style.height = `${Math.max(el.scrollHeight + borders, 0)}px`;
     });
+    updateStickyEntryBarVisibility();
   });
+
+  const elMainPane = $("mainPane");
+  if (elMainPane) {
+    elMainPane.addEventListener("scroll", updateStickyEntryBarVisibility, { passive: true });
+  }
+  const scrollEntryToTop = () => {
+    if (elMainPane) elMainPane.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  const stickyTitleBtn = $("stickyTitleBtn");
+  if (stickyTitleBtn) stickyTitleBtn.onclick = scrollEntryToTop;
+  const stickyTopBtn = $("stickyTopBtn");
+  if (stickyTopBtn) stickyTopBtn.onclick = scrollEntryToTop;
+  const stickyTimerPill = $("stickyTimerPill");
+  if (stickyTimerPill) stickyTimerPill.onclick = () => toggleCurrentEntryTimer();
 
   // Keyboard shortcuts
   document.addEventListener("keydown", (ev) => {
