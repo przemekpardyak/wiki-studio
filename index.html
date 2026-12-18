@@ -733,11 +733,18 @@
     color: var(--text);
   }
   .timer-pill.running {
-    border-color: color-mix(in srgb, var(--green) 45%, var(--border));
+    border-color: color-mix(in srgb, var(--green) 48%, var(--border));
     color: var(--text);
   }
   .timer-pill.paused {
-    opacity: 0.78;
+    border-color: color-mix(in srgb, var(--amber-border) 60%, var(--border));
+    opacity: 0.88;
+  }
+  .timer-pill.stopped {
+    opacity: 0.8;
+  }
+  .timer-pill.stopped:hover {
+    opacity: 1;
   }
   .timer-dot {
     width: 6px;
@@ -749,6 +756,28 @@
   .timer-pill.running .timer-dot {
     background: var(--green);
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--green) 22%, transparent);
+  }
+  .timer-pill.paused .timer-dot {
+    background: var(--amber);
+  }
+  .timer-action {
+    font-family: var(--sans);
+    font-size: 10.5px;
+    font-weight: 600;
+    padding-left: 5px;
+    margin-left: 1px;
+    border-left: 1px solid var(--border);
+    color: var(--text-muted);
+    letter-spacing: 0.01em;
+  }
+  .timer-pill.running .timer-action {
+    color: var(--text-muted);
+  }
+  .timer-pill.stopped .timer-action {
+    color: var(--accent);
+  }
+  .timer-pill:hover .timer-action {
+    color: var(--text);
   }
   .total-time-badge {
     font-family: var(--mono);
@@ -1847,7 +1876,7 @@
 (() => {
   "use strict";
 
-  const APP_VERSION = "1.12.2";
+  const APP_VERSION = "1.13.0";
   const DEFAULT_REPO = "";
   const LS_CONFIG = "phi_wiki_studio_cfg_v1";
   const LS_THEME = "phi_wiki_studio_theme_v1";
@@ -1857,6 +1886,7 @@
   const LS_QUEUE_PREFIX = "phi_wiki_studio_queue_v1:";
   const LS_TERM_QUEUE_DRAFT_PREFIX = "phi_wiki_studio_term_queue_v1:";
   const LS_TIME_DELTA_PREFIX = "phi_wiki_studio_time_v1:";
+  const LS_TIMER_MODE_PREFIX = "phi_wiki_studio_timer_mode_v1:";
   const TIMER_IDLE_MS = 120000; // Pause automatically after 2 min of inactivity
 
   const STATUS_STEPS = [
@@ -1889,7 +1919,10 @@
     expandedExplanationSlug: null,
     loadingExplanationSlug: null,
     timeDeltaBySlug: {},
-    timerPausedManual: false,
+    timeDeltasLoaded: false,
+    timerModeBySlug: {},
+    timerModesLoaded: false,
+    reviewLoaded: false,
     timerWindowFocused: typeof document !== "undefined" ? document.hasFocus() : true,
     timerLastActivityAt: Date.now(),
     timerLastTickAt: Date.now(),
@@ -2517,9 +2550,98 @@
     return `${s}s`;
   }
 
+  function timerModeKey() {
+    return `${LS_TIMER_MODE_PREFIX}${state.repo || "local"}`;
+  }
+
+  function loadTimerModes() {
+    state.timerModeBySlug = {};
+    try {
+      const raw = localStorage.getItem(timerModeKey());
+      if (raw) {
+        const obj = JSON.parse(raw);
+        if (obj && typeof obj === "object") {
+          for (const [slug, mode] of Object.entries(obj)) {
+            if (!slug) continue;
+            // Any entry left "running" before a reload/close becomes "paused" so navigating back restarts it
+            if (mode === "running" || mode === "paused") {
+              state.timerModeBySlug[slug] = "paused";
+            } else if (mode === "stopped") {
+              state.timerModeBySlug[slug] = "stopped";
+            }
+          }
+        }
+      }
+    } catch {}
+    state.timerModesLoaded = true;
+  }
+
+  function persistTimerModes() {
+    if (!state.timerModesLoaded) return;
+    try {
+      const clean = {};
+      for (const [slug, mode] of Object.entries(state.timerModeBySlug || {})) {
+        if (slug && (mode === "running" || mode === "paused" || mode === "stopped")) {
+          clean[slug] = mode;
+        }
+      }
+      if (Object.keys(clean).length === 0) {
+        localStorage.removeItem(timerModeKey());
+      } else {
+        localStorage.setItem(timerModeKey(), JSON.stringify(clean));
+      }
+    } catch {}
+  }
+
+  function getEntryTimerMode(slug) {
+    if (!slug) return "stopped";
+    const m = state.timerModeBySlug?.[slug];
+    if (m === "running" || m === "paused" || m === "stopped") return m;
+    return getEntryTimeSec(slug) === 0 ? "running" : "stopped";
+  }
+
+  function activateEntryTimer(slug) {
+    if (!slug || !state.reviewLoaded || !state.entriesBySlug.has(slug)) return;
+    const mode = state.timerModeBySlug[slug];
+    if (mode === "running") {
+      // Already running on this entry
+    } else if (mode === "paused") {
+      // Rule 3: navigated back while paused -> restart it
+      state.timerModeBySlug[slug] = "running";
+      persistTimerModes();
+    } else if (mode === "stopped") {
+      // Rule 4: explicitly stopped -> keep stopped until manually started
+    } else {
+      // Rule 1: unseen entry starts automatically iff timer is at zero; otherwise stays stopped
+      state.timerModeBySlug[slug] = getEntryTimeSec(slug) === 0 ? "running" : "stopped";
+      persistTimerModes();
+    }
+    state.timerLastTickAt = Date.now();
+    state.timerLastActivityAt = Date.now();
+  }
+
+  function toggleCurrentEntryTimer() {
+    const slug = state.selectedSlug;
+    if (!slug || !state.entriesBySlug.has(slug)) return;
+    const mode = getEntryTimerMode(slug);
+    if (mode === "running") {
+      state.timerModeBySlug[slug] = "stopped";
+      persistTimeDeltas();
+      persistTimerModes();
+    } else {
+      state.timerModeBySlug[slug] = "running";
+      state.timerLastActivityAt = Date.now();
+      state.timerLastTickAt = Date.now();
+      persistTimerModes();
+    }
+    updateTimerUi();
+  }
+
   function getTimerPauseReason() {
     if (!state.selectedSlug || !state.entriesBySlug.has(state.selectedSlug)) return "no-entry";
-    if (state.timerPausedManual) return "manual";
+    if (!state.reviewLoaded) return "loading";
+    const mode = getEntryTimerMode(state.selectedSlug);
+    if (mode !== "running") return "stopped";
     if (document.hidden) return "hidden";
     if (!state.timerWindowFocused) return "unfocused";
     if (Date.now() - state.timerLastActivityAt >= TIMER_IDLE_MS) return "idle";
@@ -2534,21 +2656,29 @@
     const pill = $("entryTimerPill");
     if (pill && state.selectedSlug) {
       const sec = getEntryTimeSec(state.selectedSlug);
+      const mode = getEntryTimerMode(state.selectedSlug);
       const reason = getTimerPauseReason();
-      const running = reason === "";
-      pill.classList.toggle("running", running);
-      pill.classList.toggle("paused", !running);
+      const isStopped = mode !== "running";
+      const isActive = !isStopped && reason === "";
+      const isFocusPaused = !isStopped && reason !== "";
+      pill.classList.toggle("running", isActive);
+      pill.classList.toggle("paused", isFocusPaused);
+      pill.classList.toggle("stopped", isStopped);
       const valEl = $("entryTimerValue");
       if (valEl) valEl.textContent = formatTimerDigital(sec);
-      const statusTxt = running
-        ? "Tracking active focus (auto-pauses when tab loses focus or idle >2m) · Click to pause"
-        : reason === "manual"
-          ? "Paused manually · Click to resume"
+      const actEl = $("entryTimerAction");
+      if (actEl) {
+        actEl.textContent = isStopped ? "▶ Start" : "■ Stop";
+      }
+      const statusTxt = isActive
+        ? "Running on this entry (pauses when you navigate away, switch tabs, or idle >2m) · Click to Stop"
+        : isStopped
+          ? "Stopped on this entry (stays stopped even when navigating back and forth) · Click to Start"
           : reason === "idle"
-            ? "Auto-paused (idle >2m) · Move mouse or click to resume"
-            : "Paused (window not focused) · Click to toggle";
+            ? "Auto-paused (idle >2m; resumes on activity) · Click to Stop"
+            : "Auto-paused (window unfocused; resumes on focus) · Click to Stop";
       pill.title = `Time on this entry: ${formatDurationHuman(sec)} · ${statusTxt}`;
-      pill.setAttribute("aria-pressed", state.timerPausedManual ? "true" : "false");
+      pill.setAttribute("aria-pressed", mode === "running" ? "true" : "false");
     }
     const totBadge = $("totalTimeBadge");
     if (totBadge) {
@@ -3700,8 +3830,11 @@
       state.syncRequestDirty = false;
       loadDraftOverlay();
       loadTimeDeltas();
+      loadTimerModes();
       applyLoadedBatches(batchPack.data, batchPack.sha);
       applyLoadedTermQueue(tqPack.data, tqPack.sha);
+      state.reviewLoaded = true;
+      activateEntryTimer(state.selectedSlug);
       setConnStatus("connected", `GitHub · ${state.branch}`);
       checkAppVersion(bundle);
       renderAll();
@@ -3911,8 +4044,11 @@
       state.syncRequestDirty = false;
       loadDraftOverlay();
       loadTimeDeltas();
+      loadTimerModes();
       applyLoadedBatches(batchesData, null);
       applyLoadedTermQueue(tqData, null);
+      state.reviewLoaded = true;
+      activateEntryTimer(state.selectedSlug);
       setConnStatus("local", "Local preview");
       renderAll();
       updateTimerUi();
@@ -3936,6 +4072,7 @@
   }
 
   function applyLoadedBundle(bundle) {
+    state.reviewLoaded = false;
     state.bundle = bundle;
     state.entriesBySlug = new Map();
     for (const e of bundle.entries || []) {
@@ -3950,6 +4087,7 @@
     populateFilterOptions(bundle);
     loadReadingQueue();
     loadTimeDeltas();
+    loadTimerModes();
     elWelcomeState.style.display = "none";
     elCardShell.style.display = "flex";
     const target = resolveSlug(state.initialTargetSlug);
@@ -4860,11 +4998,19 @@
               : `<span class="badge badge-neutral">Unrated in Stance</span>`}
             <span style="margin-left:auto;display:inline-flex;align-items:center;gap:8px;">
               ${r.updated_at ? `<span style="font-size:11.5px;color:var(--text-faint);">Updated ${escHtml(r.updated_at.slice(0, 10))}</span>` : ""}
-              <button type="button" class="timer-pill ${isTimerActivelyRunning() ? "running" : "paused"}" id="entryTimerPill" aria-pressed="${state.timerPausedManual ? "true" : "false"}" title="Active reading time on this entry · Click to pause/resume">
+              ${(() => {
+                const mode = getEntryTimerMode(e.slug);
+                const reason = getTimerPauseReason();
+                const pillCls = mode !== "running" ? "stopped" : (reason === "" ? "running" : "paused");
+                const actionLabel = mode === "running" ? "■ Stop" : "▶ Start";
+                return `
+              <button type="button" class="timer-pill ${pillCls}" id="entryTimerPill" aria-pressed="${mode === "running" ? "true" : "false"}" title="Reading timer for this entry · Click to ${mode === "running" ? "stop" : "start"}">
                 <span class="timer-dot" aria-hidden="true"></span>
                 <span aria-hidden="true">⏱</span>
                 <span id="entryTimerValue">${formatTimerDigital(getEntryTimeSec(e.slug))}</span>
-              </button>
+                <span class="timer-action" id="entryTimerAction">${actionLabel}</span>
+              </button>`;
+              })()}
             </span>
           </div>
         </div>
@@ -5037,15 +5183,11 @@
     if (backBtn) backBtn.onclick = navigateBack;
     if (fwdBtn) fwdBtn.onclick = navigateForward;
 
-    // Active-focus reading timer pill (click to pause/resume)
+    // Per-entry reading timer pill (click to Start / Stop this entry's timer)
     const timerPill = $("entryTimerPill");
     if (timerPill) {
       timerPill.onclick = () => {
-        state.timerPausedManual = !state.timerPausedManual;
-        state.timerLastActivityAt = Date.now();
-        state.timerLastTickAt = Date.now();
-        persistTimeDeltas();
-        updateTimerUi();
+        toggleCurrentEntryTimer();
       };
     }
     updateTimerUi();
@@ -5408,14 +5550,23 @@
       state.history.push(resolved);
       state.historyIdx = state.history.length - 1;
     }
-    if (state.selectedSlug !== resolved) {
+    const prevSlug = state.selectedSlug;
+    const changed = prevSlug !== resolved;
+    if (changed) {
       persistTimeDeltas();
+      if (state.reviewLoaded && prevSlug && state.timerModeBySlug[prevSlug] === "running") {
+        state.timerModeBySlug[prevSlug] = "paused";
+        persistTimerModes();
+      }
       state.timerLastTickAt = Date.now();
       state.timerLastActivityAt = Date.now();
       state.expandedExplanationSlug = null;
       state.loadingExplanationSlug = null;
     }
     state.selectedSlug = resolved;
+    if (state.reviewLoaded) {
+      activateEntryTimer(resolved);
+    }
     const qIdx = state.readingQueue.findIndex((it) => it.slug === resolved);
     if (qIdx >= 0 && state.queueCursor !== qIdx) {
       state.queueCursor = qIdx;
@@ -5699,9 +5850,14 @@
       loadDraftOverlay();
       loadBatchDraftOverlay();
       loadTermQueueDraftOverlay();
+      loadTimeDeltas();
+      loadTimerModes();
+      state.reviewLoaded = true;
+      activateEntryTimer(state.selectedSlug);
       setConnStatus("local", "Local file");
       closeModal();
       renderAll();
+      updateTimerUi();
       showToast(`Loaded local bundle (${bundle.entries?.length || 0} entries).`);
     } catch (err) {
       showToast(`Invalid bundle JSON: ${escHtml(err.message)}`, 5000);
