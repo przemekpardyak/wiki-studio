@@ -502,57 +502,54 @@
     gap: 7px;
   }
 
-  /* Review Bar */
+  /* Review Bar (single compact row: status select + flags) */
   .review-bar {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding: 12px 16px;
+    padding: 8px 12px;
     background: var(--surface-2);
     border: 1px solid var(--border);
     border-radius: var(--radius);
   }
-  .stepper {
+  .status-select-wrap {
     display: inline-flex;
-    flex-wrap: wrap;
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-sm);
-    overflow: hidden;
-    background: var(--surface);
+    align-items: center;
+    gap: 7px;
+    flex-shrink: 0;
   }
-  .step-btn {
-    border: none;
-    border-right: 1px solid var(--border);
-    border-radius: 0;
-    padding: 6px 10px;
-    font-size: 12px;
-    color: var(--text-muted);
-    background: transparent;
+  .status-select-lbl {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-faint);
   }
-  .step-btn:last-child { border-right: none; }
-  .step-btn.active {
-    background: var(--text-muted);
-    color: #fff;
+  select.status-select {
+    padding: 5px 10px;
+    font-size: 12.5px;
     font-weight: 600;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    min-width: 152px;
   }
-  [data-theme="dark"] .step-btn.active { color: #0e131b; }
-  .step-btn.active[data-status="deferred"] { background: var(--st-deferred); color: #fff; }
-  .step-btn.active[data-status="skimmed"] { background: var(--st-skimmed); color: #fff; }
-  .step-btn.active[data-status="read"] { background: var(--st-read); color: #fff; }
-  .step-btn.active[data-status="understood"] { background: var(--st-understood); color: #fff; }
-  .step-btn.active[data-status="deeply-reviewed"] { background: var(--st-deep); color: #fff; }
-  [data-theme="dark"] .step-btn.active[data-status="deferred"] { color: #1c1404; }
-  [data-theme="dark"] .step-btn.active[data-status="skimmed"] { color: #240817; }
-  [data-theme="dark"] .step-btn.active[data-status="read"] { color: #071326; }
-  [data-theme="dark"] .step-btn.active[data-status="understood"] { color: #051b0c; }
-  [data-theme="dark"] .step-btn.active[data-status="deeply-reviewed"] { color: #160926; }
+  select.status-select.st-deferred { border-color: var(--st-deferred); color: var(--st-deferred); }
+  select.status-select.st-skimmed { border-color: var(--st-skimmed); color: var(--st-skimmed); }
+  select.status-select.st-read { border-color: var(--st-read); color: var(--st-read); }
+  select.status-select.st-understood { border-color: var(--st-understood); color: var(--st-understood); }
+  select.status-select.st-deeply-reviewed { border-color: var(--st-deep); color: var(--st-deep); }
 
   .flag-group {
     display: inline-flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    align-items: center;
     gap: 6px;
+    flex-shrink: 0;
   }
   .flag-btn {
     padding: 5px 10px;
@@ -561,10 +558,25 @@
     border: 1px solid var(--border-strong);
     background: var(--surface);
     color: var(--text-muted);
+    white-space: nowrap;
   }
   .flag-btn.active-needs { background: var(--amber-bg); border-color: var(--amber-border); color: var(--amber); font-weight: 600; }
   .flag-btn.active-debate { background: var(--purple-bg); border-color: var(--purple); color: var(--purple); font-weight: 600; }
   .flag-btn.active-pinned { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  @media (max-width: 640px) {
+    .review-bar { flex-wrap: wrap; }
+    .flag-group { flex-wrap: wrap; }
+  }
+  .context-aka {
+    margin-top: 10px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+  }
+  .context-aka.no-top { margin-top: 0; }
 
   /* Entry Prose */
   .section-label {
@@ -1830,7 +1842,7 @@
 (() => {
   "use strict";
 
-  const APP_VERSION = "1.12.0";
+  const APP_VERSION = "1.12.1";
   const DEFAULT_REPO = "";
   const LS_CONFIG = "phi_wiki_studio_cfg_v1";
   const LS_THEME = "phi_wiki_studio_theme_v1";
@@ -4231,7 +4243,7 @@
     const parts = [`Review: ${formatStatusLabel(rec.status)}`];
     if (effPos) parts.push(`Stance: ${effPos}`);
     if (queued) parts.push("In Reading Queue");
-    parts.push("Click to open · Alt/Shift+Click to queue · Cmd/Ctrl+Click for new tab");
+    parts.push(`Click to open · Option/Alt/Shift+Click to ${queued ? "unqueue" : "queue"} · Cmd/Ctrl+Click for new tab`);
     return parts.join(" · ");
   }
 
@@ -4834,9 +4846,6 @@
       <article class="card">
         <div class="card-header">
           <h1 class="entry-h1">${escHtml(e.title)}</h1>
-          ${(e.also_known_as && e.also_known_as.length)
-            ? `<div style="font-size:12.5px;color:var(--text-muted);">Also known as: ${e.also_known_as.map((a) => `<span class="badge badge-neutral" style="margin-right:4px;">${escHtml(a)}</span>`).join("")}</div>`
-            : ""}
           <div class="meta-row">
             <span class="badge ${entryTypeBadgeClass(e.entry_type || "Concept")}">${escHtml(e.entry_type || "Concept")}</span>
             <span class="badge badge-accent badge-mono">${escHtml(e.domain_id)}</span>
@@ -4857,11 +4866,14 @@
 
         ${modifiedBannerHtml}
 
-        <div class="review-bar" style="margin-top:16px;">
-          <div class="stepper" role="group" aria-label="Review progression">
-            ${STATUS_STEPS.map((st) => `
-              <button class="step-btn ${r.status === st.key ? "active" : ""}" data-status="${st.key}" title="Mark entry as ${escHtml(st.label)}"><span class="status-glyph compact ${r.status === st.key ? "" : escHtml(st.key)}" style="${r.status === st.key ? "color:inherit;" : ""}margin-right:3px;">${st.glyph}</span>${st.label}</button>
-            `).join("")}
+        <div class="review-bar" style="margin-top:14px;">
+          <div class="status-select-wrap">
+            <label for="statusSelect" class="status-select-lbl">Status</label>
+            <select id="statusSelect" class="status-select st-${escHtml(r.status || "unread")}" aria-label="Review status" title="Set review status for this entry">
+              ${STATUS_STEPS.map((st) => `
+                <option value="${st.key}" ${r.status === st.key ? "selected" : ""}>${st.glyph} ${st.label}</option>
+              `).join("")}
+            </select>
           </div>
           <div class="flag-group">
             <button class="flag-btn ${r.flags.needs_review ? "active-needs" : ""}" data-flag="needs_review">⚑ Needs Review</button>
@@ -4906,10 +4918,13 @@
         </div>`;
         })() : ""}
 
-        ${e.elaboration_md ? `
-        <div class="section-block">
+        ${(e.elaboration_md || (e.also_known_as && e.also_known_as.length)) ? `
+        <div class="section-block" id="contextSection">
           <div class="section-label"><span>Context</span></div>
-          <div class="prose">${renderInlineMarkdown(e.elaboration_md, e.file)}</div>
+          ${e.elaboration_md ? `<div class="prose">${renderInlineMarkdown(e.elaboration_md, e.file)}</div>` : ""}
+          ${(e.also_known_as && e.also_known_as.length)
+            ? `<div class="context-aka${e.elaboration_md ? "" : " no-top"}" id="contextAkaRow"><span>Also known as:</span> ${e.also_known_as.map((a) => `<span class="badge badge-neutral">${escHtml(a)}</span>`).join("")}</div>`
+            : ""}
         </div>` : ""}
 
         <div class="section-block">
@@ -5179,12 +5194,13 @@
       };
     }
 
-    elCardShell.querySelectorAll(".step-btn").forEach((btn) => {
-      btn.onclick = () => {
-        const nextStatus = btn.dataset.status;
+    const statusSel = $("statusSelect");
+    if (statusSel) {
+      statusSel.onchange = () => {
+        const nextStatus = statusSel.value;
         mutateEntry(slug, (rec) => { rec.status = nextStatus; });
       };
-    });
+    }
 
     elCardShell.querySelectorAll(".flag-btn").forEach((btn) => {
       btn.onclick = () => {
@@ -5227,7 +5243,13 @@
         const target = a.dataset.slug;
         if (!target || !state.entriesBySlug.has(target)) return;
         if (ev.altKey || ev.shiftKey || state.queueClickMode) {
-          enqueueEntry(target, slug);
+          if (isQueued(target)) {
+            removeFromQueue(target);
+            const te = state.entriesBySlug.get(target);
+            showToast(`Removed <strong>${escHtml(te ? te.title : target)}</strong> from Reading Queue.`);
+          } else {
+            enqueueEntry(target, slug);
+          }
           return;
         }
         selectEntry(target, { pushHistory: true });
