@@ -587,6 +587,127 @@
   .prose + .section-block { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
   .section-block { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
 
+  /* Collapsible In-Depth Explanation Drawer (below Definition, minimized by default) */
+  .explanation-box {
+    margin-top: 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-2);
+    overflow: hidden;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .explanation-box.open {
+    border-color: color-mix(in srgb, var(--accent) 42%, var(--border));
+    background: var(--surface);
+  }
+  .explanation-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 13px;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+    box-shadow: none;
+    transition: background 0.12s;
+  }
+  .explanation-toggle:hover {
+    background: color-mix(in srgb, var(--accent) 7%, transparent);
+    border-color: transparent;
+  }
+  .explanation-toggle-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .explanation-chev {
+    display: inline-block;
+    font-size: 11px;
+    color: var(--accent);
+    transition: transform 0.16s ease;
+    width: 12px;
+    text-align: center;
+  }
+  .explanation-box.open .explanation-chev {
+    transform: rotate(90deg);
+  }
+  .explanation-meta {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .explanation-cue {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--accent);
+    margin-left: 6px;
+    white-space: nowrap;
+  }
+  .explanation-body-wrap {
+    padding: 14px 16px 12px 16px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .explanation-body p {
+    margin: 0 0 12px 0;
+  }
+  .explanation-body p:last-child {
+    margin-bottom: 0;
+  }
+  .explanation-body h4 {
+    margin: 14px 0 6px 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 0.01em;
+  }
+  .explanation-body h4:first-child {
+    margin-top: 0;
+  }
+  .explanation-body ul,
+  .explanation-body ol {
+    margin: 0 0 12px 0;
+    padding-left: 22px;
+  }
+  .explanation-body li {
+    margin-bottom: 6px;
+  }
+  .explanation-body blockquote {
+    margin: 10px 0 12px 0;
+    padding: 8px 12px;
+    border-left: 3px solid var(--accent);
+    background: var(--surface-2);
+    border-radius: 0 6px 6px 0;
+    color: var(--text-muted);
+    font-style: italic;
+  }
+  .explanation-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .explanation-loading {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-style: italic;
+    padding: 4px 0;
+  }
+
   a.wiki-link {
     color: var(--accent);
     text-decoration: none;
@@ -1667,7 +1788,7 @@
 (() => {
   "use strict";
 
-  const APP_VERSION = "1.10.2";
+  const APP_VERSION = "1.11.0";
   const DEFAULT_REPO = "";
   const LS_CONFIG = "phi_wiki_studio_cfg_v1";
   const LS_THEME = "phi_wiki_studio_theme_v1";
@@ -1701,6 +1822,11 @@
     branches: ["main"],
     bundle: null,
     entriesBySlug: new Map(),
+    explanations: new Map(),
+    explanationsLoaded: false,
+    explanationsPromise: null,
+    expandedExplanationSlug: null,
+    loadingExplanationSlug: null,
     remoteReview: { schema_version: 1, updated_at: "", entries: {} },
     remoteReviewSha: null,
     review: { schema_version: 1, updated_at: "", entries: {} },
@@ -3028,6 +3154,87 @@
     return await res.json();
   }
 
+  async function fetchGithubRawText(filePath, ref) {
+    const res = await ghFetch(`/contents/${filePath}?ref=${encodeURIComponent(ref)}`, {
+      headers: { Accept: "application/vnd.github.raw+json" },
+    });
+    return await res.text();
+  }
+
+  function normalizeExplanationRawMd(raw) {
+    let text = String(raw || "").trim();
+    if (text.startsWith("#")) {
+      const m = text.match(/^---\s*$/m);
+      if (m && typeof m.index === "number") {
+        text = text.slice(m.index + m[0].length).trim();
+      }
+    }
+    const wikiFiles = new Set((state.bundle?.categories || []).map((c) => c.file));
+    return text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (full, label, hrefRaw) => {
+      const href = hrefRaw.trim();
+      if (href.startsWith("../")) {
+        const after = href.slice(3);
+        if (after.startsWith("../")) return `[${label}](${after})`;
+        const targetFile = after.split("#")[0];
+        if (wikiFiles.has(targetFile)) return `[${label}](${after})`;
+      }
+      return full;
+    });
+  }
+
+  function prefetchExplanations() {
+    if (state.explanationsPromise) return state.explanationsPromise;
+    if (state.mode !== "github" && state.mode !== "local") return Promise.resolve();
+    const p = (async () => {
+      try {
+        let data = null;
+        if (state.mode === "github") {
+          data = await fetchGithubRawJson("core/wiki_explanations.json", state.branch);
+        } else if (state.mode === "local") {
+          const res = await fetch("../core/wiki_explanations.json", { cache: "no-store" });
+          if (res.ok) data = await res.json();
+        }
+        if (data && data.entries && typeof data.entries === "object") {
+          for (const [slug, md] of Object.entries(data.entries)) {
+            if (typeof md === "string" && md.trim()) {
+              state.explanations.set(slug, md);
+            }
+          }
+          state.explanationsLoaded = true;
+        }
+      } catch {
+        // Non-fatal: fallback to direct per-slug fetch on expand
+      }
+    })();
+    state.explanationsPromise = p;
+    return p;
+  }
+
+  async function ensureExplanationLoaded(slug) {
+    if (state.explanations.has(slug)) return state.explanations.get(slug);
+    if (state.explanationsPromise) {
+      await state.explanationsPromise;
+      if (state.explanations.has(slug)) return state.explanations.get(slug);
+    }
+    try {
+      let raw = "";
+      if (state.mode === "github") {
+        raw = await fetchGithubRawText(`wiki/explanations/${slug}.md`, state.branch);
+      } else if (state.mode === "local") {
+        const res = await fetch(`../wiki/explanations/${slug}.md`, { cache: "no-store" });
+        if (res.ok) raw = await res.text();
+      }
+      const norm = normalizeExplanationRawMd(raw);
+      if (norm) {
+        state.explanations.set(slug, norm);
+        return norm;
+      }
+    } catch {
+      // ignore
+    }
+    return "";
+  }
+
   async function fetchGithubReviewWithSha() {
     try {
       const res = await ghFetch(`/contents/core/wiki_review.json?ref=main`, {
@@ -3391,6 +3598,12 @@
     for (const e of bundle.entries || []) {
       state.entriesBySlug.set(e.slug, e);
     }
+    state.explanations = new Map();
+    state.explanationsLoaded = false;
+    state.explanationsPromise = null;
+    state.expandedExplanationSlug = null;
+    state.loadingExplanationSlug = null;
+    prefetchExplanations();
     populateFilterOptions(bundle);
     loadReadingQueue();
     elWelcomeState.style.display = "none";
@@ -3629,6 +3842,43 @@
       return safeLabel;
     });
     return safe;
+  }
+
+  function renderBlockMarkdown(md, currentFile) {
+    if (!md) return "";
+    const blocks = String(md).replace(/\r\n/g, "\n").split(/\n{2,}/);
+    const html = [];
+    for (const rawBlock of blocks) {
+      const block = rawBlock.trim();
+      if (!block) continue;
+      const lines = block.split("\n");
+      if (lines.length === 1 && /^#{2,4}\s+/.test(lines[0])) {
+        const headingText = lines[0].replace(/^#{2,4}\s+/, "").trim();
+        html.push(`<h4>${renderInlineMarkdown(headingText, currentFile)}</h4>`);
+        continue;
+      }
+      if (lines.every((ln) => /^[-*]\s+/.test(ln.trim()))) {
+        const items = lines
+          .map((ln) => `<li>${renderInlineMarkdown(ln.trim().replace(/^[-*]\s+/, ""), currentFile)}</li>`)
+          .join("");
+        html.push(`<ul>${items}</ul>`);
+        continue;
+      }
+      if (lines.every((ln) => /^\d+\.\s+/.test(ln.trim()))) {
+        const items = lines
+          .map((ln) => `<li>${renderInlineMarkdown(ln.trim().replace(/^\d+\.\s+/, ""), currentFile)}</li>`)
+          .join("");
+        html.push(`<ol>${items}</ol>`);
+        continue;
+      }
+      if (lines.every((ln) => /^>\s?/.test(ln.trim()))) {
+        const quote = lines.map((ln) => ln.trim().replace(/^>\s?/, "")).join(" ");
+        html.push(`<blockquote>${renderInlineMarkdown(quote, currentFile)}</blockquote>`);
+        continue;
+      }
+      html.push(`<p>${renderInlineMarkdown(lines.join(" "), currentFile)}</p>`);
+    }
+    return html.join("");
   }
 
   function statusColorVar(status) {
@@ -4276,6 +4526,38 @@
         <div class="section-block">
           <div class="section-label"><span>Definition</span></div>
           <div class="prose">${renderInlineMarkdown(e.definition_md, e.file)}</div>
+          ${e.has_explanation ? (() => {
+            const isExpOpen = state.expandedExplanationSlug === e.slug;
+            const isExpLoading = state.loadingExplanationSlug === e.slug;
+            const expMd = state.explanations.get(e.slug) || "";
+            const words = e.explanation_words || 0;
+            const mins = Math.max(1, Math.round(words / 220));
+            const expGhUrl = ghBlobUrl(`wiki/explanations/${e.slug}.md`);
+            return `
+            <div class="explanation-box ${isExpOpen ? "open" : ""}" id="explanationBox">
+              <button type="button" class="explanation-toggle" id="explanationToggleBtn" aria-expanded="${isExpOpen ? "true" : "false"}" aria-controls="explanationBodyWrap" title="${isExpOpen ? "Click to hide the in-depth explanation" : "Click to expand a medium-length explanation in context"}">
+                <span class="explanation-toggle-left">
+                  <span class="explanation-chev" aria-hidden="true">▸</span>
+                  <span>In-Depth Explanation</span>
+                </span>
+                <span class="explanation-meta">
+                  ${words ? `~${words} words · ~${mins} min` : ""}<span class="explanation-cue">${isExpOpen ? "Hide" : "Show"}</span>
+                </span>
+              </button>
+              ${isExpOpen ? `
+              <div class="explanation-body-wrap" id="explanationBodyWrap">
+                ${isExpLoading && !expMd
+                  ? `<div class="explanation-loading">Loading in-depth explanation…</div>`
+                  : expMd
+                    ? `<div class="prose explanation-body">${renderBlockMarkdown(expMd, e.file)}</div>`
+                    : `<div class="explanation-loading">Explanation could not be loaded. <a href="${escHtml(expGhUrl)}" target="_blank" rel="noopener noreferrer" class="gh-link">Open on GitHub ↗</a></div>`}
+                <div class="explanation-footer">
+                  <a href="${escHtml(expGhUrl)}" target="_blank" rel="noopener noreferrer" class="gh-link">Open explanation on GitHub ↗</a>
+                  <button type="button" class="btn-sm" id="explanationHideBottomBtn">▲ Hide explanation</button>
+                </div>
+              </div>` : ""}
+            </div>`;
+          })() : ""}
         </div>
 
         ${e.elaboration_md ? `
@@ -4388,6 +4670,41 @@
     const fwdBtn = $("navFwdBtn");
     if (backBtn) backBtn.onclick = navigateBack;
     if (fwdBtn) fwdBtn.onclick = navigateForward;
+
+    // Collapsible In-Depth Explanation toggle (minimized by default)
+    const expToggleBtn = $("explanationToggleBtn");
+    if (expToggleBtn) {
+      expToggleBtn.onclick = async () => {
+        if (state.expandedExplanationSlug === slug) {
+          state.expandedExplanationSlug = null;
+          state.loadingExplanationSlug = null;
+          renderCard();
+          return;
+        }
+        state.expandedExplanationSlug = slug;
+        if (!state.explanations.has(slug)) {
+          state.loadingExplanationSlug = slug;
+          renderCard();
+          await ensureExplanationLoaded(slug);
+          if (state.loadingExplanationSlug === slug) state.loadingExplanationSlug = null;
+          if (state.selectedSlug === slug && state.expandedExplanationSlug === slug) {
+            renderCard();
+          }
+        } else {
+          renderCard();
+        }
+      };
+    }
+    const expHideBottomBtn = $("explanationHideBottomBtn");
+    if (expHideBottomBtn) {
+      expHideBottomBtn.onclick = () => {
+        state.expandedExplanationSlug = null;
+        state.loadingExplanationSlug = null;
+        renderCard();
+        const box = $("explanationBox");
+        if (box) box.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      };
+    }
 
     // Reading Queue controls on card
     const qModeBtn = $("queueClickModeBtn");
@@ -4692,6 +5009,10 @@
       state.history = state.history.slice(0, state.historyIdx + 1);
       state.history.push(resolved);
       state.historyIdx = state.history.length - 1;
+    }
+    if (state.selectedSlug !== resolved) {
+      state.expandedExplanationSlug = null;
+      state.loadingExplanationSlug = null;
     }
     state.selectedSlug = resolved;
     const qIdx = state.readingQueue.findIndex((it) => it.slug === resolved);
