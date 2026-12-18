@@ -123,8 +123,308 @@
   .brand {
     display: flex;
     align-items: baseline;
-    gap: 8px;
+    gap: 7px;
     white-space: nowrap;
+  }
+  .brand-btn {
+    border: 1px solid transparent;
+    background: transparent;
+    padding: 4px 8px;
+    margin-left: -6px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    color: var(--text);
+    align-items: center;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+  }
+  .brand-btn:hover {
+    background: var(--surface-hover);
+    border-color: var(--border);
+  }
+  .brand-btn.is-home {
+    background: var(--accent-soft);
+    border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+  .brand-home-icon {
+    font-size: 15px;
+    line-height: 1;
+    color: var(--accent);
+    opacity: 0.85;
+  }
+  .brand-btn.is-home .brand-home-icon { opacity: 1; }
+
+  /* Home / Landing Page ("Less is More") */
+  .home-shell {
+    max-width: 820px;
+    margin: 0 auto;
+    padding-top: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .home-hero {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .home-hero-text { min-width: 0; }
+  .home-h1 {
+    font-family: var(--font-serif);
+    font-size: 28px;
+    line-height: 1.18;
+    margin: 0 0 4px;
+    letter-spacing: -0.015em;
+    color: var(--text);
+  }
+  .home-sub {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .home-cta {
+    padding: 9px 16px;
+    font-size: 13.5px;
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+    white-space: nowrap;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .home-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .home-stat-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    text-align: left;
+    padding: 14px 15px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    transition: border-color 0.15s, transform 0.12s, box-shadow 0.15s;
+    min-width: 0;
+  }
+  .home-stat-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+  }
+  .home-stat-card.accent-teal { border-color: color-mix(in srgb, var(--teal) 45%, var(--border)); }
+  .home-stat-card.accent-amber { border-color: var(--amber-border); background: color-mix(in srgb, var(--amber-bg) 45%, var(--surface)); }
+  .home-stat-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-faint);
+  }
+  .home-stat-value {
+    font-family: var(--font-serif);
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+  .home-stat-denom {
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-faint);
+  }
+  .home-stat-foot {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    width: 100%;
+  }
+  .home-stat-bar {
+    width: 100%;
+    height: 4px;
+    border-radius: 99px;
+    background: var(--border);
+    overflow: hidden;
+    margin-top: 3px;
+  }
+  .home-stat-bar-fill {
+    height: 100%;
+    background: var(--green);
+    border-radius: 99px;
+    transition: width 0.25s ease;
+  }
+  .home-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .home-action-btn {
+    padding: 8px 13px;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+  }
+  .home-action-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .home-action-btn.teal {
+    border-color: var(--teal);
+    background: var(--teal-bg);
+    color: var(--teal);
+  }
+  .home-action-btn.amber {
+    border-color: var(--amber-border);
+    background: var(--amber-bg);
+    color: var(--amber);
+  }
+  .home-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .home-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-faint);
+  }
+  .home-batch-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .home-batch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    width: 100%;
+    text-align: left;
+    padding: 12px 15px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .home-batch-row:hover {
+    border-color: var(--accent);
+    background: var(--surface-2);
+  }
+  .home-batch-row.active {
+    border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  }
+  .home-batch-main {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .home-batch-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .home-batch-scope {
+    font-size: 12px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 2px;
+  }
+  .home-batch-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .home-mini-bar {
+    width: 68px;
+    height: 5px;
+    border-radius: 99px;
+    background: var(--border);
+    overflow: hidden;
+  }
+  .home-mini-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 99px;
+  }
+  .home-recent-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .home-recent-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 12.5px;
+    cursor: pointer;
+    max-width: 100%;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .home-recent-chip:hover {
+    border-color: var(--accent);
+    background: var(--surface-2);
+  }
+  .home-recent-title {
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 240px;
+  }
+  .home-recent-time {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-faint);
+  }
+  .home-empty {
+    font-size: 13px;
+    color: var(--text-muted);
+    padding: 12px 14px;
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius);
+  }
+  @media (max-width: 860px) {
+    .home-shell { padding-top: 16px; gap: 16px; }
+    .home-h1 { font-size: 23px; }
+    .home-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .home-stat-card { padding: 12px 13px; }
+    .home-stat-value { font-size: 21px; }
+    .home-cta { width: 100%; justify-content: center; }
+    .home-mini-bar { width: 44px; }
   }
   .brand-title {
     font-family: var(--font-serif);
@@ -1910,10 +2210,11 @@
 
 <header class="topbar">
   <button type="button" id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Browse wiki entries, filters &amp; queues" aria-expanded="false" title="Browse wiki entries, batches, filters &amp; queues">☰</button>
-  <div class="brand">
+  <button type="button" class="brand brand-btn" id="homeBrandBtn" title="Return to Wiki Studio Home (H)">
+    <span class="brand-home-icon" aria-hidden="true">⌂</span>
     <span class="brand-title">Wiki<span class="hide-sm"> Studio</span></span>
-    <span class="brand-sub" id="versionLabel">v1.14.0</span>
-  </div>
+    <span class="brand-sub" id="versionLabel">v1.15.0</span>
+  </button>
   <span class="conn-pill" id="connPill" title="Connection status">
     <span class="conn-dot"></span>
     <span id="connText">Not connected</span>
@@ -2094,6 +2395,7 @@
         <button id="welcomeLocalBtn">Load Local wiki_bundle.json</button>
       </div>
     </div>
+    <div class="home-shell" id="homeShell" style="display:none;"></div>
     <div class="card-shell" id="cardShell" style="display:none;"></div>
   </section>
 </main>
@@ -2210,7 +2512,7 @@
 (() => {
   "use strict";
 
-  const APP_VERSION = "1.14.0";
+  const APP_VERSION = "1.15.0";
   const DEFAULT_REPO = "";
   const LS_CONFIG = "phi_wiki_studio_cfg_v1";
   const LS_THEME = "phi_wiki_studio_theme_v1";
@@ -2221,6 +2523,7 @@
   const LS_TERM_QUEUE_DRAFT_PREFIX = "phi_wiki_studio_term_queue_v1:";
   const LS_TIME_DELTA_PREFIX = "phi_wiki_studio_time_v1:";
   const LS_TIMER_MODE_PREFIX = "phi_wiki_studio_timer_mode_v1:";
+  const LS_LAST_ENTRY_PREFIX = "phi_wiki_studio_last_entry_v1:";
   const TIMER_IDLE_MS = 120000; // Pause automatically after 2 min of inactivity
 
   const STATUS_STEPS = [
@@ -2241,6 +2544,8 @@
 
   const state = {
     mode: "disconnected", // disconnected | github | local
+    viewMode: "home", // home | entry
+    lastVisitedSlug: null,
     repo: DEFAULT_REPO,
     token: "",
     branch: "main",
@@ -4402,6 +4707,7 @@
     loadBatchDraftOverlay();
 
     // Restore deep-linked ?batch=<id> or saved active batch
+    const hadInitialBatchParam = !!state.initialBatchId;
     let desired = state.initialBatchId;
     state.initialBatchId = null;
     if (!desired) {
@@ -4413,9 +4719,10 @@
       state.filters.sort = "batch_order";
       elSort.value = "batch_order";
       const b = getBatchById(desired);
-      if (b && b.entries.length > 0 && !state._hadInitialEntry && !b.entries.includes(state.selectedSlug)) {
+      if (hadInitialBatchParam && b && b.entries.length > 0 && !state._hadInitialEntry && !b.entries.includes(state.selectedSlug)) {
         const firstTodo = b.entries.find((s) => !isBatchEntryDone(b, s)) || b.entries[0];
         if (firstTodo && state.entriesBySlug.has(firstTodo)) {
+          state.viewMode = "entry";
           selectEntry(firstTodo, { pushHistory: false, skipRender: true });
         }
       }
@@ -4466,6 +4773,7 @@
       setConnStatus("disconnected", "Not connected");
       return;
     }
+    const prevViewMode = state.viewMode;
     const prevSelected = state.selectedSlug;
     const prevScroll = $("mainPane") ? $("mainPane").scrollTop : 0;
     const prevExpOpen = state.expandedExplanationSlug;
@@ -4491,9 +4799,15 @@
       state.offline = false;
       state.lastSyncAt = Date.now();
       applyLoadedBundle(bundle);
-      if (isAutoRefresh && prevSelected && state.entriesBySlug.has(prevSelected)) {
-        state.selectedSlug = prevSelected;
-        state.expandedExplanationSlug = prevExpOpen;
+      if (isAutoRefresh) {
+        if (prevViewMode === "home") {
+          state.viewMode = "home";
+          state.selectedSlug = null;
+        } else if (prevSelected && state.entriesBySlug.has(prevSelected)) {
+          state.viewMode = "entry";
+          state.selectedSlug = prevSelected;
+          state.expandedExplanationSlug = prevExpOpen;
+        }
       }
       state.remoteReview = revPack.data || { schema_version: 1, updated_at: "", entries: {} };
       state.remoteReviewSha = revPack.sha;
@@ -4860,21 +5174,23 @@
     loadReadingQueue();
     loadTimeDeltas();
     loadTimerModes();
+    loadLastEntrySlug();
     elWelcomeState.style.display = "none";
-    elCardShell.style.display = "flex";
     const target = resolveSlug(state.initialTargetSlug);
     state._hadInitialEntry = !!(target && state.entriesBySlug.has(target));
     if (target && state.entriesBySlug.has(target)) {
       state.initialTargetSlug = null;
+      state.viewMode = "entry";
       selectEntry(target, { pushHistory: true, skipRender: true });
       requestAnimationFrame(() => {
         const row = elEntryList.querySelector(`.entry-row[data-slug="${CSS.escape(target)}"]`);
         if (row) row.scrollIntoView({ block: "center" });
       });
-    } else if (!state.selectedSlug || !state.entriesBySlug.has(state.selectedSlug)) {
-      if (bundle.entries && bundle.entries.length > 0) {
-        selectEntry(bundle.entries[0].slug, { pushHistory: true, skipRender: true });
-      }
+    } else if (state.viewMode === "entry" && state.selectedSlug && state.entriesBySlug.has(state.selectedSlug)) {
+      // Preserve currently open entry across reload/branch switch
+    } else {
+      state.viewMode = "home";
+      state.selectedSlug = null;
     }
   }
 
@@ -6379,10 +6695,353 @@
     });
   }
 
+  function lastEntryKey() {
+    return `${LS_LAST_ENTRY_PREFIX}${state.repo || "local"}`;
+  }
+
+  function loadLastEntrySlug() {
+    state.lastVisitedSlug = null;
+    try {
+      const raw = (localStorage.getItem(lastEntryKey()) || "").trim();
+      if (raw) {
+        const res = state.bundle ? resolveSlug(raw) : raw;
+        if (!state.bundle || state.entriesBySlug.has(res)) {
+          state.lastVisitedSlug = res;
+        }
+      }
+    } catch {}
+  }
+
+  function persistLastEntrySlug(slug) {
+    if (!slug) return;
+    state.lastVisitedSlug = slug;
+    try { localStorage.setItem(lastEntryKey(), slug); } catch {}
+  }
+
+  function syncUrlToHome() {
+    if (location.protocol !== "http:" && location.protocol !== "https:") return;
+    try {
+      const u = new URL(location.href);
+      u.searchParams.delete("entry");
+      if (state.activeBatchId) u.searchParams.set("batch", state.activeBatchId);
+      else u.searchParams.delete("batch");
+      u.hash = "";
+      history.replaceState(null, "", u.toString());
+    } catch {}
+  }
+
+  function openHome({ skipUrl = false } = {}) {
+    if (!state.bundle) return;
+    hideTermSelectPop();
+    const prevSlug = state.selectedSlug;
+    if (prevSlug) {
+      persistTimeDeltas();
+      if (state.reviewLoaded && state.timerModeBySlug[prevSlug] === "running") {
+        state.timerModeBySlug[prevSlug] = "paused";
+        persistTimerModes();
+      }
+      persistLastEntrySlug(prevSlug);
+    }
+    state.viewMode = "home";
+    state.selectedSlug = null;
+    state.expandedExplanationSlug = null;
+    state.loadingExplanationSlug = null;
+    closeMobileSidebar();
+    if (!skipUrl) syncUrlToHome();
+    renderAll({ preserveScroll: true });
+    if ($("mainPane")) $("mainPane").scrollTop = 0;
+    updateStickyEntryBarVisibility();
+    updateTimerUi();
+  }
+
+  function renderHome() {
+    const homeEl = $("homeShell");
+    if (!homeEl || !state.bundle) return;
+    const allEntries = state.bundle.entries || [];
+    const totalEntries = allEntries.length;
+    const expCount = allEntries.filter((e) => e.has_explanation).length;
+    const batches = state.batches?.batches || [];
+
+    let reviewedCount = 0;
+    let deferredCount = 0;
+    let needsCount = 0;
+    let debateCount = 0;
+    let modifiedCount = 0;
+    const recentList = [];
+
+    for (const e of allEntries) {
+      const r = getRecord(e.slug);
+      if (r.status !== "unread" && r.status !== "deferred") reviewedCount++;
+      if (r.status === "deferred") deferredCount++;
+      if (r.flags?.needs_review) needsCount++;
+      if (r.flags?.debate_me) debateCount++;
+      if (isEntryModified(e, r)) modifiedCount++;
+      const tSec = getEntryTimeSec(e.slug);
+      if (r.updated_at || tSec > 0) {
+        recentList.push({
+          entry: e,
+          review: r,
+          timeSec: tSec,
+          sortKey: r.updated_at || "",
+        });
+      }
+    }
+    recentList.sort((a, b) => {
+      if (a.sortKey !== b.sortKey) return b.sortKey.localeCompare(a.sortKey);
+      return b.timeSec - a.timeSec;
+    });
+    const topRecent = recentList.slice(0, 6);
+
+    const pctReviewed = totalEntries ? Math.round((reviewedCount / totalEntries) * 100) : 0;
+    const totalTimeSec = getTotalWikiTimeSec();
+    const rqLen = (state.readingQueue || []).length;
+    const qNav = getQueueNavContext();
+    const nextQueueEnt = (rqLen > 0 && state.readingQueue[qNav.resumeIdx])
+      ? state.entriesBySlug.get(state.readingQueue[qNav.resumeIdx].slug)
+      : null;
+
+    const { pendingEntries, pendingTerms, openAudits } = getPendingMentorSyncItems();
+    const pendingTotal = pendingEntries.length + pendingTerms.length;
+
+    const attentionTotal = needsCount + deferredCount + modifiedCount + debateCount;
+    const attentionFilter = needsCount > 0 ? "needs_review" : (modifiedCount > 0 ? "modified" : (deferredCount > 0 ? "deferred" : "debate_me"));
+
+    // Determine primary CTA target: last visited -> next queued -> first unread concept
+    const lastEnt = (state.lastVisitedSlug && state.entriesBySlug.has(state.lastVisitedSlug))
+      ? state.entriesBySlug.get(state.lastVisitedSlug)
+      : null;
+    const firstUnread = allEntries.find((e) => e.entry_type !== "Thinker" && getRecord(e.slug).status === "unread")
+      || allEntries[0] || null;
+    let ctaLabel = "Start Reviewing →";
+    let ctaSlug = firstUnread ? firstUnread.slug : "";
+    let ctaSub = "";
+    if (lastEnt) {
+      const shortT = lastEnt.title.length > 34 ? `${lastEnt.title.slice(0, 32)}…` : lastEnt.title;
+      ctaLabel = `Continue: ${shortT} →`;
+      ctaSlug = lastEnt.slug;
+      ctaSub = "Resume where you left off";
+    } else if (nextQueueEnt) {
+      const shortT = nextQueueEnt.title.length > 34 ? `${nextQueueEnt.title.slice(0, 32)}…` : nextQueueEnt.title;
+      ctaLabel = `Open Queue: ${shortT} →`;
+      ctaSlug = nextQueueEnt.slug;
+      ctaSub = "Jump into your Reading Queue";
+    }
+
+    const batchesHtml = batches.length > 0
+      ? batches.map((b) => {
+          const tot = (b.entries || []).length;
+          const done = (b.entries || []).filter((s) => isBatchEntryDone(b, s)).length;
+          const pct = tot ? Math.round((done / tot) * 100) : 0;
+          const isCur = state.activeBatchId === b.id;
+          return `
+            <button type="button" class="home-batch-row ${isCur ? "active" : ""}" data-home-batch="${escHtml(b.id)}">
+              <div class="home-batch-main">
+                <div class="home-batch-title">${escHtml(b.name)}</div>
+                ${b.scope ? `<div class="home-batch-scope">${escHtml(b.scope)}</div>` : ""}
+              </div>
+              <div class="home-batch-meta">
+                <div class="home-mini-bar"><div class="home-mini-fill" style="width:${pct}%"></div></div>
+                <span class="badge ${done === tot && tot > 0 ? "badge-green" : "badge-accent"} badge-mono">${done}/${tot}</span>
+              </div>
+            </button>`;
+        }).join("")
+      : `<div class="home-empty">No review batches yet — create one to focus on a curated cluster.</div>`;
+
+    const recentHtml = topRecent.length > 0
+      ? `
+        <section class="home-section">
+          <div class="home-section-head">
+            <span>Recently Active</span>
+          </div>
+          <div class="home-recent-grid">
+            ${topRecent.map(({ entry: e, review: r, timeSec }) => {
+              const step = STATUS_STEPS.find((s) => s.key === r.status) || STATUS_STEPS[0];
+              return `
+                <button type="button" class="home-recent-chip" data-home-entry="${escHtml(e.slug)}">
+                  <span class="st-glyph st-${escHtml(r.status)}" aria-hidden="true">${step.glyph}</span>
+                  <span class="home-recent-title">${escHtml(e.title)}</span>
+                  ${timeSec >= 5 ? `<span class="home-recent-time">⏱ ${formatDurationHuman(timeSec, { compact: true })}</span>` : ""}
+                </button>`;
+            }).join("")}
+          </div>
+        </section>`
+      : "";
+
+    homeEl.innerHTML = `
+      <div class="home-hero">
+        <div class="home-hero-text">
+          <h1 class="home-h1">Philosophical Inquiry</h1>
+          <p class="home-sub">${totalEntries} wiki entries · ${expCount} explanations · ${batches.length} ${batches.length === 1 ? "batch" : "batches"}</p>
+        </div>
+        ${ctaSlug ? `<button type="button" class="btn-primary home-cta" id="homePrimaryCta" data-slug="${escHtml(ctaSlug)}" title="${escHtml(ctaSub)}">${escHtml(ctaLabel)}</button>` : ""}
+      </div>
+
+      <div class="home-stats-grid">
+        <button type="button" class="home-stat-card" id="homeStatReviewed" title="Browse unread entries">
+          <div class="home-stat-label">Reviewed</div>
+          <div class="home-stat-value">${reviewedCount} <span class="home-stat-denom">/ ${totalEntries}</span></div>
+          <div class="home-stat-bar"><div class="home-stat-bar-fill" style="width:${pctReviewed}%"></div></div>
+        </button>
+
+        <button type="button" class="home-stat-card" id="homeStatTime" title="Sort wiki by most study time">
+          <div class="home-stat-label">Study Time</div>
+          <div class="home-stat-value">${totalTimeSec > 0 ? formatDurationHuman(totalTimeSec, { compact: totalTimeSec >= 3600 }) : "0m"}</div>
+          <div class="home-stat-foot">Active focus logged</div>
+        </button>
+
+        <button type="button" class="home-stat-card ${rqLen > 0 ? "accent-teal" : ""}" id="homeStatQueue" title="${rqLen > 0 ? "Jump into Reading Queue" : "Reading Queue is empty"}">
+          <div class="home-stat-label">Reading Queue</div>
+          <div class="home-stat-value">${rqLen}</div>
+          <div class="home-stat-foot">${nextQueueEnt ? `Next: ${escHtml(nextQueueEnt.title)}` : "Queue links while reading"}</div>
+        </button>
+
+        <button type="button" class="home-stat-card ${pendingTotal > 0 ? "accent-amber" : ""}" id="homeStatSync" title="Open Mentor Sync & Audit Queue">
+          <div class="home-stat-label">Mentor Sync</div>
+          <div class="home-stat-value">${pendingTotal > 0 ? pendingTotal : "✓"}</div>
+          <div class="home-stat-foot">${pendingTotal > 0 ? `${pendingTotal} pending${openAudits.length ? ` · ${openAudits.length} audit` : ""}` : (openAudits.length ? `${openAudits.length} open audit` : "All caught up")}</div>
+        </button>
+      </div>
+
+      <div class="home-actions">
+        ${nextQueueEnt ? `<button type="button" class="home-action-btn teal" id="homeActQueue">→ Resume Queue (${rqLen})</button>` : ""}
+        <button type="button" class="home-action-btn" id="homeActUnread">○ Browse Unread</button>
+        ${attentionTotal > 0 ? `<button type="button" class="home-action-btn amber" id="homeActAttention">⚑ Needs Attention (${attentionTotal})</button>` : ""}
+        <button type="button" class="home-action-btn" id="homeActRandom">✦ Random Concept</button>
+        <button type="button" class="home-action-btn" id="homeActSearch">⌕ Search Wiki</button>
+      </div>
+
+      <section class="home-section">
+        <div class="home-section-head">
+          <span>Review Batches</span>
+          <button type="button" class="btn-sm btn-ghost" id="homeNewBatchBtn">+ New Batch</button>
+        </div>
+        <div class="home-batch-list">
+          ${batchesHtml}
+        </div>
+      </section>
+
+      ${recentHtml}
+    `;
+
+    // Bind Home interactive actions
+    const ctaBtn = $("homePrimaryCta");
+    if (ctaBtn) {
+      ctaBtn.onclick = () => {
+        const s = ctaBtn.dataset.slug;
+        if (s) selectEntry(s, { pushHistory: true });
+      };
+    }
+    const statRev = $("homeStatReviewed");
+    if (statRev) {
+      statRev.onclick = () => {
+        setActiveBatch(null);
+        state.filters.quick = "unread";
+        renderAll();
+        if (window.innerWidth <= 860) setMobileSidebarOpen(true);
+        else elSearch.focus();
+      };
+    }
+    const statTime = $("homeStatTime");
+    if (statTime) {
+      statTime.onclick = () => {
+        setActiveBatch(null);
+        state.filters.sort = "time_desc";
+        elSort.value = "time_desc";
+        renderAll();
+        if (window.innerWidth <= 860) setMobileSidebarOpen(true);
+      };
+    }
+    const statQ = $("homeStatQueue");
+    if (statQ) {
+      statQ.onclick = () => {
+        if (nextQueueEnt) openQueueAt(qNav.resumeIdx);
+        else showToast("Reading Queue is empty — Option/Alt+Click links or toggle + Queue Links while reading.");
+      };
+    }
+    const statSync = $("homeStatSync");
+    if (statSync) statSync.onclick = openMentorSyncModal;
+
+    const actQ = $("homeActQueue");
+    if (actQ) actQ.onclick = () => { if (nextQueueEnt) openQueueAt(qNav.resumeIdx); };
+    const actUnread = $("homeActUnread");
+    if (actUnread) {
+      actUnread.onclick = () => {
+        setActiveBatch(null);
+        state.filters.quick = "unread";
+        renderAll();
+        if (window.innerWidth <= 860) setMobileSidebarOpen(true);
+        else if (state.filteredEntries.length > 0) selectEntry(state.filteredEntries[0].slug, { pushHistory: true });
+      };
+    }
+    const actAttn = $("homeActAttention");
+    if (actAttn) {
+      actAttn.onclick = () => {
+        setActiveBatch(null);
+        state.filters.quick = attentionFilter;
+        renderAll();
+        if (window.innerWidth <= 860) setMobileSidebarOpen(true);
+        else if (state.filteredEntries.length > 0) selectEntry(state.filteredEntries[0].slug, { pushHistory: true });
+      };
+    }
+    const actRand = $("homeActRandom");
+    if (actRand) {
+      actRand.onclick = () => {
+        const pool = allEntries.filter((e) => e.entry_type !== "Thinker" && getRecord(e.slug).status === "unread");
+        const pickFrom = pool.length ? pool : allEntries;
+        if (!pickFrom.length) return;
+        const chosen = pickFrom[Math.floor(Math.random() * pickFrom.length)];
+        selectEntry(chosen.slug, { pushHistory: true });
+      };
+    }
+    const actSearch = $("homeActSearch");
+    if (actSearch) {
+      actSearch.onclick = () => {
+        if (window.innerWidth <= 860) setMobileSidebarOpen(true);
+        setTimeout(() => { elSearch.focus(); elSearch.select(); }, 60);
+      };
+    }
+    const newBatchBtn = $("homeNewBatchBtn");
+    if (newBatchBtn) newBatchBtn.onclick = () => openBatchModal(null);
+
+    homeEl.querySelectorAll("[data-home-batch]").forEach((btn) => {
+      btn.onclick = () => {
+        const bid = btn.dataset.homeBatch;
+        const b = getBatchById(bid);
+        if (!b) return;
+        setActiveBatch(bid);
+        const firstTodo = (b.entries || []).find((s) => !isBatchEntryDone(b, s)) || (b.entries || [])[0];
+        if (firstTodo && state.entriesBySlug.has(firstTodo)) {
+          selectEntry(firstTodo, { pushHistory: true });
+        } else if (window.innerWidth <= 860) {
+          setMobileSidebarOpen(true);
+        }
+      };
+    });
+    homeEl.querySelectorAll("[data-home-entry]").forEach((btn) => {
+      btn.onclick = () => {
+        const s = btn.dataset.homeEntry;
+        if (s) selectEntry(s, { pushHistory: true });
+      };
+    });
+  }
+
   function renderAll(opts = {}) {
     renderList(!!opts.preserveScroll);
     renderQueueDock();
-    renderCard();
+    const homeEl = $("homeShell");
+    const brandBtn = $("homeBrandBtn");
+    const onHome = !!state.bundle && state.viewMode === "home";
+    if (brandBtn) brandBtn.classList.toggle("is-home", onHome);
+    if (onHome) {
+      if (homeEl) homeEl.style.display = "flex";
+      elCardShell.style.display = "none";
+      renderHome();
+      updateStickyEntryBarVisibility();
+    } else if (state.bundle) {
+      if (homeEl) homeEl.style.display = "none";
+      elCardShell.style.display = "flex";
+      renderCard();
+    }
     updateMentorSyncButton();
   }
 
@@ -6403,6 +7062,8 @@
     hideTermSelectPop();
     const resolved = resolveSlug(slug);
     if (!state.entriesBySlug.has(resolved)) return;
+    state.viewMode = "entry";
+    persistLastEntrySlug(resolved);
     if (pushHistory && state.selectedSlug !== resolved) {
       state.history = state.history.slice(0, state.historyIdx + 1);
       state.history.push(resolved);
@@ -7182,6 +7843,14 @@
     }
   });
 
+  // Topbar Brand -> Home landing page anytime
+  const elHomeBrandBtn = $("homeBrandBtn");
+  if (elHomeBrandBtn) {
+    elHomeBrandBtn.onclick = () => {
+      if (state.bundle) openHome();
+    };
+  }
+
   // Keyboard shortcuts
   document.addEventListener("keydown", (ev) => {
     const tag = (ev.target?.tagName || "").toLowerCase();
@@ -7218,6 +7887,11 @@
       if (window.innerWidth <= 860) setMobileSidebarOpen(true);
       elSearch.focus();
       elSearch.select();
+    } else if (ev.key.toLowerCase() === "h" && !ev.metaKey && !ev.ctrlKey && !ev.altKey) {
+      if (state.bundle) {
+        ev.preventDefault();
+        openHome();
+      }
     } else if (ev.key.toLowerCase() === "q" && !ev.metaKey && !ev.ctrlKey && !ev.altKey) {
       ev.preventDefault();
       toggleQueueClickMode();
