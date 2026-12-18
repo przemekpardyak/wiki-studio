@@ -698,6 +698,54 @@
     padding: 4px 0;
   }
 
+  /* Per-entry Active-Focus Reading Timer */
+  .timer-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-muted);
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    line-height: 1.4;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+  }
+  .timer-pill:hover {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+  .timer-pill.running {
+    border-color: color-mix(in srgb, var(--green) 45%, var(--border));
+    color: var(--text);
+  }
+  .timer-pill.paused {
+    opacity: 0.78;
+  }
+  .timer-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--text-faint);
+    flex-shrink: 0;
+  }
+  .timer-pill.running .timer-dot {
+    background: var(--green);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--green) 22%, transparent);
+  }
+  .total-time-badge {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
   a.wiki-link {
     color: var(--accent);
     text-decoration: none;
@@ -1610,12 +1658,16 @@
       </div>
 
       <div class="sidebar-meta">
-        <span id="resultStats">No bundle loaded</span>
+        <div style="display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap;">
+          <span id="resultStats">No bundle loaded</span>
+          <span id="totalTimeBadge" class="total-time-badge" style="display:none;" title="Total active reading time accumulated across all wiki entries"></span>
+        </div>
         <div style="display:flex;align-items:center;gap:6px;">
           <select id="sortSelect" style="font-size:11.5px;padding:2px 6px;" title="Sort entries">
             <option value="batch_order" id="sortBatchOpt" style="display:none;">Sort: Batch Order</option>
             <option value="az">Sort: A–Z</option>
             <option value="recent">Sort: Recently Updated</option>
+            <option value="time_desc">Sort: Most Time Spent</option>
             <option value="connected">Sort: Most Connected</option>
             <option value="rigor_desc">Sort: Rigor ↓</option>
             <option value="rigor_asc">Sort: Rigor ↑</option>
@@ -1778,7 +1830,7 @@
 (() => {
   "use strict";
 
-  const APP_VERSION = "1.11.1";
+  const APP_VERSION = "1.12.0";
   const DEFAULT_REPO = "";
   const LS_CONFIG = "phi_wiki_studio_cfg_v1";
   const LS_THEME = "phi_wiki_studio_theme_v1";
@@ -1787,6 +1839,8 @@
   const LS_ACTIVE_BATCH_PREFIX = "phi_wiki_studio_active_batch_v1:";
   const LS_QUEUE_PREFIX = "phi_wiki_studio_queue_v1:";
   const LS_TERM_QUEUE_DRAFT_PREFIX = "phi_wiki_studio_term_queue_v1:";
+  const LS_TIME_DELTA_PREFIX = "phi_wiki_studio_time_v1:";
+  const TIMER_IDLE_MS = 120000; // Pause automatically after 2 min of inactivity
 
   const STATUS_STEPS = [
     { key: "unread", label: "Unread", glyph: "○" },
@@ -1817,6 +1871,13 @@
     explanationsPromise: null,
     expandedExplanationSlug: null,
     loadingExplanationSlug: null,
+    timeDeltaBySlug: {},
+    timerPausedManual: false,
+    timerWindowFocused: typeof document !== "undefined" ? document.hasFocus() : true,
+    timerLastActivityAt: Date.now(),
+    timerLastTickAt: Date.now(),
+    timerPersistCounter: 0,
+    timerIntervalId: null,
     remoteReview: { schema_version: 1, updated_at: "", entries: {} },
     remoteReviewSha: null,
     review: { schema_version: 1, updated_at: "", entries: {} },
@@ -2336,7 +2397,222 @@
     };
   }
 
-  function hasAnyUnsavedChanges() {
+  // ---------- Per-Entry Active-Focus Reading Timer ----------
+  function timeDeltaKey() {
+    return `${LS_TIME_DELTA_PREFIX}${state.repo || "local"}`;
+  }
+
+  function loadTimeDeltas() {
+    state.timeDeltaBySlug = {};
+    try {
+      const raw = localStorage.getItem(timeDeltaKey());
+      if (raw) {
+        const obj = JSON.parse(raw);
+        if (obj && typeof obj === "object") {
+          for (const [slug, sec] of Object.entries(obj)) {
+            const n = Math.round(Number(sec || 0));
+            if (slug && Number.isFinite(n) && n > 0) {
+              state.timeDeltaBySlug[slug] = n;
+            }
+          }
+        }
+      }
+    } catch {}
+    state.timeDeltasLoaded = true;
+  }
+
+  function persistTimeDeltas() {
+    if (!state.timeDeltasLoaded) return;
+    try {
+      const clean = {};
+      for (const [slug, sec] of Object.entries(state.timeDeltaBySlug || {})) {
+        const n = Math.round(Number(sec || 0));
+        if (slug && Number.isFinite(n) && n > 0) clean[slug] = n;
+      }
+      if (Object.keys(clean).length === 0) {
+        localStorage.removeItem(timeDeltaKey());
+      } else {
+        localStorage.setItem(timeDeltaKey(), JSON.stringify(clean));
+      }
+    } catch {}
+  }
+
+  function clearTimeDeltas() {
+    state.timeDeltaBySlug = {};
+    state.timerPersistCounter = 0;
+    try { localStorage.removeItem(timeDeltaKey()); } catch {}
+  }
+
+  function getEntryTimeSec(slug) {
+    if (!slug) return 0;
+    const saved = Math.max(0, Math.round(Number(state.review?.entries?.[slug]?.time_spent_sec || 0)));
+    const delta = Math.max(0, Math.round(Number(state.timeDeltaBySlug?.[slug] || 0)));
+    return saved + delta;
+  }
+
+  function getUnsavedTimeSlugCount() {
+    let cnt = 0;
+    for (const sec of Object.values(state.timeDeltaBySlug || {})) {
+      if (Number(sec || 0) > 0) cnt++;
+    }
+    return cnt;
+  }
+
+  function getUnsavedTimeSec() {
+    let total = 0;
+    for (const sec of Object.values(state.timeDeltaBySlug || {})) {
+      const n = Math.round(Number(sec || 0));
+      if (n > 0) total += n;
+    }
+    return total;
+  }
+
+  function getTotalWikiTimeSec() {
+    const slugs = new Set([
+      ...Object.keys(state.review?.entries || {}),
+      ...Object.keys(state.timeDeltaBySlug || {}),
+    ]);
+    let total = 0;
+    for (const s of slugs) {
+      total += getEntryTimeSec(s);
+    }
+    return total;
+  }
+
+  function formatTimerDigital(sec) {
+    const total = Math.max(0, Math.round(Number(sec || 0)));
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = total % 60;
+    const ss = String(s).padStart(2, "0");
+    if (h > 0) return `${h}:${String(m).padStart(2, "0")}:${ss}`;
+    return `${m}:${ss}`;
+  }
+
+  function formatDurationHuman(sec, { compact = false } = {}) {
+    const total = Math.max(0, Math.round(Number(sec || 0)));
+    if (total <= 0) return "0s";
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = total % 60;
+    if (h > 0) return compact ? `${h}h${String(m).padStart(2, "0")}m` : `${h}h ${String(m).padStart(2, "0")}m`;
+    if (m > 0) return compact ? `${m}m` : (s ? `${m}m ${String(s).padStart(2, "0")}s` : `${m}m`);
+    return `${s}s`;
+  }
+
+  function getTimerPauseReason() {
+    if (!state.selectedSlug || !state.entriesBySlug.has(state.selectedSlug)) return "no-entry";
+    if (state.timerPausedManual) return "manual";
+    if (document.hidden) return "hidden";
+    if (!state.timerWindowFocused) return "unfocused";
+    if (Date.now() - state.timerLastActivityAt >= TIMER_IDLE_MS) return "idle";
+    return "";
+  }
+
+  function isTimerActivelyRunning() {
+    return getTimerPauseReason() === "";
+  }
+
+  function updateTimerUi() {
+    const pill = $("entryTimerPill");
+    if (pill && state.selectedSlug) {
+      const sec = getEntryTimeSec(state.selectedSlug);
+      const reason = getTimerPauseReason();
+      const running = reason === "";
+      pill.classList.toggle("running", running);
+      pill.classList.toggle("paused", !running);
+      const valEl = $("entryTimerValue");
+      if (valEl) valEl.textContent = formatTimerDigital(sec);
+      const statusTxt = running
+        ? "Tracking active focus (auto-pauses when tab loses focus or idle >2m) · Click to pause"
+        : reason === "manual"
+          ? "Paused manually · Click to resume"
+          : reason === "idle"
+            ? "Auto-paused (idle >2m) · Move mouse or click to resume"
+            : "Paused (window not focused) · Click to toggle";
+      pill.title = `Time on this entry: ${formatDurationHuman(sec)} · ${statusTxt}`;
+      pill.setAttribute("aria-pressed", state.timerPausedManual ? "true" : "false");
+    }
+    const totBadge = $("totalTimeBadge");
+    if (totBadge) {
+      const tot = getTotalWikiTimeSec();
+      if (tot > 0) {
+        const unsaved = getUnsavedTimeSec();
+        totBadge.textContent = `· ⏱ ${formatDurationHuman(tot, { compact: tot >= 600 })}`;
+        totBadge.style.display = "";
+        totBadge.title = `Total reading time across all wiki entries: ${formatDurationHuman(tot)}${unsaved > 0 ? ` (${formatDurationHuman(unsaved)} unsaved in local browser cache)` : ""}`;
+      } else {
+        totBadge.style.display = "none";
+      }
+    }
+  }
+
+  function tickEntryTimer() {
+    const now = Date.now();
+    const rawDelta = Math.round((now - state.timerLastTickAt) / 1000);
+    state.timerLastTickAt = now;
+    if (isTimerActivelyRunning()) {
+      const delta = Math.max(0, Math.min(5, rawDelta));
+      if (delta > 0) {
+        const slug = state.selectedSlug;
+        state.timeDeltaBySlug[slug] = (state.timeDeltaBySlug[slug] || 0) + delta;
+        state.timerPersistCounter += delta;
+        if (state.timerPersistCounter >= 5) {
+          persistTimeDeltas();
+          state.timerPersistCounter = 0;
+          updateSaveButton();
+        }
+      }
+    }
+    updateTimerUi();
+  }
+
+  function markTimerActivity() {
+    const now = Date.now();
+    const wasIdle = now - state.timerLastActivityAt >= TIMER_IDLE_MS;
+    if (now - state.timerLastActivityAt > 1200 || wasIdle) {
+      state.timerLastActivityAt = now;
+      if (wasIdle) {
+        state.timerLastTickAt = now;
+        updateTimerUi();
+      }
+    }
+  }
+
+  function initFocusTimer() {
+    if (state.timerIntervalId) return;
+    state.timerWindowFocused = document.hasFocus();
+    state.timerLastActivityAt = Date.now();
+    state.timerLastTickAt = Date.now();
+
+    window.addEventListener("focus", () => {
+      state.timerWindowFocused = true;
+      state.timerLastActivityAt = Date.now();
+      state.timerLastTickAt = Date.now();
+      updateTimerUi();
+    });
+    window.addEventListener("blur", () => {
+      state.timerWindowFocused = false;
+      persistTimeDeltas();
+      updateTimerUi();
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        persistTimeDeltas();
+      } else {
+        state.timerWindowFocused = document.hasFocus();
+        state.timerLastActivityAt = Date.now();
+        state.timerLastTickAt = Date.now();
+      }
+      updateTimerUi();
+    });
+    for (const evName of ["pointerdown", "keydown", "wheel", "mousemove", "touchstart", "scroll"]) {
+      window.addEventListener(evName, markTimerActivity, { passive: true, capture: true });
+    }
+    state.timerIntervalId = setInterval(tickEntryTimer, 1000);
+  }
+
+  function hasNonTimerUnsavedChanges() {
     return (
       state.dirtySlugs.size > 0 ||
       state.syncRequestDirty ||
@@ -2345,6 +2621,10 @@
       state.dirtyTermIds.size > 0 ||
       state.deletedTermIds.size > 0
     );
+  }
+
+  function hasAnyUnsavedChanges() {
+    return hasNonTimerUnsavedChanges() || getUnsavedTimeSec() >= 5;
   }
 
   // ---------- Highlight-to-Wiki Term Queue Helpers ----------
@@ -3060,7 +3340,7 @@
     renderAll({ preserveScroll: true });
   }
 
-  function mergeReviewStates(remote, local, dirtySlugs) {
+  function mergeReviewStates(remote, local, dirtySlugs, timeDeltas = null) {
     const merged = {
       schema_version: 1,
       updated_at: isoNow(),
@@ -3104,10 +3384,39 @@
       winner.comments = Array.from(commentMap.values()).sort((a, b) => (a.id > b.id ? 1 : -1));
       winner.audit_actions = { ...(loser.audit_actions || {}), ...(winner.audit_actions || {}) };
       winner.seen_rev = Math.max(Number(rem.seen_rev || 1), Number(loc.seen_rev || 1));
+      const baseTime = Math.max(
+        Math.round(Number(rem.time_spent_sec || 0)),
+        Math.round(Number(loc.time_spent_sec || 0))
+      );
+      if (baseTime > 0) winner.time_spent_sec = baseTime;
 
       const entry = state.entriesBySlug.get(slug);
       if (entry) recomputePendingSync(entry, winner);
       merged.entries[slug] = winner;
+    }
+
+    // Additively fold unsaved active-focus reading time deltas (never triggers pending_sync)
+    if (timeDeltas && typeof timeDeltas === "object") {
+      for (const [slug, rawDelta] of Object.entries(timeDeltas)) {
+        const delta = Math.round(Number(rawDelta || 0));
+        if (!slug || !Number.isFinite(delta) || delta <= 0) continue;
+        if (!merged.entries[slug]) {
+          merged.entries[slug] = {
+            status: "unread",
+            flags: { needs_review: false, debate_me: false, pinned: false },
+            refs_checked: [],
+            stance_override: {},
+            comments: [],
+            audit_actions: {},
+            pending_sync: false,
+            dirty_fields: [],
+            updated_at: isoNow(),
+            time_spent_sec: 0,
+          };
+        }
+        const curSec = Math.max(0, Math.round(Number(merged.entries[slug].time_spent_sec || 0)));
+        merged.entries[slug].time_spent_sec = curSec + delta;
+      }
     }
     return merged;
   }
@@ -3373,11 +3682,13 @@
       state.review = clone(state.remoteReview);
       state.syncRequestDirty = false;
       loadDraftOverlay();
+      loadTimeDeltas();
       applyLoadedBatches(batchPack.data, batchPack.sha);
       applyLoadedTermQueue(tqPack.data, tqPack.sha);
       setConnStatus("connected", `GitHub · ${state.branch}`);
       checkAppVersion(bundle);
       renderAll();
+      updateTimerUi();
       if (!silent) showToast(`Connected to <strong>${escHtml(state.repo)}</strong> (${escHtml(state.branch)})`);
     } catch (err) {
       setConnStatus("error", "Sync error");
@@ -3393,16 +3704,30 @@
     let lastCommitUrl = "";
     let lastShortSha = "";
     try {
-      if (state.dirtySlugs.size > 0 || state.syncRequestDirty) {
+      const timeDeltaSnapshot = {};
+      let timeDeltaSlugs = 0;
+      let timeDeltaTotalSec = 0;
+      for (const [s, sec] of Object.entries(state.timeDeltaBySlug || {})) {
+        const n = Math.round(Number(sec || 0));
+        if (s && Number.isFinite(n) && n > 0) {
+          timeDeltaSnapshot[s] = n;
+          timeDeltaSlugs++;
+          timeDeltaTotalSec += n;
+        }
+      }
+
+      if (state.dirtySlugs.size > 0 || state.syncRequestDirty || timeDeltaSlugs > 0) {
         const latest = await fetchGithubReviewWithSha();
-        const merged = mergeReviewStates(latest.data, state.review, state.dirtySlugs);
+        const merged = mergeReviewStates(latest.data, state.review, state.dirtySlugs, timeDeltaSnapshot);
         const changedCount = state.dirtySlugs.size;
         const pendingCount = Object.values(merged.entries).filter((r) => r && r.pending_sync).length;
-        const msg = state.syncRequestDirty && changedCount === 0
-          ? (merged.sync_requested_at
-              ? `Wiki mentor sync requested (${pendingCount} pending mentor sync)`
-              : `Wiki mentor sync request cleared`)
-          : `Wiki review update: ${changedCount} ${changedCount === 1 ? "entry" : "entries"} (${pendingCount} pending mentor sync)${merged.sync_requested_at && state.syncRequestDirty ? " [mentor sync requested]" : ""}`;
+        const msg = changedCount === 0 && !state.syncRequestDirty && timeDeltaSlugs > 0
+          ? `Wiki reading time update: +${formatDurationHuman(timeDeltaTotalSec)} across ${timeDeltaSlugs} ${timeDeltaSlugs === 1 ? "entry" : "entries"}`
+          : state.syncRequestDirty && changedCount === 0
+            ? (merged.sync_requested_at
+                ? `Wiki mentor sync requested (${pendingCount} pending mentor sync)`
+                : `Wiki mentor sync request cleared`)
+            : `Wiki review update: ${changedCount} ${changedCount === 1 ? "entry" : "entries"} (${pendingCount} pending mentor sync)${merged.sync_requested_at && state.syncRequestDirty ? " [mentor sync requested]" : ""}`;
         const bodyObj = {
           message: msg,
           branch: "main",
@@ -3419,13 +3744,22 @@
           body: JSON.stringify(bodyObj),
         });
         const result = await res.json();
+        const hadSyncReqDirty = state.syncRequestDirty;
         state.remoteReview = clone(merged);
         state.remoteReviewSha = result.content?.sha || null;
         state.review = clone(merged);
         state.syncRequestDirty = false;
         clearDraft();
+        // Subtract only the committed snapshot seconds so ticks during the PUT aren't lost
+        for (const [s, committed] of Object.entries(timeDeltaSnapshot)) {
+          const rem = Math.max(0, Math.round(Number(state.timeDeltaBySlug[s] || 0)) - committed);
+          if (rem > 0) state.timeDeltaBySlug[s] = rem;
+          else delete state.timeDeltaBySlug[s];
+        }
+        persistTimeDeltas();
         if (changedCount > 0) savedParts.push(`${changedCount} review ${changedCount === 1 ? "entry" : "entries"}`);
-        else savedParts.push("Mentor Sync request");
+        else if (hadSyncReqDirty) savedParts.push("Mentor Sync request");
+        if (timeDeltaSlugs > 0) savedParts.push(`⏱ ${formatDurationHuman(timeDeltaTotalSec)} reading time`);
         lastCommitUrl = result.commit?.html_url || "";
         lastShortSha = (result.commit?.sha || "").slice(0, 7);
       }
@@ -3559,10 +3893,12 @@
       state.review = clone(review);
       state.syncRequestDirty = false;
       loadDraftOverlay();
+      loadTimeDeltas();
       applyLoadedBatches(batchesData, null);
       applyLoadedTermQueue(tqData, null);
       setConnStatus("local", "Local preview");
       renderAll();
+      updateTimerUi();
       return true;
     } catch {
       return false;
@@ -3596,6 +3932,7 @@
     prefetchExplanations();
     populateFilterOptions(bundle);
     loadReadingQueue();
+    loadTimeDeltas();
     elWelcomeState.style.display = "none";
     elCardShell.style.display = "flex";
     const target = resolveSlug(state.initialTargetSlug);
@@ -3724,6 +4061,8 @@
     const batN = state.dirtyBatchIds.size + state.deletedBatchIds.size;
     const termN = state.dirtyTermIds.size + state.deletedTermIds.size;
     const n = revN + batN + termN;
+    const unsavedTimeSec = getUnsavedTimeSec();
+    const hasUnsavedTime = unsavedTimeSec >= 5;
     if (state.saving) {
       elSaveBtn.textContent = "Saving…";
       elSaveBtn.disabled = true;
@@ -3734,9 +4073,14 @@
     if (state.syncRequestDirty) parts.push("Mentor Sync request");
     if (batN) parts.push(`${batN} batch ${batN === 1 ? "change" : "changes"}`);
     if (termN) parts.push(`${termN} queued ${termN === 1 ? "term" : "terms"}`);
+    if (hasUnsavedTime) parts.push(`⏱ ${formatDurationHuman(unsavedTimeSec)} reading time`);
     if (state.mode === "github") {
-      elSaveBtn.textContent = `Save to GitHub (${n})`;
-      elSaveBtn.disabled = n === 0;
+      elSaveBtn.textContent = n > 0
+        ? `Save to GitHub (${n})`
+        : hasUnsavedTime
+          ? `Save to GitHub (⏱)`
+          : `Save to GitHub (0)`;
+      elSaveBtn.disabled = n === 0 && !hasUnsavedTime;
       elSaveBtn.className = n > 0 ? "btn-amber" : "btn-primary";
       elSaveBtn.title = parts.length
         ? `Commit ${parts.join(" + ")} to main (Ctrl/Cmd+S)`
@@ -4058,6 +4402,12 @@
         const ta = getRecord(a.slug).updated_at || "";
         const tb = getRecord(b.slug).updated_at || "";
         if (tb !== ta) return tb.localeCompare(ta);
+        return a.title.localeCompare(b.title);
+      }
+      if (sort === "time_desc") {
+        const ta = getEntryTimeSec(a.slug);
+        const tb = getEntryTimeSec(b.slug);
+        if (tb !== ta) return tb - ta;
         return a.title.localeCompare(b.title);
       }
       if (sort === "connected") {
@@ -4494,7 +4844,14 @@
             ${e.stance.mapped
               ? `<span class="badge badge-mono badge-neutral" title="0–5 Rigor is calibrated during Mentor Sync and unit audits">Rigor R${e.stance.rigor}/5</span>`
               : `<span class="badge badge-neutral">Unrated in Stance</span>`}
-            ${r.updated_at ? `<span style="font-size:11.5px;color:var(--text-faint);margin-left:auto;">Updated ${escHtml(r.updated_at.slice(0, 10))}</span>` : ""}
+            <span style="margin-left:auto;display:inline-flex;align-items:center;gap:8px;">
+              ${r.updated_at ? `<span style="font-size:11.5px;color:var(--text-faint);">Updated ${escHtml(r.updated_at.slice(0, 10))}</span>` : ""}
+              <button type="button" class="timer-pill ${isTimerActivelyRunning() ? "running" : "paused"}" id="entryTimerPill" aria-pressed="${state.timerPausedManual ? "true" : "false"}" title="Active reading time on this entry · Click to pause/resume">
+                <span class="timer-dot" aria-hidden="true"></span>
+                <span aria-hidden="true">⏱</span>
+                <span id="entryTimerValue">${formatTimerDigital(getEntryTimeSec(e.slug))}</span>
+              </button>
+            </span>
           </div>
         </div>
 
@@ -4659,6 +5016,19 @@
     const fwdBtn = $("navFwdBtn");
     if (backBtn) backBtn.onclick = navigateBack;
     if (fwdBtn) fwdBtn.onclick = navigateForward;
+
+    // Active-focus reading timer pill (click to pause/resume)
+    const timerPill = $("entryTimerPill");
+    if (timerPill) {
+      timerPill.onclick = () => {
+        state.timerPausedManual = !state.timerPausedManual;
+        state.timerLastActivityAt = Date.now();
+        state.timerLastTickAt = Date.now();
+        persistTimeDeltas();
+        updateTimerUi();
+      };
+    }
+    updateTimerUi();
 
     // Collapsible In-Depth Explanation toggle (minimized by default)
     const expToggleBtn = $("explanationToggleBtn");
@@ -5000,6 +5370,9 @@
       state.historyIdx = state.history.length - 1;
     }
     if (state.selectedSlug !== resolved) {
+      persistTimeDeltas();
+      state.timerLastTickAt = Date.now();
+      state.timerLastActivityAt = Date.now();
       state.expandedExplanationSlug = null;
       state.loadingExplanationSlug = null;
     }
@@ -5705,7 +6078,8 @@
   });
 
   window.addEventListener("beforeunload", (ev) => {
-    if (state.mode === "github" && hasAnyUnsavedChanges()) {
+    persistTimeDeltas();
+    if (state.mode === "github" && hasNonTimerUnsavedChanges()) {
       ev.preventDefault();
       ev.returnValue = "";
     }
@@ -5733,6 +6107,7 @@
   (async function boot() {
     $("versionLabel").textContent = `v${APP_VERSION}`;
     initTheme();
+    initFocusTimer();
     loadConfig();
     readDeepLinkParams();
     if (state.token && state.repo) {
