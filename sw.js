@@ -1,8 +1,11 @@
 /* Wiki Studio Service Worker (Option B: App-Shell Offline Cache, Network-First) */
-const CACHE_NAME = "wiki-studio-shell-v1.16.1";
+const CACHE_NAME = "wiki-studio-shell-v1.17.0";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
+  "./explorer.css",
+  "./explorer.js",
+  "./group-maps-data.js",
   "./manifest.webmanifest",
   "./icon-192.png",
   "./icon-512.png",

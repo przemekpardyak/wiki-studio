@@ -1,0 +1,705 @@
+/* =========================================================================
+ * Wiki Studio — Native Group Explorer Styles (DIR-041 / v1.17.0)
+ * Strictly scoped under `.exp-root` so zero styles leak into Wiki Studio.
+ * ========================================================================= */
+
+.exp-root {
+  --exp-bg: var(--bg, #f5f7fa);
+  --exp-card: var(--surface, #ffffff);
+  --exp-card-soft: var(--surface-2, #f8fafc);
+  --exp-sec-bg: #eef2f7;
+  --exp-fg: var(--text, #17202b);
+  --exp-muted: var(--text-muted, #5a6778);
+  --exp-border: var(--border, #d9e1eb);
+  --exp-primary: var(--accent, #2563eb);
+  --exp-primary-fg: #ffffff;
+  --exp-pin: #7c3aed;
+  --exp-pin-fg: #ffffff;
+  --exp-success: #15803d;
+  --exp-warning: #b45309;
+  --exp-error: #be123c;
+  --exp-chart-1: #2563eb;
+  --exp-chart-2: #0d9488;
+  --exp-chart-3: #d97706;
+  --exp-chart-4: #7c3aed;
+  --exp-st-endorse: #059669;
+  --exp-st-lean-for: #0d9488;
+  --exp-st-nuanced: #d97706;
+  --exp-st-questioning: #7c3aed;
+  --exp-st-suspended: #475569;
+  --exp-st-lean-against: #ea580c;
+  --exp-st-reject: #dc2626;
+
+  color: var(--exp-fg);
+  font-size: 13.5px;
+  line-height: 1.48;
+  max-width: 1760px;
+  margin: 0 auto;
+  padding: 10px 16px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+[data-theme="dark"] .exp-root {
+  --exp-sec-bg: #131923;
+  --exp-primary: #60a5fa;
+  --exp-primary-fg: #0d1219;
+  --exp-pin: #a78bfa;
+  --exp-pin-fg: #130f24;
+  --exp-success: #34d399;
+  --exp-warning: #fbbf24;
+  --exp-error: #fb7185;
+  --exp-chart-1: #60a5fa;
+  --exp-chart-2: #2dd4bf;
+  --exp-chart-3: #f59e0b;
+  --exp-chart-4: #a78bfa;
+  --exp-st-endorse: #10b981;
+  --exp-st-lean-for: #2dd4bf;
+  --exp-st-nuanced: #fbbf24;
+  --exp-st-questioning: #c084fc;
+  --exp-st-suspended: #94a3b8;
+  --exp-st-lean-against: #fb923c;
+  --exp-st-reject: #f87171;
+}
+
+.exp-root * { box-sizing: border-box; }
+.exp-root button {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  white-space: normal;
+  line-height: 1.4;
+}
+.exp-root .exp-map-title-btn,
+.exp-root .exp-col-head-btn,
+.exp-root .exp-edge-list-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  white-space: normal;
+  overflow: hidden;
+}
+.exp-root .exp-sec-head-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  white-space: normal;
+}
+.exp-root .exp-sec-head-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  overflow: hidden;
+}
+.exp-root .exp-sec-head-left > span:nth-child(2) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.exp-root a { color: inherit; text-decoration: none; }
+.exp-root .exp-hidden { display: none !important; }
+.exp-root .exp-muted { color: var(--exp-muted); }
+.exp-root .exp-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.exp-root svg text { user-select: none; }
+
+.exp-root .exp-panel {
+  background: var(--exp-card);
+  border: 1px solid var(--exp-border);
+  border-radius: 12px;
+}
+
+/* Sub-header Toolbar */
+.exp-root .exp-toolbar {
+  padding: 9px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+}
+.exp-root .exp-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.exp-root .exp-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.exp-root .exp-badge {
+  font-size: 11px;
+  font-weight: 650;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--exp-primary) 35%, transparent);
+  background: color-mix(in srgb, var(--exp-primary) 13%, transparent);
+  color: var(--exp-primary);
+  white-space: nowrap;
+}
+.exp-root .exp-badge-auto {
+  border-color: color-mix(in srgb, var(--exp-chart-2) 40%, transparent);
+  background: color-mix(in srgb, var(--exp-chart-2) 13%, transparent);
+  color: var(--exp-chart-2);
+}
+.exp-root .exp-badge-amber {
+  border-color: color-mix(in srgb, var(--exp-warning) 42%, transparent);
+  background: color-mix(in srgb, var(--exp-warning) 14%, transparent);
+  color: var(--exp-warning);
+}
+.exp-root .exp-chip-soft {
+  font-size: 11.5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--exp-border);
+  background: color-mix(in srgb, var(--exp-fg) 5%, transparent);
+  color: var(--exp-muted);
+  white-space: nowrap;
+}
+.exp-root .exp-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+.exp-root .exp-ctrl-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--exp-border);
+  background: var(--exp-bg);
+  cursor: pointer;
+  user-select: none;
+  font-size: 12px;
+}
+.exp-root .exp-ctrl-toggle:hover { border-color: var(--exp-primary); }
+.exp-root .exp-btn-outline {
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--exp-border);
+  background: var(--exp-bg);
+  font-size: 12px;
+  font-weight: 550;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: border-color 0.12s, color 0.12s, background 0.12s;
+}
+.exp-root .exp-btn-outline:hover { border-color: var(--exp-primary); color: var(--exp-primary); }
+.exp-root .exp-btn-outline.is-done {
+  border-color: var(--exp-success);
+  background: color-mix(in srgb, var(--exp-success) 13%, var(--exp-bg));
+  color: var(--exp-success);
+}
+.exp-root .exp-btn-outline.is-queued {
+  border-color: var(--exp-chart-2);
+  background: color-mix(in srgb, var(--exp-chart-2) 13%, var(--exp-bg));
+  color: var(--exp-chart-2);
+}
+.exp-root .exp-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: var(--exp-primary);
+  color: var(--exp-primary-fg);
+  font-size: 12px;
+  font-weight: 600;
+}
+.exp-root .exp-btn-primary:hover { opacity: 0.92; }
+.exp-root .exp-btn-pin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: var(--exp-pin);
+  color: var(--exp-pin-fg);
+  font-size: 12px;
+  font-weight: 600;
+}
+.exp-root .exp-btn-pin:hover { opacity: 0.92; }
+.exp-root select.exp-select {
+  font: inherit;
+  font-size: 12px;
+  background: var(--exp-bg);
+  color: var(--exp-fg);
+  border: 1px solid var(--exp-border);
+  border-radius: 8px;
+  padding: 5px 9px;
+  font-weight: 550;
+  max-width: 310px;
+}
+
+/* Tabs Bar */
+.exp-root .exp-tabs-bar {
+  padding: 5px 10px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.exp-root .exp-tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
+}
+.exp-root .exp-tab-btn {
+  padding: 8px 13px;
+  font-size: 12.5px;
+  font-weight: 600;
+  border-bottom: 2px solid transparent;
+  border-radius: 8px 8px 0 0;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+.exp-root .exp-tab-btn:hover { color: var(--exp-primary); }
+.exp-root .exp-tab-btn.active {
+  color: var(--exp-primary);
+  border-bottom-color: var(--exp-primary);
+  background: color-mix(in srgb, var(--exp-primary) 10%, transparent);
+}
+.exp-root .exp-tab-sub { color: var(--exp-muted); font-weight: 450; margin-left: 4px; }
+.exp-root .exp-insp-toggle-top {
+  margin-bottom: 5px;
+  flex-shrink: 0;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--exp-border);
+  background: var(--exp-bg);
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 260px;
+}
+.exp-root .exp-insp-toggle-top:hover { border-color: var(--exp-primary); color: var(--exp-primary); }
+.exp-root .exp-insp-toggle-top.is-collapsed {
+  border-color: var(--exp-primary);
+  background: color-mix(in srgb, var(--exp-primary) 10%, var(--exp-bg));
+  color: var(--exp-primary);
+}
+
+/* Workspace (Collapsible Inspector) */
+.exp-root .exp-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 396px;
+  gap: 12px;
+  align-items: start;
+}
+.exp-root .exp-workspace.inspector-collapsed {
+  grid-template-columns: minmax(0, 1fr);
+}
+.exp-root .exp-workspace.inspector-collapsed .exp-inspector-panel {
+  display: none;
+}
+@media (max-width: 1180px) {
+  .exp-root .exp-workspace { grid-template-columns: 1fr; }
+}
+.exp-root .exp-canvas-panel { padding: 14px 16px 16px; min-width: 0; }
+
+/* Map Header Banner — fixed grid tracks prevent ANY hover layout shift (Δ 0px) */
+.exp-root .exp-map-head-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  align-items: stretch;
+  gap: 10px;
+  padding-bottom: 11px;
+  margin-bottom: 11px;
+  border-bottom: 1px solid var(--exp-border);
+}
+@media (max-width: 820px) {
+  .exp-root .exp-map-head-bar { grid-template-columns: 1fr; }
+}
+.exp-root .exp-map-title-btn {
+  min-width: 0;
+  text-align: left;
+  padding: 9px 13px;
+  border-radius: 10px;
+  border: 1.5px solid var(--exp-border);
+  background: var(--exp-card-soft);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.exp-root .exp-map-title-btn:hover { border-color: var(--exp-primary); }
+.exp-root .exp-map-title-btn.is-selected {
+  border-color: var(--exp-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--exp-primary) 24%, transparent);
+}
+.exp-root .exp-map-flow-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+  margin-top: 4px;
+  color: var(--exp-muted);
+}
+.exp-root .exp-pin-status-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--exp-border);
+  background: var(--exp-bg);
+  font-size: 12px;
+  width: 100%;
+  min-width: 0;
+  min-height: 62px;
+  overflow: hidden;
+}
+.exp-root .exp-pin-status-box.is-pinned {
+  border-color: var(--exp-pin);
+  background: color-mix(in srgb, var(--exp-pin) 11%, var(--exp-bg));
+}
+.exp-root .exp-pin-line1 {
+  font-weight: 650;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.exp-root .exp-pin-line2 {
+  font-size: 11px;
+  color: var(--exp-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Legend Strip */
+.exp-root .exp-legend-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 11px;
+  margin-bottom: 11px;
+  border-radius: 9px;
+  border: 1px solid var(--exp-border);
+  background: var(--exp-bg);
+  font-size: 11.5px;
+}
+.exp-root .exp-legend-group { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.exp-root .exp-stance-swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; flex-shrink: 0; }
+.exp-root .exp-cue-sel-swatch {
+  width: 14px; height: 10px; border-radius: 3px; display: inline-block;
+  border: 2px solid var(--exp-primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--exp-primary) 24%, transparent);
+}
+.exp-root .exp-cue-pin-swatch {
+  width: 14px; height: 10px; border-radius: 3px; display: inline-block;
+  border: 2px dashed var(--exp-pin);
+  background: color-mix(in srgb, var(--exp-pin) 16%, transparent);
+}
+
+/* Dialectical / Concept Map Stage */
+.exp-root .exp-dial-stage { position: relative; }
+.exp-root .exp-dial-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 12;
+  overflow: visible;
+  pointer-events: none;
+}
+.exp-root .exp-lanes-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--exp-cols, 4), minmax(0, 1fr));
+  gap: 14px;
+  position: relative;
+  z-index: 2;
+}
+@media (max-width: 980px) {
+  .exp-root .exp-lanes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.exp-root .exp-lane-card {
+  border: 1px solid var(--exp-border);
+  border-radius: 12px;
+  background: var(--exp-card-soft);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.exp-root .exp-col-head-btn {
+  width: 100%;
+  text-align: left;
+  padding: 8px 9px;
+  border-radius: 9px;
+  border: 1.5px solid var(--exp-border);
+  background: var(--exp-card);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.exp-root .exp-col-head-btn:hover { border-color: var(--exp-primary); }
+.exp-root .exp-col-head-btn.is-selected {
+  border-color: var(--exp-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--exp-primary) 25%, transparent);
+}
+.exp-root .exp-col-title-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.exp-root .exp-col-title { font-size: 12.5px; font-weight: 700; margin: 0; }
+.exp-root .exp-info-cue { font-size: 11px; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--exp-border); color: var(--exp-muted); flex-shrink: 0; }
+.exp-root .exp-col-sub { font-size: 11.5px; color: var(--exp-muted); margin-top: 2px; }
+.exp-root .exp-stance-bar-track {
+  height: 6px;
+  border-radius: 999px;
+  margin-top: 7px;
+  overflow: hidden;
+  display: flex;
+  background: color-mix(in srgb, var(--exp-fg) 9%, transparent);
+}
+.exp-root .exp-stance-bar-seg { height: 100%; }
+.exp-root .exp-col-stats-row { display: flex; justify-content: space-between; font-size: 11px; color: var(--exp-muted); margin-top: 4px; }
+
+/* Nested Section Box (Column -> Section -> Cards) */
+.exp-root .exp-sec-nest {
+  border: 1px solid color-mix(in srgb, var(--exp-border) 90%, transparent);
+  border-left: 3px solid var(--sec-accent, var(--exp-border));
+  border-radius: 9px;
+  background: var(--exp-sec-bg);
+  padding: 6px 7px 8px 8px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.exp-root .exp-sec-nest.is-selected {
+  border-color: var(--exp-primary);
+  border-left-color: var(--exp-primary);
+  box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--exp-primary) 22%, transparent);
+}
+.exp-root .exp-sec-head-btn {
+  width: 100%;
+  text-align: left;
+  padding: 3px 5px 6px;
+  margin-bottom: 5px;
+  border-bottom: 1px dashed color-mix(in srgb, var(--exp-border) 85%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--exp-fg);
+  transition: color 0.12s;
+}
+.exp-root .exp-sec-head-btn:hover { color: var(--exp-primary); }
+.exp-root .exp-sec-nest.is-selected .exp-sec-head-btn { color: var(--exp-primary); }
+.exp-root .exp-sec-head-left { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
+.exp-root .exp-sec-count {
+  font-size: 10.5px;
+  font-weight: 550;
+  color: var(--exp-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Unplaced Tray (Curated batches that gained new entries) */
+.exp-root .exp-unplaced-tray {
+  margin-top: 14px;
+  position: relative;
+  z-index: 2;
+  border: 1.5px dashed color-mix(in srgb, var(--exp-warning) 55%, var(--exp-border));
+  border-left: 3.5px solid var(--exp-warning);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--exp-warning) 5%, var(--exp-card-soft));
+  padding: 10px 12px 12px;
+}
+.exp-root .exp-unplaced-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 8px;
+}
+@media (max-width: 1100px) {
+  .exp-root .exp-unplaced-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Concept Pills: STRICTLY ORTHOGONAL Selection vs. Pinning Cues */
+.exp-root .exp-pill-stack { display: flex; flex-direction: column; gap: 5px; }
+.exp-root .exp-pill-row {
+  display: flex;
+  align-items: stretch;
+  border-radius: 8px;
+  border: 1.5px solid var(--exp-border);
+  background: var(--exp-card);
+  overflow: visible;
+  transition: opacity 0.07s ease, border-color 0.1s ease, box-shadow 0.1s ease;
+  position: relative;
+  min-width: 0;
+}
+.exp-root .exp-pill-row:hover { border-color: color-mix(in srgb, var(--exp-fg) 40%, var(--exp-border)); }
+.exp-root .exp-pill-row.is-dim { opacity: 0.22; }
+.exp-root .exp-pill-row.is-challenge { border-color: var(--exp-error); }
+.exp-root .exp-pill-row.is-support { border-color: var(--exp-success); }
+.exp-root .exp-pill-row.is-refine { border-color: var(--exp-chart-1); }
+.exp-root .exp-pill-row.is-contrast { border-color: var(--exp-warning); }
+.exp-root .exp-pill-row.is-hover-root {
+  border-color: var(--exp-fg);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--exp-fg) 20%, transparent);
+}
+.exp-root .exp-pill-row.is-edge-endpoint {
+  border-color: var(--exp-fg);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--exp-fg) 32%, transparent);
+}
+.exp-root .exp-pill-row.is-selected {
+  border-color: var(--exp-primary) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--exp-primary) 28%, transparent);
+  z-index: 3;
+}
+.exp-root .exp-pill-row.is-pinned-root {
+  outline: 2.5px dashed var(--exp-pin);
+  outline-offset: 2px;
+  z-index: 4;
+}
+.exp-root .exp-pill-row.is-pinned-root:not(.is-selected) {
+  border-color: var(--exp-pin);
+}
+.exp-root .exp-pill-row.gap-dim { opacity: 0.25 !important; }
+
+.exp-root .exp-pill-stance-strip {
+  width: 4.5px;
+  flex-shrink: 0;
+  background: transparent;
+  border-radius: 6px 0 0 6px;
+}
+.exp-root .exp-pill-main-btn {
+  flex: 1; min-width: 0; text-align: left;
+  padding: 5.5px 5px 5.5px 7px;
+  display: flex; align-items: center; justify-content: space-between; gap: 5px;
+  font-size: 11.8px;
+}
+.exp-root .exp-pill-left { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.exp-root .exp-pill-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 550; }
+.exp-root .exp-pill-right { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
+.exp-root .exp-sel-caret { font-size: 10px; font-weight: 800; color: var(--exp-primary); flex-shrink: 0; }
+.exp-root .exp-stance-mini { font-size: 10px; font-weight: 650; padding: 1px 4.5px; border-radius: 5px; line-height: 1.3; }
+.exp-root .exp-pin-btn {
+  width: 22px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+  border-left: 1px solid color-mix(in srgb, var(--exp-border) 70%, transparent);
+  border-radius: 0 6px 6px 0;
+  font-size: 11px; opacity: 0.42; transition: opacity 0.12s, background 0.12s, color 0.12s;
+}
+.exp-root .exp-pill-row:hover .exp-pin-btn, .exp-root .exp-pin-btn.active { opacity: 1; }
+.exp-root .exp-pin-btn:hover { background: color-mix(in srgb, var(--exp-pin) 16%, transparent); }
+.exp-root .exp-pin-btn.active { background: var(--exp-pin); color: var(--exp-pin-fg); }
+
+.exp-root .exp-status-dot { width: 8px; height: 8px; border-radius: 999px; display: inline-block; flex-shrink: 0; }
+.exp-root .exp-st-deeply-reviewed { background: var(--exp-chart-4); }
+.exp-root .exp-st-understood { background: var(--exp-success); }
+.exp-root .exp-st-read { background: var(--exp-chart-1); }
+.exp-root .exp-st-skimmed { background: var(--exp-chart-2); }
+.exp-root .exp-st-deferred { background: var(--exp-warning); }
+.exp-root .exp-st-unread, .exp-root .exp-st-unreviewed { background: transparent; border: 1.5px solid var(--exp-muted); }
+
+.exp-root .exp-edge-hit { pointer-events: stroke; cursor: pointer; }
+.exp-root .exp-edge-badge { pointer-events: all; cursor: pointer; }
+.exp-root .exp-edge-vis { pointer-events: none; transition: stroke-opacity 0.12s, stroke-width 0.12s; }
+
+/* Tree */
+.exp-root .exp-tree-branch { border-left: 1.5px solid var(--exp-border); padding-left: 14px; margin-left: 8px; margin-top: 10px; }
+.exp-root .exp-tree-card { border: 1px solid var(--exp-border); border-radius: 10px; background: var(--exp-card-soft); padding: 11px; }
+.exp-root .exp-tree-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; }
+.exp-root .exp-tree-chip {
+  padding: 5px 9px; border-radius: 8px; border: 1.5px solid var(--exp-border); background: var(--exp-card);
+  display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 550;
+}
+.exp-root .exp-tree-chip:hover { border-color: var(--exp-primary); }
+.exp-root .exp-tree-chip.is-selected { border-color: var(--exp-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--exp-primary) 26%, transparent); }
+
+/* Matrix */
+.exp-root table.exp-mtx { width: 100%; border-collapse: collapse; font-size: 12px; }
+.exp-root table.exp-mtx th, .exp-root table.exp-mtx td { border-bottom: 1px solid var(--exp-border); padding: 6px; }
+.exp-root .exp-matrix-cell { width: 100%; padding: 7px 6px; border-radius: 6px; font-weight: 600; font-size: 11.5px; transition: transform 0.1s, filter 0.12s; }
+.exp-root .exp-matrix-cell:hover { transform: scale(1.04); filter: brightness(1.12); }
+
+/* Segmented Control */
+.exp-root .exp-seg { display: inline-flex; border: 1px solid var(--exp-border); border-radius: 8px; background: var(--exp-bg); padding: 2px; gap: 2px; }
+.exp-root .exp-seg button { padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 550; color: var(--exp-muted); }
+.exp-root .exp-seg button.active { background: var(--exp-primary); color: var(--exp-primary-fg); }
+
+/* Inspector */
+.exp-root .exp-inspector-panel {
+  padding: 13px 15px;
+  position: sticky;
+  top: 10px;
+  max-height: calc(100vh - 76px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.exp-root .exp-inspector-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-bottom: 8px; border-bottom: 1px solid var(--exp-border); }
+.exp-root .exp-insp-kicker { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--exp-muted); }
+.exp-root .exp-box { padding: 10px 11px; border-radius: 9px; border: 1px solid var(--exp-border); background: var(--exp-bg); }
+.exp-root .exp-box-lbl { font-size: 11.5px; font-weight: 700; color: var(--exp-muted); margin-bottom: 5px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.exp-root .exp-stance-card { padding: 10px 11px; border-radius: 9px; border: 1px solid var(--exp-border); background: var(--exp-card-soft); }
+.exp-root .exp-stance-pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 650; }
+.exp-root .exp-take-prose { font-size: 12.5px; line-height: 1.52; white-space: pre-wrap; margin: 6px 0 0; }
+.exp-root .exp-edge-list-btn {
+  width: 100%; text-align: left; padding: 7px 9px; border-radius: 8px;
+  border: 1px solid var(--exp-border); background: var(--exp-bg); margin-bottom: 5px; transition: border-color 0.12s;
+}
+.exp-root .exp-edge-list-btn:hover { border-color: var(--exp-primary); }
+.exp-root .exp-edge-list-btn.is-active { border-color: var(--exp-primary); background: color-mix(in srgb, var(--exp-primary) 10%, var(--exp-bg)); }
+.exp-root .exp-mini-btn {
+  width: 100%; text-align: left; padding: 6px 8px; border-radius: 7px;
+  border: 1px solid var(--exp-border); background: var(--exp-card);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-size: 12px; margin-bottom: 4px;
+}
+.exp-root .exp-mini-btn:hover { border-color: var(--exp-primary); }
+.exp-root .exp-sub-banner {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  padding-bottom: 10px; margin-bottom: 11px; border-bottom: 1px solid var(--exp-border); font-size: 12px;
+}
+.exp-root .exp-foot-note {
+  margin-top: 10px; font-size: 11.5px; color: var(--exp-muted);
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+}
+
+/* Lightweight Quick-Review Strip inside Entry Inspector */
+.exp-root .exp-quick-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 9px;
+  border-radius: 9px;
+  border: 1px solid var(--exp-border);
+  background: var(--exp-bg);
+}
+.exp-root .exp-quick-select {
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--exp-border);
+  background: var(--exp-card);
+  color: var(--exp-fg);
+  flex: 1;
+  min-width: 125px;
+}

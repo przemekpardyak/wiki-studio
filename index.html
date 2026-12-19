@@ -12,6 +12,9 @@
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23274c77'/><text x='16' y='23' text-anchor='middle' font-family='Georgia,serif' font-size='20' font-weight='bold' fill='%23f6f3ec'>Φ</text></svg>">
 <title>Wiki Studio</title>
+<link rel="stylesheet" href="./explorer.css">
+<script src="./group-maps-data.js"></script>
+<script src="./explorer.js"></script>
 <style>
   :root {
     --bg: #f6f3ec;
@@ -468,6 +471,76 @@
     display: inline-flex;
     align-items: center;
   }
+  .explorer-split-group {
+    display: inline-flex;
+    align-items: stretch;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+  }
+  .explorer-split-main,
+  .explorer-split-caret {
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 550;
+    padding: 5px 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    transition: background 0.12s, color 0.12s;
+  }
+  .explorer-split-caret {
+    padding: 5px 7px;
+    border-left: 1px solid var(--border) !important;
+    color: var(--text-muted);
+    font-size: 11px;
+  }
+  .explorer-split-main:hover,
+  .explorer-split-caret:hover {
+    background: var(--surface-hover) !important;
+    color: var(--accent);
+  }
+  .explorer-split-main.is-active {
+    background: var(--accent) !important;
+    color: #ffffff !important;
+  }
+  .workspace.explorer-mode .sidebar,
+  .workspace.explorer-mode .sidebar-backdrop {
+    display: none !important;
+  }
+  .workspace.explorer-mode .main-pane {
+    padding: 0;
+  }
+  .explorer-shell {
+    width: 100%;
+    min-height: calc(100vh - 56px);
+  }
+  .back-to-explorer-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    margin: 0 auto 12px;
+    max-width: 820px;
+    width: 100%;
+    border-radius: var(--radius);
+    border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border));
+    background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+    font-size: 12.5px;
+  }
+  .back-to-explorer-meta {
+    flex: 1;
+    min-width: 0;
+    color: var(--text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
   .explorer-dropdown {
     display: none;
     position: absolute;
@@ -523,7 +596,7 @@
   }
   .home-explorer-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
     gap: 8px;
   }
   .home-explorer-card {
@@ -536,6 +609,9 @@
     background: var(--surface);
     color: var(--text);
     text-decoration: none;
+    text-align: left;
+    cursor: pointer;
+    font: inherit;
     transition: border-color 0.15s, transform 0.12s;
   }
   .home-explorer-card:hover {
@@ -543,6 +619,21 @@
     transform: translateY(-1px);
     text-decoration: none;
   }
+  .home-explorer-legacy {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+  .home-explorer-legacy a {
+    color: var(--text-muted);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .home-explorer-legacy a:hover { color: var(--accent); }
   .branch-wrap {
     display: inline-flex;
     align-items: center;
@@ -2293,7 +2384,7 @@
   <button type="button" class="brand brand-btn" id="homeBrandBtn" title="Return to Wiki Studio Home (H)">
     <span class="brand-home-icon" aria-hidden="true">⌂</span>
     <span class="brand-title">Wiki<span class="hide-sm"> Studio</span></span>
-    <span class="brand-sub" id="versionLabel">v1.16.1</span>
+    <span class="brand-sub" id="versionLabel">v1.17.0</span>
   </button>
   <span class="conn-pill" id="connPill" title="Connection status">
     <span class="conn-dot"></span>
@@ -2306,11 +2397,14 @@
       <select id="branchSelect" title="Switch wiki branch (review, batch, reading queue &amp; term queue saves always go to main)"></select>
     </div>
     <div class="explorer-menu-wrap" id="explorerMenuWrap">
-      <button type="button" id="explorerMenuBtn" aria-haspopup="true" aria-expanded="false" title="Open Group Visualization Explorer versions in a new tab">🗺 Explorers ▾</button>
+      <div class="explorer-split-group">
+        <button type="button" id="openExplorerBtn" class="explorer-split-main" title="Open Native Group Explorer inside Wiki Studio (E)">🗺<span class="hide-sm"> Explorer</span></button>
+        <button type="button" id="explorerMenuBtn" class="explorer-split-caret" aria-haspopup="true" aria-expanded="false" title="Archived standalone Explorer prototypes (v03 / v02 / v01)">▾</button>
+      </div>
       <div class="explorer-dropdown" id="explorerDropdown" role="menu"></div>
     </div>
     <a id="ghWikiTopLink" class="btn-link" href="#" target="_blank" rel="noopener noreferrer" style="display:none;" title="Open full Wiki Index on GitHub">GitHub Wiki ↗</a>
-    <button id="pullBtn" title="Pull latest wiki bundle, reviews, batches, reading queue, and term queue from GitHub" style="display:none;">↻<span class="hide-sm"> Pull</span></button>
+    <button id="pullBtn" title="Pull latest wiki bundle, reviews, batches, reading queue, term queue &amp; curated maps from GitHub" style="display:none;">↻<span class="hide-sm"> Pull</span></button>
     <button id="mentorSyncBtn" style="display:none;" title="Review pending Tier 2 Mentor Sync items &amp; queued terms, stamp a request on GitHub, or copy a ready-to-paste Mentor Sync prompt">⚖<span class="hide-sm"> Mentor Sync</span></button>
     <button id="saveBtn" class="btn-primary" disabled title="Commit local edits to main (reviews, batches, reading queue &amp; term queue) (Ctrl/Cmd+S)">Save<span class="hide-sm"> to GitHub</span> (0)</button>
     <button id="themeBtn" class="btn-ghost" style="font-size:15px;padding:4px 9px;" title="Toggle light/dark theme">◐</button>
@@ -2331,7 +2425,7 @@
   <button class="btn-sm" id="backToMainBtn">Switch back to main</button>
 </div>
 
-<main class="workspace">
+<main class="workspace" id="studioWorkspace">
   <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-mobile-head">
@@ -2350,6 +2444,7 @@
         <div class="batch-banner-head">
           <span class="batch-banner-title" id="batchBannerTitle"></span>
           <div class="batch-banner-actions">
+            <button class="btn-ghost btn-sm" id="exploreBatchBtn" title="Explore this batch visually in Native Group Explorer" style="padding:2px 6px;">🗺</button>
             <button class="btn-ghost btn-sm" id="editBatchBtn" title="Edit batch name, scope, or delete" style="padding:2px 6px;">✎</button>
             <button class="btn-ghost btn-sm" id="exitBatchBtn" title="Return to All Wiki" style="padding:2px 6px;">✕</button>
           </div>
@@ -2480,7 +2575,13 @@
       </div>
     </div>
     <div class="home-shell" id="homeShell" style="display:none;"></div>
+    <div class="back-to-explorer-bar" id="backToExplorerBar" style="display:none;">
+      <button type="button" class="btn-sm btn-primary" id="backToExplorerBtn">← Back to Explorer</button>
+      <span class="back-to-explorer-meta" id="backToExplorerMeta"></span>
+      <button type="button" class="btn-sm btn-ghost" id="dismissBackExplorerBtn" title="Dismiss return banner">✕</button>
+    </div>
     <div class="card-shell" id="cardShell" style="display:none;"></div>
+    <div class="explorer-shell" id="explorerShell" style="display:none;"></div>
   </section>
 </main>
 
@@ -2596,26 +2697,26 @@
 (() => {
   "use strict";
 
-  const APP_VERSION = "1.16.1";
+  const APP_VERSION = "1.17.0";
   const EXPLORER_VERSIONS = [
     {
       id: "v03",
       label: "v03 — Hybrid Hover/Pin + Collapsible Inspector",
-      desc: "Dynamic hover when unpinned, locked pin orthogonal to selection, distinct Selected vs. Pinned cues, nested sections & collapsible Inspector.",
+      desc: "Archived standalone prototype: dynamic hover/pin, orthogonal selection & collapsible Inspector.",
       href: "./group-explorer-v03.html",
-      latest: true,
+      latest: false,
     },
     {
       id: "v02",
       label: "v02 — 5 Views + 3 Curated Maps",
-      desc: "Nagel–Bat, D1U1.1 & Aesthetics across all 5 views: calm pinning, clickable arrows, map/column/section guides & live personal stance.",
+      desc: "Archived standalone prototype: Nagel–Bat, D1U1.1 & Aesthetics across all 5 views.",
       href: "./group-explorer-v02.html",
       latest: false,
     },
     {
       id: "v01",
       label: "v01 — 5-Paradigm Explorer",
-      desc: "Baseline exploration: Dialectical Map, 2D Compass, Taxonomy Tree, Scorecard/Auto Matrix & Auto Graph.",
+      desc: "Archived baseline standalone prototype: Dialectical Map, 2D Compass, Tree, Matrix & Graph.",
       href: "./group-explorer-v01.html",
       latest: false,
     },
@@ -2651,7 +2752,11 @@
 
   const state = {
     mode: "disconnected", // disconnected | github | local
-    viewMode: "home", // home | entry
+    viewMode: "home", // home | entry | explorer
+    curatedMaps: {},
+    initialViewMode: null,
+    initialExplorerTab: null,
+    explorerReturnCtx: null,
     lastVisitedSlug: null,
     repo: DEFAULT_REPO,
     token: "",
@@ -4590,6 +4695,7 @@
       termQueueSha: state.remoteTermQueueSha,
       readingQueue: state.remoteReadingQueue,
       readingQueueSha: state.remoteReadingQueueSha,
+      curatedMaps: state.curatedMaps,
     });
   }
 
@@ -4867,12 +4973,22 @@
     applyLoadedBatches(snap.batches || { schema_version: 1, updated_at: "", batches: [] }, snap.batchesSha || null);
     applyLoadedTermQueue(snap.termQueue || { schema_version: 1, updated_at: "", target_batch_id: "on-demand-terms", items: [] }, snap.termQueueSha || null);
     applyLoadedReadingQueue(snap.readingQueue || { schema_version: 1, updated_at: "", items: [] }, snap.readingQueueSha || null);
+    state.curatedMaps = (snap.curatedMaps && typeof snap.curatedMaps === "object") ? snap.curatedMaps : (window.GROUP_MAPS_DATA || {});
     state.reviewLoaded = true;
     activateEntryTimer(state.selectedSlug);
     setConnStatus("offline", "Offline (cached)");
     renderAll();
     updateTimerUi();
     return true;
+  }
+
+  async function fetchGithubCuratedMaps() {
+    try {
+      const payload = await fetchGithubRawJson("core/group_maps/maps.json", state.branch);
+      if (payload && payload.maps && typeof payload.maps === "object") return payload.maps;
+      if (payload && typeof payload === "object") return payload;
+    } catch {}
+    return window.GROUP_MAPS_DATA || {};
   }
 
   async function connectAndLoadFromGithub(silent = false, { isAutoRefresh = false } = {}) {
@@ -4895,21 +5011,25 @@
     if (!isAutoRefresh) setConnStatus("loading", "Connecting…");
     try {
       await loadBranches();
-      const [bundle, revPack, batchPack, tqPack, rqPack] = await Promise.all([
+      const [bundle, revPack, batchPack, tqPack, rqPack, curatedMaps] = await Promise.all([
         fetchGithubRawJson("core/wiki_bundle.json", state.branch),
         fetchGithubReviewWithSha(),
         fetchGithubBatchesWithSha(),
         fetchGithubTermQueueWithSha(),
         fetchGithubReadingQueueWithSha(),
+        fetchGithubCuratedMaps(),
       ]);
       state.mode = "github";
       state.offline = false;
       state.lastSyncAt = Date.now();
+      state.curatedMaps = curatedMaps || {};
       applyLoadedBundle(bundle);
       if (isAutoRefresh) {
         if (prevViewMode === "home") {
           state.viewMode = "home";
           state.selectedSlug = null;
+        } else if (prevViewMode === "explorer") {
+          state.viewMode = "explorer";
         } else if (prevSelected && state.entriesBySlug.has(prevSelected)) {
           state.viewMode = "entry";
           state.selectedSlug = prevSelected;
@@ -5228,8 +5348,17 @@
         const rqRes = await fetch("../core/wiki_reading_queue.json", { cache: "no-store" });
         if (rqRes.ok) rqData = await rqRes.json();
       } catch {}
+      let curatedMaps = window.GROUP_MAPS_DATA || {};
+      try {
+        const gmRes = await fetch("../core/group_maps/maps.json", { cache: "no-store" });
+        if (gmRes.ok) {
+          const gmJson = await gmRes.json();
+          curatedMaps = (gmJson && gmJson.maps && typeof gmJson.maps === "object") ? gmJson.maps : (gmJson || curatedMaps);
+        }
+      } catch {}
       state.mode = "local";
       state.offline = false;
+      state.curatedMaps = curatedMaps;
       applyLoadedBundle(bundle);
       state.remoteReview = clone(review);
       state.review = clone(review);
@@ -5285,7 +5414,11 @@
     elWelcomeState.style.display = "none";
     const target = resolveSlug(state.initialTargetSlug);
     state._hadInitialEntry = !!(target && state.entriesBySlug.has(target));
-    if (target && state.entriesBySlug.has(target)) {
+    if (state.initialViewMode === "explorer") {
+      state.initialViewMode = null;
+      state.viewMode = "explorer";
+      state.selectedSlug = null;
+    } else if (target && state.entriesBySlug.has(target)) {
       state.initialTargetSlug = null;
       state.viewMode = "entry";
       selectEntry(target, { pushHistory: true, skipRender: true });
@@ -5293,6 +5426,8 @@
         const row = elEntryList.querySelector(`.entry-row[data-slug="${CSS.escape(target)}"]`);
         if (row) row.scrollIntoView({ block: "center" });
       });
+    } else if (state.viewMode === "explorer") {
+      // Preserve Explorer mode across reload/branch switch
     } else if (state.viewMode === "entry" && state.selectedSlug && state.entriesBySlug.has(state.selectedSlug)) {
       // Preserve currently open entry across reload/branch switch
     } else {
@@ -6830,6 +6965,8 @@
     try {
       const u = new URL(location.href);
       u.searchParams.delete("entry");
+      u.searchParams.delete("view");
+      u.searchParams.delete("tab");
       if (state.activeBatchId) u.searchParams.set("batch", state.activeBatchId);
       else u.searchParams.delete("batch");
       u.hash = "";
@@ -6840,6 +6977,7 @@
   function openHome({ skipUrl = false } = {}) {
     if (!state.bundle) return;
     hideTermSelectPop();
+    state.explorerReturnCtx = null;
     const prevSlug = state.selectedSlug;
     if (prevSlug) {
       persistTimeDeltas();
@@ -7029,18 +7167,31 @@
 
       <section class="home-section">
         <div class="home-section-head">
-          <span>Group Visualization Explorers</span>
-          <span style="font-size:11.5px;color:var(--text-muted);font-weight:450;">Laptop view · opens in new tab</span>
+          <span>Group Visualization Explorer</span>
+          <span style="font-size:11.5px;color:var(--text-muted);font-weight:450;">Native live mode · all batches supported (press E)</span>
         </div>
         <div class="home-explorer-grid">
-          ${EXPLORER_VERSIONS.map((v) => `
-            <a class="home-explorer-card" href="${escHtml(v.href)}" target="_blank" rel="noopener noreferrer">
+          <button type="button" class="home-explorer-card" id="homeOpenExplorerAll">
+            <div class="explorer-item-head">
+              <span>🗺 Open Native Group Explorer</span>
+              <span class="badge badge-accent">Live</span>
+            </div>
+            <div class="explorer-item-desc">Full-width interactive maps, 2D compass, taxonomy tree, contrast matrix &amp; ego graph across all ${(state.batches?.batches || []).length} batches with live quick-review actions.</div>
+          </button>
+          ${(state.batches?.batches || []).slice(0, 3).map((b) => {
+            const isCur = !!(state.curatedMaps && state.curatedMaps[b.id]);
+            return `<button type="button" class="home-explorer-card" data-home-explore="${escHtml(b.id)}">
               <div class="explorer-item-head">
-                <span>🗺 ${escHtml(v.label)} ↗</span>
-                ${v.latest ? `<span class="badge badge-accent">Latest</span>` : `<span class="badge">Archived</span>`}
+                <span>${isCur ? "★" : "⚡"} ${escHtml(b.name.split("—")[0].trim())}</span>
+                <span class="badge">${(b.entries || []).length}</span>
               </div>
-              <div class="explorer-item-desc">${escHtml(v.desc)}</div>
-            </a>`).join("")}
+              <div class="explorer-item-desc">${escHtml(b.scope || (isCur ? "Curated 5-view dialectical map + live stance overlay" : "Auto-synthesized 5-view live map"))}</div>
+            </button>`;
+          }).join("")}
+        </div>
+        <div class="home-explorer-legacy">
+          <span>Archived standalone prototypes:</span>
+          ${EXPLORER_VERSIONS.map((v) => `<a href="${escHtml(v.href)}" target="_blank" rel="noopener noreferrer">${escHtml(v.id)} ↗</a>`).join(" · ")}
         </div>
       </section>
 
@@ -7127,6 +7278,14 @@
     const newBatchBtn = $("homeNewBatchBtn");
     if (newBatchBtn) newBatchBtn.onclick = () => openBatchModal(null);
 
+    const openExpAllBtn = $("homeOpenExplorerAll");
+    if (openExpAllBtn) {
+      openExpAllBtn.onclick = () => openExplorer({ batchId: state.activeBatchId || undefined });
+    }
+    homeEl.querySelectorAll("[data-home-explore]").forEach((btn) => {
+      btn.onclick = () => openExplorer({ batchId: btn.dataset.homeExplore });
+    });
+
     homeEl.querySelectorAll("[data-home-batch]").forEach((btn) => {
       btn.onclick = () => {
         const bid = btn.dataset.homeBatch;
@@ -7149,21 +7308,153 @@
     });
   }
 
+  // ---------- Native Group Explorer Mode & StudioBridge ----------
+  function syncUrlToExplorer(batchId, tab) {
+    if (location.protocol !== "http:" && location.protocol !== "https:") return;
+    try {
+      const u = new URL(location.href);
+      u.searchParams.delete("entry");
+      u.searchParams.set("view", "explorer");
+      if (batchId) u.searchParams.set("batch", batchId);
+      else u.searchParams.delete("batch");
+      if (tab && tab !== "dialectic") u.searchParams.set("tab", tab);
+      else u.searchParams.delete("tab");
+      u.hash = "";
+      history.replaceState(null, "", u.toString());
+    } catch {}
+  }
+
+  function syncBackToExplorerBar() {
+    const bar = $("backToExplorerBar");
+    const btn = $("backToExplorerBtn");
+    const meta = $("backToExplorerMeta");
+    if (!bar) return;
+    const show = state.viewMode === "entry" && !!state.explorerReturnCtx;
+    bar.style.display = show ? "flex" : "none";
+    if (show && btn && meta) {
+      const ctx = state.explorerReturnCtx;
+      btn.textContent = `← Back to Explorer`;
+      meta.textContent = `Returned from ${ctx.batchName || ctx.batchId}${ctx.pinnedSlug ? " · pinned subgraph preserved" : ""}`;
+    }
+  }
+
+  const studioBridge = {
+    getState() {
+      const maps = (state.curatedMaps && Object.keys(state.curatedMaps).length)
+        ? state.curatedMaps
+        : (window.GROUP_MAPS_DATA || {});
+      return {
+        bundle: state.bundle,
+        batches: state.batches?.batches || [],
+        reviews: state.review?.entries || {},
+        readingQueue: (state.readingQueue || []).map((it) => it.slug),
+        curatedMaps: maps,
+        activeBatchId: state.activeBatchId,
+      };
+    },
+    setReviewStatus(slug, nextStatus) {
+      mutateEntry(slug, (rec) => { rec.status = nextStatus; });
+    },
+    toggleBatchDone(batchId, slug) {
+      const nowDone = toggleBatchEntryDone(batchId, slug);
+      const b = getBatchById(batchId);
+      if (b) {
+        showToast(nowDone ? `Marked done in <strong>${escHtml(b.name)}</strong>.` : `Unchecked in <strong>${escHtml(b.name)}</strong>.`);
+      }
+    },
+    toggleReadingQueue(slug) {
+      if (isQueued(slug)) {
+        removeFromQueue(slug);
+        showToast("Removed from Reading Queue.");
+      } else {
+        enqueueEntry(slug, "");
+      }
+    },
+    openEntryInStudio(slug, returnCtx) {
+      state.explorerReturnCtx = returnCtx || null;
+      selectEntry(slug, { pushHistory: true });
+    },
+    onBackToReading() {
+      if (state.lastVisitedSlug && state.entriesBySlug.has(state.lastVisitedSlug)) {
+        selectEntry(state.lastVisitedSlug, { pushHistory: true });
+      } else {
+        openHome();
+      }
+    },
+    onUrlChange(batchId, tab) {
+      if (state.viewMode === "explorer") syncUrlToExplorer(batchId, tab);
+    },
+  };
+
+  function openExplorer({ batchId, tab, restore = null, skipUrl = false } = {}) {
+    if (!state.bundle) return;
+    hideTermSelectPop();
+    closeExplorerMenu();
+    const prevSlug = state.selectedSlug;
+    if (prevSlug) {
+      persistTimeDeltas();
+      if (state.reviewLoaded && state.timerModeBySlug[prevSlug] === "running") {
+        state.timerModeBySlug[prevSlug] = "paused";
+        persistTimerModes();
+      }
+      persistLastEntrySlug(prevSlug);
+    }
+    state.viewMode = "explorer";
+    state.selectedSlug = null;
+    state.explorerReturnCtx = null;
+    closeMobileSidebar();
+    const targetBatch = restore?.batchId || batchId || state.activeBatchId || (state.batches?.batches?.[0]?.id) || null;
+    const targetTab = restore?.tab || tab || state.initialExplorerTab || undefined;
+    state.initialExplorerTab = null;
+    if (!skipUrl) syncUrlToExplorer(targetBatch, targetTab || "dialectic");
+    renderAll({ preserveScroll: true, explorerOpts: { batchId: targetBatch, tab: targetTab, restore } });
+    if ($("mainPane")) $("mainPane").scrollTop = 0;
+    updateStickyEntryBarVisibility();
+    updateTimerUi();
+  }
+
   function renderAll(opts = {}) {
     renderList(!!opts.preserveScroll);
     renderQueueDock();
     const homeEl = $("homeShell");
+    const expEl = $("explorerShell");
+    const wsEl = $("studioWorkspace");
     const brandBtn = $("homeBrandBtn");
+    const expBtn = $("openExplorerBtn");
     const onHome = !!state.bundle && state.viewMode === "home";
+    const onExplorer = !!state.bundle && state.viewMode === "explorer";
     if (brandBtn) brandBtn.classList.toggle("is-home", onHome);
-    if (onHome) {
+    if (expBtn) expBtn.classList.toggle("is-active", onExplorer);
+    if (wsEl) wsEl.classList.toggle("explorer-mode", onExplorer);
+
+    if (onExplorer) {
+      if (homeEl) homeEl.style.display = "none";
+      elCardShell.style.display = "none";
+      if (expEl) {
+        expEl.style.display = "block";
+        if (window.WikiExplorer) {
+          const eOpts = opts.explorerOpts || {
+            batchId: state.initialBatchId || state.activeBatchId || undefined,
+            tab: state.initialExplorerTab || undefined,
+          };
+          state.initialExplorerTab = null;
+          window.WikiExplorer.mount(expEl, studioBridge, eOpts);
+        }
+      }
+      syncBackToExplorerBar();
+      updateStickyEntryBarVisibility();
+    } else if (onHome) {
+      if (expEl) expEl.style.display = "none";
       if (homeEl) homeEl.style.display = "flex";
       elCardShell.style.display = "none";
+      syncBackToExplorerBar();
       renderHome();
       updateStickyEntryBarVisibility();
     } else if (state.bundle) {
+      if (expEl) expEl.style.display = "none";
       if (homeEl) homeEl.style.display = "none";
       elCardShell.style.display = "flex";
+      syncBackToExplorerBar();
       renderCard();
     }
     updateMentorSyncButton();
@@ -7174,6 +7465,8 @@
     if (location.protocol !== "http:" && location.protocol !== "https:") return;
     try {
       const u = new URL(location.href);
+      u.searchParams.delete("view");
+      u.searchParams.delete("tab");
       u.searchParams.set("entry", slug);
       if (state.activeBatchId) u.searchParams.set("batch", state.activeBatchId);
       else u.searchParams.delete("batch");
@@ -7975,7 +8268,38 @@
     };
   }
 
-  // Topbar Explorers Versions dropdown menu
+  // Topbar Native Explorer Button, Batch Banner Explorer Trigger & Back-to-Explorer Bar
+  const elOpenExplorerBtn = $("openExplorerBtn");
+  if (elOpenExplorerBtn) {
+    elOpenExplorerBtn.onclick = () => {
+      if (!state.bundle) return;
+      if (state.viewMode === "explorer") studioBridge.onBackToReading();
+      else openExplorer({ batchId: state.activeBatchId || undefined });
+    };
+  }
+  const elExploreBatchBtn = $("exploreBatchBtn");
+  if (elExploreBatchBtn) {
+    elExploreBatchBtn.onclick = () => {
+      if (state.bundle && state.activeBatchId) openExplorer({ batchId: state.activeBatchId });
+    };
+  }
+  const elBackToExplorerBtn = $("backToExplorerBtn");
+  if (elBackToExplorerBtn) {
+    elBackToExplorerBtn.onclick = () => {
+      if (!state.bundle || !state.explorerReturnCtx) return;
+      const ctx = state.explorerReturnCtx;
+      openExplorer({ restore: ctx });
+    };
+  }
+  const elDismissBackExplorerBtn = $("dismissBackExplorerBtn");
+  if (elDismissBackExplorerBtn) {
+    elDismissBackExplorerBtn.onclick = () => {
+      state.explorerReturnCtx = null;
+      syncBackToExplorerBar();
+    };
+  }
+
+  // Topbar Archived Standalone Explorer Prototypes dropdown menu
   function closeExplorerMenu() {
     const wrap = $("explorerMenuWrap");
     const btn = $("explorerMenuBtn");
@@ -7988,12 +8312,12 @@
     const drop = $("explorerDropdown");
     if (!wrap || !btn || !drop) return;
     drop.innerHTML = `
-      <div class="explorer-drop-head">Group Explorer Versions</div>
+      <div class="explorer-drop-head">Archived Standalone Prototypes</div>
       ${EXPLORER_VERSIONS.map((v) => `
         <a class="explorer-item" role="menuitem" href="${escHtml(v.href)}" target="_blank" rel="noopener noreferrer">
           <div class="explorer-item-head">
             <span>${escHtml(v.label)} ↗</span>
-            ${v.latest ? `<span class="badge badge-accent">Latest</span>` : `<span class="badge">${escHtml(v.id)}</span>`}
+            <span class="badge">${escHtml(v.id)}</span>
           </div>
           <div class="explorer-item-desc">${escHtml(v.desc)}</div>
         </a>`).join("")}
@@ -8048,16 +8372,28 @@
     }
     if (inInput) return;
 
+    if (ev.key.toLowerCase() === "e" && !ev.metaKey && !ev.ctrlKey && !ev.altKey) {
+      if (state.bundle) {
+        ev.preventDefault();
+        if (state.viewMode === "explorer") studioBridge.onBackToReading();
+        else openExplorer({ batchId: state.activeBatchId || undefined });
+      }
+      return;
+    }
+    if (ev.key.toLowerCase() === "h" && !ev.metaKey && !ev.ctrlKey && !ev.altKey) {
+      if (state.bundle) {
+        ev.preventDefault();
+        openHome();
+      }
+      return;
+    }
+    if (state.viewMode === "explorer") return;
+
     if (ev.key === "/") {
       ev.preventDefault();
       if (window.innerWidth <= 860) setMobileSidebarOpen(true);
       elSearch.focus();
       elSearch.select();
-    } else if (ev.key.toLowerCase() === "h" && !ev.metaKey && !ev.ctrlKey && !ev.altKey) {
-      if (state.bundle) {
-        ev.preventDefault();
-        openHome();
-      }
     } else if (ev.key.toLowerCase() === "q" && !ev.metaKey && !ev.ctrlKey && !ev.altKey) {
       ev.preventDefault();
       toggleQueueClickMode();
@@ -8088,6 +8424,10 @@
   function readDeepLinkParams() {
     try {
       const params = new URLSearchParams(location.search);
+      const viewParam = (params.get("view") || "").trim().toLowerCase();
+      if (viewParam === "explorer") state.initialViewMode = "explorer";
+      const tabParam = (params.get("tab") || "").trim().toLowerCase();
+      if (tabParam) state.initialExplorerTab = tabParam;
       const entryParam = (params.get("entry") || "").trim();
       if (entryParam) {
         state.initialTargetSlug = entryParam;
