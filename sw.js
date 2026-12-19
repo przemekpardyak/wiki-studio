@@ -1,5 +1,5 @@
 /* Wiki Studio Service Worker (Option B: App-Shell Offline Cache, Network-First) */
-const CACHE_NAME = "wiki-studio-shell-v1.17.5";
+const CACHE_NAME = "wiki-studio-shell-v1.17.6";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
@@ -34,6 +34,8 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   // Only cache same-origin app-shell assets (never intercept GitHub API or raw requests with tokens)
   if (url.origin !== self.location.origin) return;
+  // Never intercept /beta/ preview channel so Stable and Beta remain strictly isolated
+  if (/(?:^|\/)beta(?:\/|$)/.test(url.pathname)) return;
 
   event.respondWith(
     fetch(req)
