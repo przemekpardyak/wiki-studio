@@ -2384,7 +2384,7 @@
   <button type="button" class="brand brand-btn" id="homeBrandBtn" title="Return to Wiki Studio Home (H)">
     <span class="brand-home-icon" aria-hidden="true">⌂</span>
     <span class="brand-title">Wiki<span class="hide-sm"> Studio</span></span>
-    <span class="brand-sub" id="versionLabel">v1.17.0</span>
+    <span class="brand-sub" id="versionLabel">v1.17.1</span>
   </button>
   <span class="conn-pill" id="connPill" title="Connection status">
     <span class="conn-dot"></span>
@@ -2697,7 +2697,7 @@
 (() => {
   "use strict";
 
-  const APP_VERSION = "1.17.0";
+  const APP_VERSION = "1.17.1";
   const EXPLORER_VERSIONS = [
     {
       id: "v03",
@@ -4991,10 +4991,10 @@
     return window.GROUP_MAPS_DATA || {};
   }
 
-  async function connectAndLoadFromGithub(silent = false, { isAutoRefresh = false } = {}) {
+  async function connectAndLoadFromGithub(silent = false, { isAutoRefresh = false, fallbackBranch = null } = {}) {
     if (!state.token || !state.repo) {
       setConnStatus("disconnected", "Not connected");
-      return;
+      return false;
     }
     const prevViewMode = state.viewMode;
     const prevSelected = state.selectedSlug;
@@ -5023,6 +5023,8 @@
       state.offline = false;
       state.lastSyncAt = Date.now();
       state.curatedMaps = curatedMaps || {};
+      saveConfig();
+      renderBranchSelector();
       applyLoadedBundle(bundle);
       if (isAutoRefresh) {
         if (prevViewMode === "home") {
@@ -5069,15 +5071,48 @@
       } else if (!silent) {
         showToast(`Connected to <strong>${escHtml(state.repo)}</strong> (${escHtml(state.branch)})`);
       }
+      return true;
     } catch (err) {
-      if (isAutoRefresh) return;
+      if (isAutoRefresh) return false;
       const isNetworkErr = !navigator.onLine || /failed to fetch|networkerror|load failed/i.test(String(err?.message || ""));
       if (isNetworkErr && await tryLoadOfflineSnapshot()) {
         showToast("Offline — loaded cached Wiki Studio snapshot (edits save locally).", 4500);
-        return;
+        return false;
+      }
+      // Auto-recover if a non-main branch failed to load (e.g. older branch lacking core/wiki_bundle.json or deleted branch)
+      if (!isNetworkErr && state.branch !== "main") {
+        const failedBranch = state.branch;
+        const recoverTo = (fallbackBranch && fallbackBranch !== failedBranch) ? fallbackBranch : "main";
+        const is404 = /\b404\b|not found/i.test(String(err?.message || ""));
+        state.branch = recoverTo;
+        saveConfig();
+        renderBranchSelector();
+        if (state.bundle && fallbackBranch && fallbackBranch === recoverTo) {
+          // Already had a working bundle on fallbackBranch — stay cleanly connected without losing state!
+          setConnStatus("connected", `GitHub · ${state.branch}`);
+          showToast(
+            is404
+              ? `Branch <strong>${escHtml(failedBranch)}</strong> has no <code>core/wiki_bundle.json</code> (older branch before Wiki Studio) — stayed on <strong>${escHtml(state.branch)}</strong>.`
+              : `Could not load branch <strong>${escHtml(failedBranch)}</strong> (${escHtml(err.message)}) — stayed on <strong>${escHtml(state.branch)}</strong>.`,
+            6500
+          );
+          return false;
+        }
+        // Boot-time or fresh recovery: automatically reload from main
+        const recovered = await connectAndLoadFromGithub(true, { fallbackBranch: null });
+        if (recovered) {
+          showToast(
+            is404
+              ? `Branch <strong>${escHtml(failedBranch)}</strong> has no <code>core/wiki_bundle.json</code> — automatically switched back to <strong>${escHtml(state.branch)}</strong>.`
+              : `Could not load branch <strong>${escHtml(failedBranch)}</strong> — automatically switched back to <strong>${escHtml(state.branch)}</strong>.`,
+            6500
+          );
+          return false;
+        }
       }
       setConnStatus("error", "Sync error");
       showToast(`GitHub load failed: ${escHtml(err.message)}`, 6000);
+      return false;
     }
   }
 
@@ -5455,18 +5490,21 @@
     elConnPill.className = `conn-pill ${kind}`;
     elConnText.textContent = label;
     const isGh = kind === "connected";
+    const hasGhCreds = !!(state.token && state.repo);
     const isReady = kind === "connected" || kind === "local" || kind === "offline";
-    elBranchWrap.style.display = isGh ? "inline-flex" : "none";
-    elPullBtn.style.display = (isGh || kind === "offline") ? "inline-flex" : "none";
+    elBranchWrap.style.display = (isGh || (hasGhCreds && (kind === "error" || kind === "loading"))) ? "inline-flex" : "none";
+    elPullBtn.style.display = (isGh || kind === "offline" || (hasGhCreds && kind === "error")) ? "inline-flex" : "none";
     if (elMentorSyncBtn) {
-      elMentorSyncBtn.style.display = isReady ? "inline-flex" : "none";
+      elMentorSyncBtn.style.display = (isReady || (hasGhCreds && !!state.bundle)) ? "inline-flex" : "none";
     }
     if (elGhWikiTopLink) {
-      elGhWikiTopLink.style.display = isReady ? "inline-flex" : "none";
+      elGhWikiTopLink.style.display = (isReady || (hasGhCreds && !!state.bundle)) ? "inline-flex" : "none";
       elGhWikiTopLink.href = ghBlobUrl("wiki/INDEX.md");
     }
-    if (isGh && state.branch !== "main") {
-      elBranchBannerText.textContent = `Previewing wiki from branch "${state.branch}". Any review, batch, reading queue & term queue updates still save safely to main.`;
+    if (hasGhCreds && state.branch !== "main" && (isGh || kind === "error")) {
+      elBranchBannerText.textContent = kind === "error"
+        ? `Could not load wiki from branch "${state.branch}". Switch back to main to resume syncing.`
+        : `Previewing wiki from branch "${state.branch}". Any review, batch, reading queue & term queue updates still save safely to main.`;
       elBranchBanner.classList.add("show");
     } else {
       elBranchBanner.classList.remove("show");
@@ -7734,14 +7772,15 @@
   };
 
   elBranchSelect.onchange = async () => {
+    const prevBranch = state.branch || "main";
     state.branch = elBranchSelect.value;
-    saveConfig();
-    await connectAndLoadFromGithub(false);
+    await connectAndLoadFromGithub(false, { fallbackBranch: prevBranch });
   };
   $("backToMainBtn").onclick = async () => {
     state.branch = "main";
     saveConfig();
-    await connectAndLoadFromGithub(false);
+    renderBranchSelector();
+    await connectAndLoadFromGithub(false, { fallbackBranch: "main" });
   };
   elPullBtn.onclick = () => connectAndLoadFromGithub(false);
   elSaveBtn.onclick = saveReviewToGithub;
