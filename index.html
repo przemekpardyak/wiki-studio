@@ -2371,7 +2371,7 @@
   <button type="button" class="brand brand-btn" id="homeBrandBtn" title="Return to Wiki Studio Home (H)">
     <span class="brand-home-icon" aria-hidden="true">⌂</span>
     <span class="brand-title">Wiki<span class="hide-sm"> Studio</span></span>
-    <span class="brand-sub" id="versionLabel">v1.17.3</span>
+    <span class="brand-sub" id="versionLabel">v1.17.4</span>
   </button>
   <div class="topbar-spacer"></div>
   <div class="topbar-actions">
@@ -2671,7 +2671,7 @@
 (() => {
   "use strict";
 
-  const APP_VERSION = "1.17.3";
+  const APP_VERSION = "1.17.4";
   const EXPLORER_VERSIONS = [
     {
       id: "v03",
@@ -3182,6 +3182,7 @@
       }
     }
     if (state.selectedSlug) syncUrlToEntry(state.selectedSlug);
+    else if (state.viewMode === "home") syncUrlToHome();
     renderAll({ preserveScroll: false });
   }
 
@@ -4871,8 +4872,7 @@
     state.batches = clone(state.remoteBatches);
     loadBatchDraftOverlay();
 
-    // Restore deep-linked ?batch=<id> or saved active batch
-    const hadInitialBatchParam = !!state.initialBatchId;
+    // Restore deep-linked ?batch=<id> or saved active batch (never hijack viewMode on reload!)
     let desired = state.initialBatchId;
     state.initialBatchId = null;
     if (!desired) {
@@ -4883,14 +4883,6 @@
       elSortBatchOpt.style.display = "";
       state.filters.sort = "batch_order";
       elSort.value = "batch_order";
-      const b = getBatchById(desired);
-      if (hadInitialBatchParam && b && b.entries.length > 0 && !state._hadInitialEntry && !b.entries.includes(state.selectedSlug)) {
-        const firstTodo = b.entries.find((s) => !isBatchEntryDone(b, s)) || b.entries[0];
-        if (firstTodo && state.entriesBySlug.has(firstTodo)) {
-          state.viewMode = "entry";
-          selectEntry(firstTodo, { pushHistory: false, skipRender: true });
-        }
-      }
     } else {
       state.activeBatchId = null;
       elSortBatchOpt.style.display = "none";
