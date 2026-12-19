@@ -463,6 +463,86 @@
     align-items: center;
     gap: 8px;
   }
+  .explorer-menu-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+  .explorer-dropdown {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    min-width: 310px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+    padding: 6px;
+    z-index: 250;
+  }
+  .explorer-menu-wrap.open .explorer-dropdown { display: flex; flex-direction: column; gap: 4px; }
+  .explorer-drop-head {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    padding: 4px 8px 6px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 2px;
+  }
+  .explorer-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 9px;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    color: var(--text);
+    border: 1px solid transparent;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  .explorer-item:hover {
+    background: var(--surface-2);
+    border-color: var(--accent);
+    text-decoration: none;
+  }
+  .explorer-item-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .explorer-item-desc {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    line-height: 1.35;
+  }
+  .home-explorer-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 8px;
+  }
+  .home-explorer-card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 11px 13px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    text-decoration: none;
+    transition: border-color 0.15s, transform 0.12s;
+  }
+  .home-explorer-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+    text-decoration: none;
+  }
   .branch-wrap {
     display: inline-flex;
     align-items: center;
@@ -2136,7 +2216,7 @@
     }
     .mobile-menu-btn { display: inline-flex; }
     .brand-title { font-size: 16px; }
-    .brand-sub, .conn-pill, #ghWikiTopLink, .branch-wrap { display: none !important; }
+    .brand-sub, .conn-pill, #ghWikiTopLink, .branch-wrap, .explorer-menu-wrap { display: none !important; }
     .topbar-actions { gap: 5px; }
     .topbar-actions button {
       padding: 6px 9px;
@@ -2213,7 +2293,7 @@
   <button type="button" class="brand brand-btn" id="homeBrandBtn" title="Return to Wiki Studio Home (H)">
     <span class="brand-home-icon" aria-hidden="true">⌂</span>
     <span class="brand-title">Wiki<span class="hide-sm"> Studio</span></span>
-    <span class="brand-sub" id="versionLabel">v1.15.0</span>
+    <span class="brand-sub" id="versionLabel">v1.16.0</span>
   </button>
   <span class="conn-pill" id="connPill" title="Connection status">
     <span class="conn-dot"></span>
@@ -2224,6 +2304,10 @@
     <div class="branch-wrap" id="branchWrap" style="display:none;">
       <label for="branchSelect">Branch:</label>
       <select id="branchSelect" title="Switch wiki branch (review, batch, reading queue &amp; term queue saves always go to main)"></select>
+    </div>
+    <div class="explorer-menu-wrap" id="explorerMenuWrap">
+      <button type="button" id="explorerMenuBtn" aria-haspopup="true" aria-expanded="false" title="Open Group Visualization Explorer versions in a new tab">🗺 Explorers ▾</button>
+      <div class="explorer-dropdown" id="explorerDropdown" role="menu"></div>
     </div>
     <a id="ghWikiTopLink" class="btn-link" href="#" target="_blank" rel="noopener noreferrer" style="display:none;" title="Open full Wiki Index on GitHub">GitHub Wiki ↗</a>
     <button id="pullBtn" title="Pull latest wiki bundle, reviews, batches, reading queue, and term queue from GitHub" style="display:none;">↻<span class="hide-sm"> Pull</span></button>
@@ -2512,7 +2596,23 @@
 (() => {
   "use strict";
 
-  const APP_VERSION = "1.15.0";
+  const APP_VERSION = "1.16.0";
+  const EXPLORER_VERSIONS = [
+    {
+      id: "v02",
+      label: "v02 — Dialectical Map Lab",
+      desc: "Pin subgraphs, clickable arrows with stance alignment, map/column/section guides & live personal stance (no thinkers).",
+      href: "./group-explorer-v02.html",
+      latest: true,
+    },
+    {
+      id: "v01",
+      label: "v01 — 5-Paradigm Explorer",
+      desc: "Baseline exploration: Dialectical Map, 2D Compass, Taxonomy Tree, Scorecard/Auto Matrix & Auto Graph.",
+      href: "./group-explorer-v01.html",
+      latest: false,
+    },
+  ];
   const DEFAULT_REPO = "";
   const LS_CONFIG = "phi_wiki_studio_cfg_v1";
   const LS_THEME = "phi_wiki_studio_theme_v1";
@@ -6920,6 +7020,23 @@
         </div>
       </section>
 
+      <section class="home-section">
+        <div class="home-section-head">
+          <span>Group Visualization Explorers</span>
+          <span style="font-size:11.5px;color:var(--text-muted);font-weight:450;">Laptop view · opens in new tab</span>
+        </div>
+        <div class="home-explorer-grid">
+          ${EXPLORER_VERSIONS.map((v) => `
+            <a class="home-explorer-card" href="${escHtml(v.href)}" target="_blank" rel="noopener noreferrer">
+              <div class="explorer-item-head">
+                <span>🗺 ${escHtml(v.label)} ↗</span>
+                ${v.latest ? `<span class="badge badge-accent">Latest</span>` : `<span class="badge">Archived</span>`}
+              </div>
+              <div class="explorer-item-desc">${escHtml(v.desc)}</div>
+            </a>`).join("")}
+        </div>
+      </section>
+
       ${recentHtml}
     `;
 
@@ -7851,6 +7968,46 @@
     };
   }
 
+  // Topbar Explorers Versions dropdown menu
+  function closeExplorerMenu() {
+    const wrap = $("explorerMenuWrap");
+    const btn = $("explorerMenuBtn");
+    if (wrap) wrap.classList.remove("open");
+    if (btn) btn.setAttribute("aria-expanded", "false");
+  }
+  function initExplorerMenu() {
+    const wrap = $("explorerMenuWrap");
+    const btn = $("explorerMenuBtn");
+    const drop = $("explorerDropdown");
+    if (!wrap || !btn || !drop) return;
+    drop.innerHTML = `
+      <div class="explorer-drop-head">Group Explorer Versions</div>
+      ${EXPLORER_VERSIONS.map((v) => `
+        <a class="explorer-item" role="menuitem" href="${escHtml(v.href)}" target="_blank" rel="noopener noreferrer">
+          <div class="explorer-item-head">
+            <span>${escHtml(v.label)} ↗</span>
+            ${v.latest ? `<span class="badge badge-accent">Latest</span>` : `<span class="badge">v01</span>`}
+          </div>
+          <div class="explorer-item-desc">${escHtml(v.desc)}</div>
+        </a>`).join("")}
+    `;
+    btn.onclick = (ev) => {
+      ev.stopPropagation();
+      const willOpen = !wrap.classList.contains("open");
+      wrap.classList.toggle("open", willOpen);
+      btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+    };
+    drop.querySelectorAll("a").forEach((a) => {
+      a.addEventListener("click", () => closeExplorerMenu());
+    });
+    document.addEventListener("click", (ev) => {
+      if (wrap.classList.contains("open") && !wrap.contains(ev.target)) {
+        closeExplorerMenu();
+      }
+    });
+  }
+  initExplorerMenu();
+
   // Keyboard shortcuts
   document.addEventListener("keydown", (ev) => {
     const tag = (ev.target?.tagName || "").toLowerCase();
@@ -7862,6 +8019,8 @@
       return;
     }
     if (ev.key === "Escape") {
+      const expWrap = $("explorerMenuWrap");
+      if (expWrap && expWrap.classList.contains("open")) { closeExplorerMenu(); return; }
       if (state.mobileSidebarOpen) { closeMobileSidebar(); return; }
       if (elTermSelectPop && elTermSelectPop.classList.contains("show")) { hideTermSelectPop(); return; }
       if (elMentorSyncModal.classList.contains("open")) { closeMentorSyncModal(); return; }

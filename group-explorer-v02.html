@@ -1,0 +1,1841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dialectical Map v02 — Wiki Studio Group Explorer</title>
+<style>
+  :root {
+    --background: #f5f7fa;
+    --card: #ffffff;
+    --card-soft: #f8fafc;
+    --foreground: #17202b;
+    --muted-foreground: #5a6778;
+    --border: #d9e1eb;
+    --primary: #274c77;
+    --primary-foreground: #ffffff;
+    --success: #15803d;
+    --warning: #b45309;
+    --error: #be123c;
+    --chart-1: #2563eb;
+    --chart-2: #0d9488;
+    --chart-3: #d97706;
+    --chart-4: #7c3aed;
+    /* Stance palette (distinct & legible on light) */
+    --st-endorse: #059669;
+    --st-lean-for: #0d9488;
+    --st-nuanced: #d97706;
+    --st-questioning: #7c3aed;
+    --st-suspended: #475569;
+    --st-lean-against: #ea580c;
+    --st-reject: #dc2626;
+  }
+  [data-theme="dark"] {
+    --background: #10141b;
+    --card: #171d27;
+    --card-soft: #1d2532;
+    --foreground: #e6ecf5;
+    --muted-foreground: #96a4b8;
+    --border: #2a3546;
+    --primary: #60a5fa;
+    --primary-foreground: #0d1219;
+    --success: #34d399;
+    --warning: #fbbf24;
+    --error: #fb7185;
+    --chart-1: #60a5fa;
+    --chart-2: #2dd4bf;
+    --chart-3: #f59e0b;
+    --chart-4: #a78bfa;
+    /* Stance palette (distinct & legible on dark) */
+    --st-endorse: #10b981;
+    --st-lean-for: #2dd4bf;
+    --st-nuanced: #fbbf24;
+    --st-questioning: #c084fc;
+    --st-suspended: #94a3b8;
+    --st-lean-against: #fb923c;
+    --st-reject: #f87171;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    font-size: 14px;
+    line-height: 1.48;
+    min-height: 100vh;
+  }
+  button { font: inherit; color: inherit; background: transparent; border: none; cursor: pointer; }
+  a { color: inherit; text-decoration: none; }
+  .hidden { display: none !important; }
+  .muted { color: var(--muted-foreground); }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+  .shell {
+    max-width: 1680px;
+    margin: 0 auto;
+    padding: 12px 18px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+
+  /* Topbar */
+  .topbar {
+    padding: 10px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .brand-title { font-size: 15.5px; font-weight: 700; letter-spacing: -0.01em; margin: 0; }
+  .ver-badge {
+    font-size: 11.5px;
+    font-weight: 650;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--primary) 16%, transparent);
+    color: var(--primary);
+    border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+  }
+  .chip-soft {
+    font-size: 11.5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: color-mix(in srgb, var(--foreground) 5%, transparent);
+    color: var(--muted-foreground);
+  }
+  .controls { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-size: 12px; }
+  .ctrl-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--background);
+    cursor: pointer;
+    user-select: none;
+  }
+  .ctrl-toggle:hover { border-color: var(--primary); }
+  .btn-outline {
+    padding: 5px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--background);
+    font-size: 12px;
+    font-weight: 550;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .btn-primary:hover { opacity: 0.92; }
+  select.ver-select {
+    font: inherit;
+    font-size: 12px;
+    background: var(--background);
+    color: var(--foreground);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 5px 9px;
+    font-weight: 550;
+  }
+
+  /* Main Workspace */
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 390px;
+    gap: 12px;
+    align-items: start;
+  }
+  @media (max-width: 1180px) {
+    .workspace { grid-template-columns: 1fr; }
+  }
+  .canvas-panel { padding: 14px 16px 16px; min-width: 0; }
+
+  /* Clickable Map Header Banner */
+  .map-head-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .map-title-btn {
+    flex: 1 1 420px;
+    text-align: left;
+    padding: 9px 13px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--card-soft);
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .map-title-btn:hover { border-color: var(--primary); }
+  .map-title-btn.is-inspected {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 28%, transparent);
+  }
+  .map-flow-crumbs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    font-size: 11.5px;
+    margin-top: 4px;
+    color: var(--muted-foreground);
+  }
+  .pin-status-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--background);
+    font-size: 12px;
+    min-width: 240px;
+  }
+  .pin-status-box.is-pinned {
+    border-color: var(--primary);
+    background: color-mix(in srgb, var(--primary) 10%, var(--background));
+  }
+
+  /* Legend Strip */
+  .legend-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 11px;
+    margin-bottom: 12px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--background);
+    font-size: 11.5px;
+  }
+  .legend-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .stance-swatch {
+    width: 10px; height: 10px; border-radius: 3px; display: inline-block; flex-shrink: 0;
+  }
+
+  /* Dialectical Stage */
+  .dial-stage { position: relative; }
+  .dial-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 12;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .lanes-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    position: relative;
+    z-index: 2;
+  }
+  @media (max-width: 980px) { .lanes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  .lane-card {
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: var(--card-soft);
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .col-head-btn {
+    width: 100%;
+    text-align: left;
+    padding: 8px 9px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .col-head-btn:hover { border-color: var(--primary); }
+  .col-head-btn.is-inspected {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 30%, transparent);
+  }
+  .col-title-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .col-title { font-size: 12.5px; font-weight: 700; margin: 0; }
+  .info-cue {
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    color: var(--muted-foreground);
+  }
+  .col-sub { font-size: 11.5px; color: var(--muted-foreground); margin-top: 2px; }
+  .stance-bar-track {
+    height: 6px;
+    border-radius: 999px;
+    margin-top: 7px;
+    overflow: hidden;
+    display: flex;
+    background: color-mix(in srgb, var(--foreground) 9%, transparent);
+  }
+  .stance-bar-seg { height: 100%; }
+  .col-stats-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted-foreground);
+    margin-top: 4px;
+  }
+
+  /* Clickable Section Header */
+  .sec-head-btn {
+    width: 100%;
+    text-align: left;
+    padding: 4px 7px;
+    margin-bottom: 5px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 650;
+    color: var(--muted-foreground);
+    transition: background 0.12s, border-color 0.12s, color 0.12s;
+  }
+  .sec-head-btn:hover {
+    background: var(--card);
+    border-color: var(--border);
+    color: var(--foreground);
+  }
+  .sec-head-btn.is-inspected {
+    background: color-mix(in srgb, var(--primary) 12%, var(--card));
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  /* Concept Pills */
+  .pill-stack { display: flex; flex-direction: column; gap: 5px; }
+  .pill-row {
+    display: flex;
+    align-items: stretch;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    overflow: hidden;
+    transition: opacity 0.15s, border-color 0.15s, box-shadow 0.15s;
+    position: relative;
+  }
+  .pill-row:hover { border-color: color-mix(in srgb, var(--primary) 65%, var(--border)); }
+  .pill-row.is-pinned-root {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--primary) 40%, transparent);
+  }
+  .pill-row.is-inspected-only {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--primary) 30%, transparent);
+  }
+  .pill-row.is-edge-endpoint {
+    border-color: var(--foreground);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--foreground) 35%, transparent);
+  }
+  .pill-row.is-dim { opacity: 0.22; }
+  .pill-row.is-challenge { border-color: var(--error); }
+  .pill-row.is-support { border-color: var(--success); }
+  .pill-row.is-refine { border-color: var(--chart-1); }
+  .pill-row.is-contrast { border-color: var(--warning); }
+  .pill-row.gap-dim { opacity: 0.25 !important; }
+
+  .pill-stance-strip {
+    width: 4.5px;
+    flex-shrink: 0;
+    background: transparent;
+  }
+  .pill-main-btn {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+    padding: 6px 5px 6px 7px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    font-size: 11.8px;
+  }
+  .pill-left { display: flex; align-items: center; gap: 5px; min-width: 0; }
+  .pill-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 550; }
+  .pill-right { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
+  .stance-mini-tag {
+    font-size: 10px;
+    font-weight: 650;
+    padding: 1px 4.5px;
+    border-radius: 5px;
+    line-height: 1.3;
+  }
+  .pin-btn {
+    width: 21px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-left: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+    font-size: 11px;
+    opacity: 0.45;
+    transition: opacity 0.12s, background 0.12s;
+  }
+  .pill-row:hover .pin-btn, .pin-btn.active { opacity: 1; }
+  .pin-btn:hover { background: color-mix(in srgb, var(--primary) 14%, transparent); }
+  .pin-btn.active {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+
+  .status-dot { width: 8px; height: 8px; border-radius: 999px; display: inline-block; flex-shrink: 0; }
+  .st-deeply-reviewed { background: var(--chart-4); }
+  .st-understood { background: var(--success); }
+  .st-read { background: var(--chart-1); }
+  .st-deferred { background: var(--warning); }
+  .st-unread, .st-unreviewed { background: transparent; border: 1.5px solid var(--muted-foreground); }
+
+  /* Interactive SVG Arrows */
+  .edge-hit { pointer-events: stroke; cursor: pointer; }
+  .edge-badge-group { pointer-events: all; cursor: pointer; }
+  .edge-badge-group:hover circle { stroke-width: 2.4; }
+  .edge-vis { pointer-events: none; transition: stroke-opacity 0.12s, stroke-width 0.12s; }
+
+  /* Inspector */
+  .inspector-panel {
+    padding: 14px 16px;
+    position: sticky;
+    top: 12px;
+    max-height: calc(100vh - 24px);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+  .inspector-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .insp-kicker {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted-foreground);
+  }
+  .box {
+    padding: 10px 11px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--background);
+  }
+  .box-lbl {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted-foreground);
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .stance-card {
+    padding: 10px 11px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--card-soft);
+  }
+  .stance-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 650;
+  }
+  .take-prose {
+    font-size: 12.5px;
+    line-height: 1.52;
+    white-space: pre-wrap;
+    margin: 6px 0 0;
+  }
+  .edge-list-btn {
+    width: 100%;
+    text-align: left;
+    padding: 7px 9px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--background);
+    margin-bottom: 5px;
+    transition: border-color 0.12s;
+  }
+  .edge-list-btn:hover { border-color: var(--primary); }
+  .edge-list-btn.is-active {
+    border-color: var(--primary);
+    background: color-mix(in srgb, var(--primary) 10%, var(--background));
+  }
+  .mini-entry-btn {
+    width: 100%;
+    text-align: left;
+    padding: 6px 8px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    margin-bottom: 4px;
+  }
+  .mini-entry-btn:hover { border-color: var(--primary); }
+  .foot-note {
+    margin-top: 10px;
+    font-size: 11.5px;
+    color: var(--muted-foreground);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+</style>
+</head>
+<body>
+  <div class="shell">
+    <!-- Topbar -->
+    <header class="panel topbar">
+      <div class="brand-row">
+        <h1 class="brand-title">Dialectical Map</h1>
+        <span class="ver-badge">v02</span>
+        <span id="metaChip" class="chip-soft">Loading live data…</span>
+      </div>
+      <div class="controls">
+        <select id="versionSelect" class="ver-select" title="Switch Explorer version">
+          <option value="v02" selected>v02 — Dialectical Map Lab (Current)</option>
+          <option value="v01">v01 — 5-Paradigm Explorer (Baseline)</option>
+        </select>
+        <label class="ctrl-toggle" title="Color cards & column bars by your personal stance">
+          <input id="toggleStance" type="checkbox" checked style="accent-color:var(--primary);" />
+          <span>My Stance</span>
+        </label>
+        <label class="ctrl-toggle" title="Show dashed amber Wiki Contrast arrows alongside curated dialectical arrows">
+          <input id="toggleContrasts" type="checkbox" checked style="accent-color:var(--primary);" />
+          <span>Wiki Contrasts</span>
+        </label>
+        <label class="ctrl-toggle" title="Dim entries already checked off in this batch">
+          <input id="toggleGaps" type="checkbox" style="accent-color:var(--primary);" />
+          <span>Unread Gaps <span id="todoCount" class="muted"></span></span>
+        </label>
+        <button id="refreshBtn" class="btn-outline" title="Reload latest reviews & stance from GitHub">↻ Sync</button>
+        <button id="themeBtn" class="btn-outline" title="Toggle light/dark theme">◐ Theme</button>
+        <a href="./" class="btn-outline">← Wiki Studio</a>
+      </div>
+    </header>
+
+    <div id="authNotice" class="panel hidden" style="padding:24px; text-align:center;"></div>
+
+    <div id="mainWorkspace" class="workspace hidden">
+      <!-- Left: Dialectical Map Canvas -->
+      <section class="panel canvas-panel">
+        <!-- Clickable Map Header + Pin Status -->
+        <div class="map-head-bar">
+          <button id="mapHeaderBtn" class="map-title-btn" title="Click to read the Map Overview & your overall Stance Snapshot">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <span style="font-size:14px;font-weight:700;">Nagel — What Is It Like to Be a Bat? <span class="muted" style="font-weight:450;">(Dialectical Flow)</span></span>
+              <span class="info-cue">ⓘ Map Overview</span>
+            </div>
+            <div class="map-flow-crumbs">
+              <span style="color:var(--chart-1);font-weight:600;">1. Phenomenon</span>
+              <span>→</span>
+              <span style="color:var(--error);font-weight:600;">2. Challenges</span>
+              <span>→</span>
+              <span style="color:var(--chart-2);font-weight:600;">3. Physicalist Responses</span>
+              <span>vs.</span>
+              <span style="color:var(--chart-4);font-weight:600;">4. Non-Physicalist Ontologies</span>
+            </div>
+          </button>
+
+          <div id="pinStatusBox" class="pin-status-box"></div>
+        </div>
+
+        <!-- Compact Legend -->
+        <div class="legend-strip">
+          <div class="legend-group">
+            <strong class="muted">Stance:</strong>
+            <span style="display:inline-flex;align-items:center;gap:4px;"><span class="stance-swatch" style="background:var(--st-endorse)"></span>Endorse</span>
+            <span style="display:inline-flex;align-items:center;gap:4px;"><span class="stance-swatch" style="background:var(--st-lean-for)"></span>Lean For</span>
+            <span style="display:inline-flex;align-items:center;gap:4px;"><span class="stance-swatch" style="background:var(--st-nuanced)"></span>Nuanced</span>
+            <span style="display:inline-flex;align-items:center;gap:4px;"><span class="stance-swatch" style="background:var(--st-questioning)"></span>Questioning</span>
+            <span style="display:inline-flex;align-items:center;gap:4px;"><span class="stance-swatch" style="background:var(--st-suspended)"></span>Suspended</span>
+            <span style="display:inline-flex;align-items:center;gap:4px;"><span class="stance-swatch" style="background:var(--st-lean-against)"></span>Lean Against</span>
+            <span style="display:inline-flex;align-items:center;gap:4px;"><span class="stance-swatch" style="background:var(--st-reject)"></span>Reject</span>
+          </div>
+          <div class="legend-group">
+            <strong class="muted">Arrows (clickable):</strong>
+            <span style="color:var(--error);font-weight:600;">⚡ Challenges</span>
+            <span style="color:var(--success);font-weight:600;">↑ Supports</span>
+            <span style="color:var(--chart-1);font-weight:600;">↩ Replies</span>
+            <span style="color:var(--warning);font-weight:600;">⇄ Contrasts</span>
+          </div>
+        </div>
+
+        <!-- 4 Columns + Interactive SVG Arrows Overlay -->
+        <div id="dialecticStage" class="dial-stage">
+          <svg id="dialecticSvg" class="dial-svg"></svg>
+          <div id="lanesGrid" class="lanes-grid"></div>
+        </div>
+
+        <div class="foot-note">
+          <span>Tip: Click any concept to <strong>pin</strong> its subgraph steadily; while pinned, click any <strong>arrow badge</strong>, <strong>column</strong>, <strong>section</strong>, or <strong>neighbor</strong> without losing your pin. Press <kbd class="mono">Esc</kbd> to unpin.</span>
+          <span>Thinkers omitted in v02 (planned for a future lens) · Guide source: <span class="mono">core/group_maps/nagel_bat_dialectical_map.md</span></span>
+        </div>
+      </section>
+
+      <!-- Right: Quick Inspector -->
+      <aside class="panel inspector-panel">
+        <div class="inspector-head">
+          <span id="inspKicker" class="insp-kicker">Map Overview</span>
+          <button id="inspBackToMap" class="btn-outline" style="padding:3px 8px;font-size:11.5px;">ⓘ Map Guide</button>
+        </div>
+        <div id="inspectorBody" style="display:flex;flex-direction:column;gap:10px;font-size:12.5px;"></div>
+      </aside>
+    </div>
+  </div>
+
+<script>
+const LS_CONFIG = "phi_wiki_studio_cfg_v1";
+const LS_THEME = "phi_wiki_studio_theme_v1";
+
+// === THEME ===
+function initTheme() {
+  const saved = localStorage.getItem(LS_THEME);
+  const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.setAttribute("data-theme", saved || (prefersDark ? "dark" : "light"));
+}
+document.getElementById("themeBtn").onclick = () => {
+  const cur = document.documentElement.getAttribute("data-theme");
+  const next = cur === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  localStorage.setItem(LS_THEME, next);
+};
+initTheme();
+
+document.getElementById("versionSelect").onchange = (e) => {
+  if (e.target.value === "v01") window.location.href = "./group-explorer-v01.html";
+};
+
+// === STANCE META ===
+const STANCE_META = {
+  "endorse":      { label: "Endorse",      short: "Endorse",  color: "var(--st-endorse)",      polarity: "for" },
+  "lean-for":     { label: "Lean For",     short: "Lean +",   color: "var(--st-lean-for)",     polarity: "for" },
+  "nuanced":      { label: "Nuanced",      short: "Nuanced",  color: "var(--st-nuanced)",      polarity: "mid" },
+  "questioning":  { label: "Questioning",  short: "Question", color: "var(--st-questioning)",  polarity: "mid" },
+  "suspended":    { label: "Suspended",    short: "Susp.",    color: "var(--st-suspended)",    polarity: "mid" },
+  "lean-against": { label: "Lean Against", short: "Lean −",   color: "var(--st-lean-against)", polarity: "against" },
+  "reject":       { label: "Reject",       short: "Reject",   color: "var(--st-reject)",       polarity: "against" }
+};
+
+const SHORT = {
+  "what-is-it-like-to-be-a-bat": "Bat Argument",
+  "access-consciousness-vs-phenomenal-consciousness-block": "Access vs. Phenom.",
+  "hard-problem-of-consciousness": "Hard Problem",
+  "knowledge-argument-marys-room": "Mary's Room",
+  "philosophical-zombies-zombie-argument": "Zombie Argument",
+  "hempels-dilemma-boundary-of-the-physical": "Hempel's Dilemma",
+  "dualism-substance--property": "Dualism",
+  "the-real-problem-of-consciousness": "The Real Problem",
+  "mindbrain-identity-theory": "Mind–Brain Identity",
+  "phenomenal-concepts-strategy": "Phenomenal Concepts",
+  "supervenience-physicalism": "Supervenience Phys.",
+  "reductive-physicalism": "Reductive Physicalism",
+  "non-reductive-physicalism": "Non-Reductive Phys.",
+  "type-identity-theory": "Type-Identity Theory",
+  "token-identity-theory": "Token-Identity Theory",
+  "kripkes-modal-argument-against-identity-theory": "Kripke's Modal Arg.",
+  "machine-state-functionalism": "Machine-State Func.",
+  "analytic-functionalism": "Analytic Functionalism",
+  "inverted-spectrum-argument": "Inverted Spectrum",
+  "china-brain-absent-qualia-argument": "China Brain",
+  "irreducible-phenomenal-properties": "Irreducible Phenom.",
+  "constitutive-panpsychism": "Constitutive Panpsych.",
+  "representationalism-philosophy-of-mind": "Representationalism",
+  "problem-of-other-minds": "Other Minds"
+};
+
+// === MAP GUIDE (Non-wiki companion content mirrored from core/group_maps/nagel_bat_dialectical_map.md) ===
+const MAP_GUIDE = {
+  title: "Nagel — What Is It Like to Be a Bat?",
+  question: "How does first-person subjective experience fit into a physical universe?",
+  summary: "This Dialectical Map arranges the debate left-to-right as a sequence of philosophical moves rather than an undifferentiated web of links. Start on the left with the phenomenon and puzzle, trace how the Column 2 thought experiments put pressure on standard physicalism, and compare the competing Physicalist strategies (Column 3) against Non-Physicalist ontologies (Column 4).",
+  flow: [
+    "Col 1 → Col 2: Isolating felt subjective experience ('what it is like') supplies the premise for thought experiments arguing physics leaves something out.",
+    "Col 2 → Col 3: Every Physicalist camp is defined by which premise of Column 2's arguments it rejects (reductive identity, functional role, epistemic concepts, or illusionist dissolution).",
+    "Col 2 → Col 4: Accepting Column 2's conclusion leads to treating consciousness as ontologically fundamental—via Dualism or Panpsychism / Russellian Monism."
+  ]
+};
+
+const LANES = [
+  {
+    id: "phenomenon",
+    title: "1. Phenomenon & Puzzle",
+    subtitle: "What needs explaining",
+    color: "var(--chart-1)",
+    coreQuestion: "What exactly is phenomenal consciousness, and why does it appear uniquely resistant to third-person scientific explanation?",
+    description: "Before committing to an ontology, philosophers try to isolate the explanandum—separating functional information processing from felt subjective quality—and diagnosing whether the puzzle is a deep metaphysical chasm, an epistemic limit, or a conceptual mirage.",
+    groups: [
+      {
+        id: "core-frame",
+        label: "Core Frame",
+        description: "Defines the foundational vocabulary of the entire debate: the overarching Mind–Body Problem, Qualia (felt qualitative character), and Ned Block's crucial distinction between Phenomenal Consciousness (felt experience) and Access Consciousness (information globally poised for reasoning and report).",
+        slugs: ["mindbody-problem", "qualia", "phenomenal-consciousness", "access-consciousness", "access-consciousness-vs-phenomenal-consciousness-block"]
+      },
+      {
+        id: "stakes-gaps",
+        label: "Stakes & Gaps",
+        description: "Frames what is actually at stake once the vocabulary is on the table: whether felt experience is genuinely real (Phenomenal Realism) or metaphysically irreducible, whether we face Levine's modest epistemic Explanatory Gap or Chalmers's stronger Hard Problem, how this extends to Other Minds, and Dennett's critical target—the Cartesian Theater.",
+        slugs: ["phenomenal-realism", "irreducible-phenomenal-properties", "explanatory-gap", "hard-problem-of-consciousness", "problem-of-other-minds", "cartesian-theater"]
+      }
+    ]
+  },
+  {
+    id: "challenges",
+    title: "2. Anti-Physicalist Challenges",
+    subtitle: "Thought experiments & stress tests",
+    color: "var(--error)",
+    coreQuestion: "Why do many philosophers argue that complete physical or functional knowledge still omits subjective experience?",
+    description: "These thought experiments and modal/conceptual arguments act as stress tests. Even if you reject their anti-physicalist conclusions, every physicalist response in Column 3 is largely defined by how it neutralizes these specific pressure points.",
+    groups: [
+      {
+        id: "against-all",
+        label: "Against All Physicalism",
+        description: "Broad arguments aimed at physicalism as a whole: Nagel's Bat (first-person point of view vs. third-person objectivity), Mary's Room (epistemic/knowledge gap), Philosophical Zombies (modal conceivability gap), and Hempel's Dilemma (whether 'physical' can be coherently defined without circularity or falsity).",
+        slugs: ["what-is-it-like-to-be-a-bat", "knowledge-argument-marys-room", "philosophical-zombies-zombie-argument", "hempels-dilemma-boundary-of-the-physical"]
+      },
+      {
+        id: "against-sub",
+        label: "Against Identity & Functionalism",
+        description: "Surgical arguments targeting specific physicalist sub-theories: Kripke's Modal Argument challenges Mind–Brain Identity Theory via rigid designators, while Inverted Spectrum and China Brain (Absent Qualia) attack Functionalism by trying to pry qualia loose from causal/functional roles.",
+        slugs: ["kripkes-modal-argument-against-identity-theory", "inverted-spectrum-argument", "china-brain-absent-qualia-argument"]
+      }
+    ]
+  },
+  {
+    id: "physicalist",
+    title: "3. Physicalist Responses",
+    subtitle: "Keeping mind inside physics",
+    color: "var(--chart-2)",
+    coreQuestion: "How can subjective consciousness fit completely inside a physical universe without sneaking in dualism?",
+    description: "Physicalists share the commitment that reality is fundamentally physical, but divide sharply into four strategies: strict neural identity, non-reductive functional/biological roles, epistemic gap-defenses that keep qualia real, and deflationary/illusionist dissolution.",
+    groups: [
+      {
+        id: "identity-reductive",
+        label: "Identity & Reductive",
+        description: "The most direct physicalist stance: mental states literally are brain states (Mind–Brain Identity, Type-Identity, Reductive Physicalism)—or, weakened to survive multiple realizability, each dated mental occurrence is a physical token (Token-Identity) and mental facts strictly supervene on physical facts (Supervenience Physicalism).",
+        slugs: ["physicalism", "reductive-physicalism", "mindbrain-identity-theory", "type-identity-theory", "token-identity-theory", "supervenience-physicalism"]
+      },
+      {
+        id: "nonreductive-func",
+        label: "Non-Reductive & Functional",
+        description: "Abandons strict neural-kind reduction (driven by Multiple Realizability) to define mental states by causal/computational roles (Functionalism, Machine-State, Analytic Functionalism), intentional content (Representationalism), autonomous higher-level physical kinds (Non-Reductive Physicalism), or specific biological causal powers (Biological Naturalism).",
+        slugs: ["non-reductive-physicalism", "functionalism", "multiple-realizability", "machine-state-functionalism", "analytic-functionalism", "representationalism-philosophy-of-mind", "biological-naturalism"]
+      },
+      {
+        id: "epistemic-defenses",
+        label: "Epistemic Defenses",
+        description: "Concedes that Nagel's Bat, Mary's Room, and the Explanatory Gap feel vivid and genuine, yet keeps ontology 100% physical by locating the gap in our epistemology: either we grasp physical brain states through special first-person phenomenal concepts (Phenomenal Concepts Strategy) or Mary gains practical abilities rather than new facts (Ability Hypothesis).",
+        slugs: ["phenomenal-concepts-strategy", "ability-hypothesis"]
+      },
+      {
+        id: "deflationary-empirical",
+        label: "Deflationary & Empirical",
+        description: "Questions the premise that irreducible, ineffable qualia exist at all (Illusionism), replaces the Cartesian inner stage with parallel neural editing (Multiple Drafts Model), or pivots away from metaphysical 'Hard Problem' leaps toward tractable empirical neuroscience (The Real Problem of Consciousness, Neurophenomenology).",
+        slugs: ["illusionism", "multiple-drafts-model", "the-real-problem-of-consciousness", "neurophenomenology"]
+      }
+    ]
+  },
+  {
+    id: "nonphysicalist",
+    title: "4. Non-Physicalist Ontologies",
+    subtitle: "Consciousness as fundamental",
+    color: "var(--chart-4)",
+    coreQuestion: "If standard physicalism cannot absorb subjective experience, what must reality contain at its fundamental level?",
+    description: "Positions in this column take Column 2's anti-physicalist arguments as decisive and place experience (or proto-experience) among the fundamental furniture of reality—which solves the explanatory gap only by raising new puzzles around mental causation and combination.",
+    groups: [
+      {
+        id: "dualism-causation",
+        label: "Dualism & Causation",
+        description: "Treats mental properties or substances as ontologically distinct from physical reality (Anti-Physicalism, Substance & Property Dualism, Chalmers's law-governed Naturalistic Dualism). Its sharpest internal pressure is Epiphenomenalism: if physics is causally closed, can non-physical consciousness causally influence the body?",
+        slugs: ["anti-physicalism", "dualism-substance--property", "naturalistic-dualism", "epiphenomenalism"]
+      },
+      {
+        id: "panpsychism-monism",
+        label: "Panpsychism & Monism",
+        description: "Seeks a middle road beyond standard physicalism and Cartesian dualism: physics describes only relational structure, while consciousness supplies matter's intrinsic categorical ground (Russellian Monism, Panpsychism)—built either bottom-up from micro-subjects (Constitutive Panpsychism) or top-down from a conscious cosmos (Cosmopsychism).",
+        slugs: ["russellian-monism", "panpsychism", "constitutive-panpsychism", "cosmopsychism"]
+      }
+    ]
+  }
+];
+
+// Curated typed dialectical arrows (NO thinkers in v02!)
+// Each arrow has: id, from, to, kind ('challenge'|'support'|'refine'|'contrast'), title, detail
+const CURATED_EDGES = [
+  { id: "bat-redphys", from: "what-is-it-like-to-be-a-bat", to: "reductive-physicalism", kind: "challenge",
+    title: "Subjective perspective resists third-person reduction",
+    detail: "Nagel argues that physical reduction moves away from particular points of view toward greater objectivity—yet conscious experience essentially IS a subjective point of view. Reducing a bat's sonar phenomenology to objective neurophysiology therefore leaves out the very feature being explained." },
+  { id: "bat-expgap", from: "what-is-it-like-to-be-a-bat", to: "explanatory-gap", kind: "support",
+    title: "Originated modern explanatory-gap framing",
+    detail: "Nagel's 1974 paper set the template for Joseph Levine's 'Explanatory Gap' (1983): even if mind–brain physicalism were true, we currently lack any intelligible conceptual bridge showing why objective physical processes yield subjective 'what-it-is-likeness'." },
+  { id: "bat-hardprob", from: "what-is-it-like-to-be-a-bat", to: "hard-problem-of-consciousness", kind: "support",
+    title: "Direct precursor to the Hard Problem",
+    detail: "Chalmers's Hard Problem generalizes Nagel's bat challenge into a sharp division between 'easy problems' (cognitive functions like discrimination and report) and the 'hard problem' (why all that functional processing is accompanied by felt experience at all)." },
+  { id: "mary-phys", from: "knowledge-argument-marys-room", to: "physicalism", kind: "challenge",
+    title: "Complete physical facts seem to omit felt color",
+    detail: "If Mary knows every physical, optical, and neuroscientific fact about color vision in her black-and-white room yet still learns something genuinely new upon seeing red, then not all facts are physical facts—directly challenging physicalism's completeness." },
+  { id: "abil-mary", from: "ability-hypothesis", to: "knowledge-argument-marys-room", kind: "refine",
+    title: "Replies Mary gains know-how, not new facts",
+    detail: "The Ability Hypothesis concedes Mary gains something real upon leaving the room, but classifies it as practical know-how (abilities to recognize, imagine, and remember red) rather than new propositional facts—preserving physicalism." },
+  { id: "pcs-mary", from: "phenomenal-concepts-strategy", to: "knowledge-argument-marys-room", kind: "refine",
+    title: "Replies Mary grasps an old physical fact under a new concept",
+    detail: "Instead of denying Mary gains propositional knowledge, the Phenomenal Concepts Strategy argues she learns the exact same physical brain fact through a new first-person mode of presentation (like discovering Hesperus is Phosphorus)—making the gap conceptual, not metaphysical." },
+  { id: "pcs-expgap", from: "phenomenal-concepts-strategy", to: "explanatory-gap", kind: "refine",
+    title: "Explains the gap via conceptual isolation",
+    detail: "Because phenomenal concepts are formed directly through introspection and share no a priori conceptual ties with third-person neural concepts, an explanatory gap will always feel vivid even if conscious states are 100% physical." },
+  { id: "zomb-supphys", from: "philosophical-zombies-zombie-argument", to: "supervenience-physicalism", kind: "challenge",
+    title: "Conceivable physical duplicate without qualia",
+    detail: "Supervenience Physicalism requires that any minimal physical duplicate of our world must duplicate our conscious states. The Zombie Argument claims a physically identical world devoid of qualia is coherently conceivable—and from conceivability infers metaphysical possibility, refuting physical supervenience." },
+  { id: "zomb-natdual", from: "philosophical-zombies-zombie-argument", to: "naturalistic-dualism", kind: "support",
+    title: "Motivates fundamental psychophysical bridge laws",
+    detail: "If zombies are metaphysically possible yet impossible under our universe's actual laws of nature, consciousness must be coupled to physics by contingent, fundamental psychophysical bridge laws—the defining thesis of Naturalistic Dualism." },
+  { id: "kripke-mbit", from: "kripkes-modal-argument-against-identity-theory", to: "mindbrain-identity-theory", kind: "challenge",
+    title: "Pain–brain identity feels contingent, violating necessity",
+    detail: "Kripke argues that genuine identities between rigid designators (like water = H₂O) are metaphysically necessary. Because we can explain away the illusion of contingency for heat/molecular motion via a separate felt sensation, but cannot do the same for pain itself (where feeling painful IS pain), mind–brain identity fails." },
+  { id: "kripke-typeid", from: "kripkes-modal-argument-against-identity-theory", to: "type-identity-theory", kind: "challenge",
+    title: "Targets kind-to-kind neural necessity",
+    detail: "Specifically pressures strict Type-Identity Theory by arguing that 'pain = C-fiber firing' cannot be a necessary identity if C-fiber firing without pain (or pain without C-fibers) remains genuinely possible." },
+  { id: "mr-typeid", from: "multiple-realizability", to: "type-identity-theory", kind: "challenge",
+    title: "Same mental kind across radically different substrates",
+    detail: "If octopuses, mammals, aliens, or future machines can all experience pain using completely different physical hardware, then the mental kind 'pain' cannot be identical to a single human neural kind like C-fiber firing." },
+  { id: "mr-func", from: "multiple-realizability", to: "functionalism", kind: "support",
+    title: "Primary motivation for functional role definitions",
+    detail: "Functionalism explains Multiple Realizability naturally: what makes a state 'pain' across diverse creatures is its shared causal/functional role (tissue damage → avoidance/distress), not the specific material implementing that role." },
+  { id: "mr-tokenid", from: "multiple-realizability", to: "token-identity-theory", kind: "support",
+    title: "Pushes identity theorists from types down to tokens",
+    detail: "To survive Multiple Realizability without abandoning materialism, identity theorists retreat from Type-Identity to Token-Identity: each individual pain occurrence is still identical to some physical event, even if no single neural kind matches all pains." },
+  { id: "invspec-func", from: "inverted-spectrum-argument", to: "functionalism", kind: "challenge",
+    title: "Identical functional roles with swapped color qualia",
+    detail: "If two people behave and process visual signals identically while one's felt 'red' matches the other's felt 'green', then causal/functional roles fail to fix phenomenal character—undermining pure Functionalism." },
+  { id: "china-func", from: "china-brain-absent-qualia-argument", to: "functionalism", kind: "challenge",
+    title: "Nation running functional table seems to lack qualia",
+    detail: "Ned Block's China Brain imagines a billion citizens with radios reproducing a human brain's exact functional transition table. If it seems implausible that this population generates unified felt experience, then bare functional isomorphism is insufficient for consciousness." },
+  { id: "rep-invspec", from: "representationalism-philosophy-of-mind", to: "inverted-spectrum-argument", kind: "refine",
+    title: "Ties qualia to representational content to block inversion",
+    detail: "Strong Representationalism replies to Inverted Spectrum by arguing that phenomenal character just IS intentional/representational content: if two visual systems represent the exact same external surface reflectance under normal conditions, their qualitative character cannot diverge invisibly." },
+  { id: "ill-phreal", from: "illusionism", to: "phenomenal-realism", kind: "contrast",
+    title: "Denies irreducible qualia as introspective misrepresentation",
+    detail: "This is the deepest vertical fault line in the entire batch. Phenomenal Realism insists subjective qualitative feel is an undeniable datum; Illusionism counters that introspective systems schematically misrepresent complex neural discriminations as simple, ineffable 'qualia'." },
+  { id: "ill-hardprob", from: "illusionism", to: "hard-problem-of-consciousness", kind: "challenge",
+    title: "Dissolves the Hard Problem into the 'illusion problem'",
+    detail: "Instead of trying to bridge an unbridgeable gap to irreducible qualia, Illusionism replaces the Hard Problem with a tractable empirical question: why do physical cognitive architectures strongly judge and report that they possess ineffable phenomenal properties?" },
+  { id: "mdm-cart", from: "multiple-drafts-model", to: "cartesian-theater", kind: "challenge",
+    title: "Replaces a single central stage with parallel drafts",
+    detail: "Dennett's Multiple Drafts Model dismantles the covert 'Cartesian Theater' assumption (that there is one finish line in the brain where experience 'comes together'), proposing instead distributed, continuously revised neural drafts with no single central observer." },
+  { id: "realprob-hardprob", from: "the-real-problem-of-consciousness", to: "hard-problem-of-consciousness", kind: "contrast",
+    title: "Pivots from metaphysical leap to predictive neuro-mechanisms",
+    detail: "Anil Seth's Real Problem sidesteps both strong anti-physicalism and extreme illusionism: rather than asking in one abstract leap why matter feels like anything, neuroscience systematically explains, predicts, and controls specific features of conscious experience—expecting the metaphysical mystery to dissolve along the way." },
+  { id: "hempel-phys", from: "hempels-dilemma-boundary-of-the-physical", to: "physicalism", kind: "challenge",
+    title: "Current physics is incomplete; future physics is undefined",
+    detail: "Hempel's Dilemma asks what 'physical' means in Physicalism: anchored to today's physics, physicalism is almost certainly false; anchored to an ideal future physics, it risks becoming vacuous—unless constrained by structural, non-mental, or coherence criteria." },
+  { id: "epi-dual", from: "epiphenomenalism", to: "dualism-substance--property", kind: "challenge",
+    title: "Causal closure threatens to make non-physical mind inert",
+    detail: "If physical events already have sufficient physical causes (physical causal closure), then positing non-physical mental properties pressures Dualism into Epiphenomenalism—leaving our felt pains and choices causally powerless over our actions." },
+  { id: "russ-pan", from: "russellian-monism", to: "panpsychism", kind: "support",
+    title: "Places experience as physics's intrinsic categorical ground",
+    detail: "Russellian Monism gives Panpsychism its sharpest contemporary motivation: physics only tells us what matter *does* (relational/dispositional structure), leaving open what matter *is* intrinsically—a natural home for micro-experiential or proto-experiential qualities." },
+  { id: "russ-epi", from: "russellian-monism", to: "epiphenomenalism", kind: "refine",
+    title: "Restores causal efficacy via the intrinsic nature of matter",
+    detail: "Unlike Property Dualism—where non-physical qualia float above a causally closed physical world—Russellian Monism embeds phenomenal properties *inside* the categorical basis of physical dispositions themselves, aiming to escape Epiphenomenalism." },
+  { id: "cpan-cosmo", from: "constitutive-panpsychism", to: "cosmopsychism", kind: "contrast",
+    title: "Bottom-up micro-subjects vs. top-down cosmic subject",
+    detail: "Both are panpsychist architectures, but invert the direction of grounding: Constitutive Panpsychism builds human minds bottom-up from micro-experiences (facing the combination problem), whereas Cosmopsychism treats the universe as the single fundamental subject (facing the decombination problem)." },
+  { id: "red-nonred", from: "reductive-physicalism", to: "non-reductive-physicalism", kind: "contrast",
+    title: "Strict neural reduction vs. autonomous mental kinds",
+    detail: "Reductive Physicalism insists mental properties collapse cleanly into lower-level physical kinds; Non-Reductive Physicalism maintains that all concrete stuff is physical while mental kinds remain genuinely explanatory and irreducible—though vulnerable to causal-exclusion pressure." },
+  { id: "type-token", from: "type-identity-theory", to: "token-identity-theory", kind: "contrast",
+    title: "Kind-to-kind identity vs. individual event identity",
+    detail: "Type-Identity equates general mental categories ('pain') with general neural categories ('C-fiber firing'); Token-Identity makes the far weaker claim that each individual mental event ('my headache right now') is identical to some particular physical brain event." },
+  { id: "mach-anal", from: "machine-state-functionalism", to: "analytic-functionalism", kind: "contrast",
+    title: "Formal Turing table vs. a priori folk-causal roles",
+    detail: "Machine-State Functionalism models minds rigidly as probabilistic finite-state automata (Putnam), whereas Analytic Functionalism defines mental terms via the commonsense causal network embedded in ordinary folk psychology (Lewis/Armstrong)." },
+  { id: "acc-phen", from: "access-consciousness", to: "phenomenal-consciousness", kind: "contrast",
+    title: "Global cognitive availability vs. felt what-it-is-likeness",
+    detail: "Access Consciousness is a functional property—information poised for reasoning, decision, and speech. Phenomenal Consciousness is experiential feel. A central contemporary question (especially for AI) is whether either can occur without the other." },
+  { id: "bio-func", from: "biological-naturalism", to: "functionalism", kind: "contrast",
+    title: "Biological causal powers vs. substrate-neutral computation",
+    detail: "Searle's Biological Naturalism rejects Functionalism's substrate neutrality, arguing that brains produce consciousness via specific neurobiological causal powers (like stomachs digesting food), not merely by running an abstract syntactic program." },
+  { id: "bio-dual", from: "biological-naturalism", to: "dualism-substance--property", kind: "contrast",
+    title: "First-person irreducibility without two realms",
+    detail: "Biological Naturalism agrees with Dualism that conscious states have a real first-person ontology irreducible to third-person descriptions, yet rejects Dualism by insisting consciousness is simply a higher-level biological feature of the brain." }
+];
+
+// === STATE ===
+const state = {
+  bundle: null,
+  batch: null,
+  reviews: {},
+  entries: [],
+  bySlug: {},
+  pinnedSlug: null,        // Locked subgraph root (null = calm overview)
+  selectedEdgeId: null,    // Currently inspected arrow id
+  inspector: { kind: "map" }, // {kind:'map'} | {kind:'col', id} | {kind:'sec', colId, secId} | {kind:'entry', slug} | {kind:'edge', edge}
+  showStance: true,
+  showContrasts: true,
+  spotlightGaps: false,
+  visibleEdges: []         // Currently drawn edges for pinnedSlug
+};
+
+const labelOf = (slug) => SHORT[slug] || state.bySlug[slug]?.t || slug;
+const typeFull = (ty) => ({ C: "Concept", A: "Argument", T: "Thinker", D: "Distinction" }[ty] || ty || "Concept");
+const studioUrl = (slug) => `./?entry=${encodeURIComponent(slug)}`;
+
+function cleanMd(md) {
+  return String(md || "")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/\*+([^*]+)\*+/g, "$1")
+    .trim();
+}
+function extractMdLinks(md, slugSet) {
+  const re = /\[[^\]]+\]\([^)#]*#([a-z0-9-]+)\)/g;
+  const out = new Set();
+  let m;
+  while ((m = re.exec(md || "")) !== null) {
+    if (slugSet.has(m[1])) out.add(m[1]);
+  }
+  return [...out];
+}
+function escapeHtml(s) {
+  return String(s || "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+}
+
+// === DATA LOADING (GitHub PAT on Pages, or local ../core fallback for dev/testing) ===
+async function fetchGithubRawJson(repo, token, filePath, ref = "main") {
+  const res = await fetch(`https://api.github.com/repos/${repo}/contents/${filePath}?ref=${encodeURIComponent(ref)}`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: "application/vnd.github.raw+json",
+      "X-GitHub-Api-Version": "2022-11-28"
+    },
+    cache: "no-store"
+  });
+  if (!res.ok) throw new Error(`GitHub ${res.status} fetching ${filePath}`);
+  return await res.json();
+}
+
+async function loadData() {
+  const notice = document.getElementById("authNotice");
+  const ws = document.getElementById("mainWorkspace");
+  const chip = document.getElementById("metaChip");
+  chip.textContent = "Loading live data…";
+
+  let cfg = null;
+  try { cfg = JSON.parse(localStorage.getItem(LS_CONFIG) || "null"); } catch {}
+
+  try {
+    let bundle, batchesJson, reviewJson;
+    if (cfg && cfg.repo && cfg.token) {
+      const branch = cfg.branch || "main";
+      [bundle, batchesJson, reviewJson] = await Promise.all([
+        fetchGithubRawJson(cfg.repo, cfg.token, "core/wiki_bundle.json", branch),
+        fetchGithubRawJson(cfg.repo, cfg.token, "core/wiki_batches.json", "main"),
+        fetchGithubRawJson(cfg.repo, cfg.token, "core/wiki_review.json", "main")
+      ]);
+    } else {
+      // Local HTTP preview fallback (same as Wiki Studio)
+      const [bRes, batRes, revRes] = await Promise.all([
+        fetch("../core/wiki_bundle.json", { cache: "no-store" }),
+        fetch("../core/wiki_batches.json", { cache: "no-store" }),
+        fetch("../core/wiki_review.json", { cache: "no-store" })
+      ]);
+      if (!bRes.ok || !batRes.ok) throw new Error("NOT_SIGNED_IN");
+      bundle = await bRes.json();
+      batchesJson = await batRes.json();
+      reviewJson = revRes.ok ? await revRes.json() : { entries: {} };
+    }
+
+    state.bundle = bundle;
+    state.batch = (batchesJson.batches || []).find(b => b.id === "nagel-bat") || (batchesJson.batches || [])[0];
+    state.reviews = (reviewJson && reviewJson.entries) || {};
+
+    buildGraphModel();
+    notice.classList.add("hidden");
+    ws.classList.remove("hidden");
+    renderAll();
+  } catch (err) {
+    ws.classList.add("hidden");
+    notice.classList.remove("hidden");
+    if (err.message === "NOT_SIGNED_IN") {
+      notice.innerHTML = `
+        <h2 style="margin:0 0 8px; font-size:15px;">Sign in via Wiki Studio first</h2>
+        <p class="muted" style="max-width:560px; margin:0 auto 14px; font-size:13px;">
+          This page loads your live wiki bundle, Nagel–Bat batch, and personal stances directly from your private repo using Wiki Studio's saved GitHub PAT (zero private data is stored in this public page).
+        </p>
+        <a href="./" class="btn-primary">Open Wiki Studio to Sign In →</a>`;
+      chip.textContent = "Not signed in";
+    } else {
+      notice.innerHTML = `
+        <h2 style="margin:0 0 8px; font-size:15px; color:var(--error);">Could not load data</h2>
+        <p class="muted" style="font-size:13px;">${escapeHtml(err.message)}</p>
+        <button onclick="loadData()" class="btn-outline" style="margin-top:8px;">Retry</button>`;
+      chip.textContent = "Load failed";
+    }
+  }
+}
+
+function buildGraphModel() {
+  const bundleMap = Object.fromEntries((state.bundle.entries || []).map(e => [e.slug, e]));
+  const doneSet = new Set(state.batch?.done_entries || []);
+
+  // Only non-thinker entries from Nagel-Bat (Thinkers excluded in v02 per Requirement #3)
+  const laneSlugs = LANES.flatMap(l => l.groups.flatMap(g => g.slugs));
+  const batchNonThinkers = (state.batch?.entries || []).filter(s => {
+    const e = bundleMap[s];
+    return e && e.entry_type !== "Thinker";
+  });
+  const allSlugs = [...new Set([...laneSlugs, ...batchNonThinkers])].filter(s => bundleMap[s] && bundleMap[s].entry_type !== "Thinker");
+  const slugSet = new Set(allSlugs);
+
+  const list = [];
+  allSlugs.forEach(s => {
+    const e = bundleMap[s];
+    const rev = state.reviews[s] || {};
+    // Merge stance: bundle.stance overridden by non-empty review.stance_override
+    const mergedStance = { ...(e.stance || {}) };
+    const so = rev.stance_override || {};
+    Object.keys(so).forEach(k => {
+      if (so[k] !== null && so[k] !== undefined && so[k] !== "") mergedStance[k] = so[k];
+    });
+
+    list.push({
+      s,
+      t: e.title,
+      ty: (e.entry_type || "Concept")[0],
+      st: rev.status || "unreviewed",
+      dn: doneSet.has(s) ? 1 : 0,
+      df: cleanMd(e.definition_md),
+      ct: cleanMd(e.contrast_md),
+      contrastTargets: extractMdLinks(e.contrast_md, slugSet).filter(t => t !== s),
+      stance: {
+        position: mergedStance.position || "",
+        confidence: mergedStance.confidence || "",
+        knowledge: mergedStance.knowledge || "",
+        take: mergedStance.take || "",
+        open_question: mergedStance.open_question || ""
+      }
+    });
+  });
+
+  state.entries = list;
+  state.bySlug = Object.fromEntries(list.map(x => [x.s, x]));
+
+  const doneCnt = list.filter(x => x.dn).length;
+  const stancedCnt = list.filter(x => x.stance.position).length;
+  document.getElementById("metaChip").textContent = `${list.length} concepts/args · ${stancedCnt} stanced · ${doneCnt}/${list.length} ✓`;
+  document.getElementById("todoCount").textContent = `(${list.length - doneCnt})`;
+}
+
+// === EDGES FOR PINNED SUBGRAPH ===
+function computeEdgesForPinned(slug) {
+  if (!slug || !state.bySlug[slug]) return [];
+  const edges = [];
+  const pairSet = new Set();
+
+  CURATED_EDGES.forEach(ed => {
+    if ((ed.from === slug || ed.to === slug) && state.bySlug[ed.from] && state.bySlug[ed.to]) {
+      edges.push({ ...ed, curated: true });
+      pairSet.add([ed.from, ed.to].sort().join("|"));
+    }
+  });
+
+  if (state.showContrasts) {
+    const e = state.bySlug[slug];
+    let added = 0;
+    // Outgoing wiki contrasts
+    e.contrastTargets.forEach(t => {
+      const key = [slug, t].sort().join("|");
+      if (!pairSet.has(key) && state.bySlug[t] && added < 6) {
+        pairSet.add(key);
+        added++;
+        edges.push({
+          id: `wc:${slug}->${t}`,
+          from: slug,
+          to: t,
+          kind: "contrast",
+          curated: false,
+          title: `Wiki contrast: ${labelOf(slug)} ↔ ${labelOf(t)}`,
+          detail: e.ct || `Directly contrasted in ${e.t}'s wiki Context/Contrast notes.`
+        });
+      }
+    });
+    // Incoming wiki contrasts
+    state.entries.forEach(other => {
+      if (other.s !== slug && other.contrastTargets.includes(slug)) {
+        const key = [other.s, slug].sort().join("|");
+        if (!pairSet.has(key) && added < 8) {
+          pairSet.add(key);
+          added++;
+          edges.push({
+            id: `wc:${other.s}->${slug}`,
+            from: other.s,
+            to: slug,
+            kind: "contrast",
+            curated: false,
+            title: `Wiki contrast: ${labelOf(other.s)} ↔ ${labelOf(slug)}`,
+            detail: other.ct || `Directly contrasted in ${other.t}'s wiki Context/Contrast notes.`
+          });
+        }
+      }
+    });
+  }
+  return edges;
+}
+
+// === STANCE HELPERS ===
+function stanceCounts(slugs) {
+  const c = { for: 0, mid: 0, against: 0, none: 0 };
+  slugs.forEach(s => {
+    const pos = state.bySlug[s]?.stance?.position;
+    const m = STANCE_META[pos];
+    if (!m) c.none++;
+    else c[m.polarity]++;
+  });
+  return c;
+}
+
+function stanceBadgeHtml(pos, compact = false) {
+  const m = STANCE_META[pos];
+  if (!m) return compact ? "" : `<span class="chip-soft">No stance yet</span>`;
+  return `<span class="${compact ? "stance-mini-tag" : "stance-pill"}" style="background:color-mix(in srgb, ${m.color} 17%, transparent);color:${m.color};border:1px solid color-mix(in srgb, ${m.color} 40%, transparent);">${compact ? m.short : m.label}</span>`;
+}
+
+function evaluateEdgeCoherence(edge) {
+  const sA = state.bySlug[edge.from]?.stance?.position;
+  const sB = state.bySlug[edge.to]?.stance?.position;
+  const pA = STANCE_META[sA]?.polarity;
+  const pB = STANCE_META[sB]?.polarity;
+  if (!pA && !pB) return { tone: "muted", text: "You haven't recorded a stance on either concept yet — good candidate pair to examine together." };
+  if (!pA || !pB) {
+    const known = pA ? `${labelOf(edge.from)} (${STANCE_META[sA].label})` : `${labelOf(edge.to)} (${STANCE_META[sB].label})`;
+    const unknown = pA ? labelOf(edge.to) : labelOf(edge.from);
+    return { tone: "info", text: `You hold a stance on ${known}, while ${unknown} is still unstanced — exploring how this link affects ${unknown} is a natural next step.` };
+  }
+  if (edge.kind === "challenge") {
+    if (pA === "against" && pB === "for") return { tone: "aligned", text: "Aligned: you reject/lean against this challenge to a position you favor." };
+    if (pA === "for" && pB === "against") return { tone: "aligned", text: "Aligned: you favor this challenge against a position you reject/lean against." };
+    if (pA === "for" && pB === "for") return { tone: "tension", text: "Productive tension: you favor BOTH this challenge and the target it attacks — worth clarifying how you reconcile them!" };
+    if (pA === "against" && pB === "against") return { tone: "info", text: "Both leaned against: you reject both the challenge and its target (perhaps via a third framework)." };
+  }
+  if (edge.kind === "support") {
+    if (pA === "for" && pB === "for") return { tone: "aligned", text: "Aligned: you favor both the motivating idea and the position it supports." };
+    if (pA === "against" && pB === "against") return { tone: "aligned", text: "Aligned: you lean against both ends of this supporting step." };
+    if (pA === "for" && pB === "against") return { tone: "tension", text: "Interesting seam: you favor the premise/motivation, yet reject what it usually supports." };
+    if (pA === "against" && pB === "for") return { tone: "info", text: "Independent support: you reject this motivation yet still favor the target for other reasons." };
+  }
+  if (edge.kind === "refine") {
+    if (pA === "for" && pB === "against") return { tone: "aligned", text: "Aligned: you favor this reply/deflection against a challenge you reject." };
+    if (pA === "for" && pB === "for") return { tone: "info", text: "Nuanced pairing: you favor both the reply and the puzzle/target it addresses." };
+  }
+  if (edge.kind === "contrast") {
+    if ((pA === "for" && pB === "against") || (pA === "against" && pB === "for")) {
+      return { tone: "aligned", text: "Clear side chosen across this contrast pair." };
+    }
+    if (pA === "for" && pB === "for") {
+      return { tone: "tension", text: "Synthesis/tension: you lean favorably toward BOTH sides of a classic contrast — worth sharpening how you blend them." };
+    }
+  }
+  return { tone: "info", text: "Nuanced or suspended stance on at least one side of this relationship." };
+}
+
+// === RENDER CANVAS ===
+function renderCanvas() {
+  const pinned = state.pinnedSlug;
+  state.visibleEdges = computeEdgesForPinned(pinned);
+
+  // Pin status bar
+  const pinBox = document.getElementById("pinStatusBox");
+  if (pinned && state.bySlug[pinned]) {
+    pinBox.classList.add("is-pinned");
+    pinBox.innerHTML = `
+      <span style="font-size:13px;">📌</span>
+      <div style="flex:1;min-width:0;">
+        <div style="font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(labelOf(pinned))}</div>
+        <div class="muted" style="font-size:11px;">${state.visibleEdges.length} clickable arrows locked</div>
+      </div>
+      <button id="unpinTopBtn" class="btn-outline" style="padding:3px 8px;font-size:11.5px;">Unpin ×</button>
+    `;
+    document.getElementById("unpinTopBtn").onclick = unpinAll;
+  } else {
+    pinBox.classList.remove("is-pinned");
+    pinBox.innerHTML = `
+      <span style="font-size:13px;opacity:0.6;">📌</span>
+      <div class="muted" style="font-size:11.5px;line-height:1.35;"><strong>Calm overview</strong> — click any concept to pin its subgraph &amp; unlock clickable arrows.</div>
+    `;
+  }
+
+  // Map header inspected state
+  document.getElementById("mapHeaderBtn").classList.toggle("is-inspected", state.inspector.kind === "map");
+
+  // Build neighbor relation map for pinned node
+  const relMap = new Map();
+  if (pinned) {
+    state.visibleEdges.forEach(ed => {
+      const other = ed.from === pinned ? ed.to : ed.from;
+      if (!relMap.has(other) || ed.curated) relMap.set(other, ed.kind);
+    });
+  }
+  const activeEdge = state.visibleEdges.find(ed => ed.id === state.selectedEdgeId) || null;
+
+  const grid = document.getElementById("lanesGrid");
+  grid.innerHTML = LANES.map(lane => {
+    const colSlugs = lane.groups.flatMap(g => g.slugs).filter(s => state.bySlug[s]);
+    const doneCnt = colSlugs.filter(s => state.bySlug[s].dn).length;
+    const sc = stanceCounts(colSlugs);
+    const tot = colSlugs.length || 1;
+    const colInspected = state.inspector.kind === "col" && state.inspector.id === lane.id;
+
+    return `
+      <div class="lane-card">
+        <button class="col-head-btn${colInspected ? " is-inspected" : ""}" data-col-id="${lane.id}" title="Click to read Column Guide & Stance Breakdown">
+          <div class="col-title-row">
+            <h3 class="col-title" style="color:${lane.color};">${lane.title}</h3>
+            <span class="info-cue">ⓘ</span>
+          </div>
+          <div class="col-sub">${lane.subtitle}</div>
+          ${state.showStance ? `
+            <div class="stance-bar-track" title="Stance breakdown: ${sc.for} For · ${sc.mid} Nuanced/Susp · ${sc.against} Against · ${sc.none} Unstanced">
+              <div class="stance-bar-seg" style="width:${(sc.for / tot) * 100}%;background:var(--st-endorse);"></div>
+              <div class="stance-bar-seg" style="width:${(sc.mid / tot) * 100}%;background:var(--st-nuanced);"></div>
+              <div class="stance-bar-seg" style="width:${(sc.against / tot) * 100}%;background:var(--st-reject);"></div>
+            </div>
+            <div class="col-stats-row mono">
+              <span>${sc.for ? `<span style="color:var(--st-endorse)">${sc.for}+</span>` : ""}${sc.mid ? ` <span style="color:var(--st-nuanced)">${sc.mid}~</span>` : ""}${sc.against ? ` <span style="color:var(--st-reject)">${sc.against}−</span>` : ""}${!sc.for && !sc.mid && !sc.against ? "unstanced" : ""}</span>
+              <span>${doneCnt}/${colSlugs.length} ✓</span>
+            </div>
+          ` : `
+            <div class="stance-bar-track">
+              <div class="stance-bar-seg" style="width:${(doneCnt / tot) * 100}%;background:${lane.color};"></div>
+            </div>
+            <div class="col-stats-row mono"><span>Progress</span><span>${doneCnt}/${colSlugs.length} ✓</span></div>
+          `}
+        </button>
+
+        ${lane.groups.map(sec => {
+          const secInspected = state.inspector.kind === "sec" && state.inspector.secId === sec.id;
+          return `
+            <div>
+              <button class="sec-head-btn${secInspected ? " is-inspected" : ""}" data-col-id="${lane.id}" data-sec-id="${sec.id}" title="Click to read Section Guide">
+                <span>${sec.label}</span>
+                <span style="font-weight:450;opacity:0.75;">ⓘ</span>
+              </button>
+              <div class="pill-stack">
+                ${sec.slugs.filter(s => state.bySlug[s]).map(slug => {
+                  const e = state.bySlug[slug];
+                  const sm = STANCE_META[e.stance.position];
+                  const isPinRoot = slug === pinned;
+                  const isInspEntry = state.inspector.kind === "entry" && state.inspector.slug === slug;
+                  const isEdgeEnd = activeEdge && (activeEdge.from === slug || activeEdge.to === slug);
+                  const rel = relMap.get(slug);
+
+                  let cls = "pill-row";
+                  if (isPinRoot) cls += " is-pinned-root";
+                  else if (isEdgeEnd) cls += " is-edge-endpoint";
+                  else if (isInspEntry) cls += " is-inspected-only";
+                  else if (rel) cls += ` is-${rel}`;
+                  else if (pinned) cls += " is-dim";
+                  if (state.spotlightGaps && e.dn) cls += " gap-dim";
+
+                  const stripStyle = (state.showStance && sm) ? `background:${sm.color};` : "";
+                  const tintStyle = (state.showStance && sm) ? `background:color-mix(in srgb, ${sm.color} 7%, var(--card));` : "";
+
+                  return `
+                    <div class="${cls}" id="dial-node-${slug}" style="${tintStyle}">
+                      <div class="pill-stance-strip" style="${stripStyle}"></div>
+                      <button class="pill-main-btn" data-entry-slug="${slug}" title="${escapeHtml(e.t)}${sm ? ` — My Stance: ${sm.label}` : ""}">
+                        <span class="pill-left">
+                          <span class="status-dot st-${e.st}"></span>
+                          <span class="pill-name">${escapeHtml(labelOf(slug))}</span>
+                        </span>
+                        <span class="pill-right">
+                          ${state.showStance && sm ? stanceBadgeHtml(e.stance.position, true) : ""}
+                          ${e.dn ? `<span class="mono" style="color:var(--success);font-size:11px;">✓</span>` : ""}
+                        </span>
+                      </button>
+                      <button class="pin-btn${isPinRoot ? " active" : ""}" data-pin-slug="${slug}" title="${isPinRoot ? "Unpin subgraph" : "Pin this concept's subgraph"}">📌</button>
+                    </div>`;
+                }).join("")}
+              </div>
+            </div>`;
+        }).join("")}
+      </div>`;
+  }).join("");
+
+  // Wire Column Head clicks (DOES NOT disturb pin!)
+  grid.querySelectorAll(".col-head-btn").forEach(btn => {
+    btn.onclick = () => {
+      state.selectedEdgeId = null;
+      state.inspector = { kind: "col", id: btn.dataset.colId };
+      renderAll();
+    };
+  });
+  // Wire Section Head clicks (DOES NOT disturb pin!)
+  grid.querySelectorAll(".sec-head-btn").forEach(btn => {
+    btn.onclick = () => {
+      state.selectedEdgeId = null;
+      state.inspector = { kind: "sec", colId: btn.dataset.colId, secId: btn.dataset.secId };
+      renderAll();
+    };
+  });
+  // Wire Entry clicks: if nothing pinned -> pin & inspect; if something pinned -> inspect without breaking pin!
+  grid.querySelectorAll("[data-entry-slug]").forEach(btn => {
+    btn.onclick = () => {
+      const slug = btn.dataset.entrySlug;
+      state.selectedEdgeId = null;
+      if (!state.pinnedSlug) {
+        state.pinnedSlug = slug;
+      }
+      state.inspector = { kind: "entry", slug };
+      renderAll();
+    };
+    btn.ondblclick = () => {
+      const slug = btn.dataset.entrySlug;
+      state.selectedEdgeId = null;
+      state.pinnedSlug = (state.pinnedSlug === slug) ? null : slug;
+      state.inspector = { kind: "entry", slug };
+      renderAll();
+    };
+  });
+  // Wire explicit Pin toggle button on every pill
+  grid.querySelectorAll("[data-pin-slug]").forEach(btn => {
+    btn.onclick = (ev) => {
+      ev.stopPropagation();
+      const slug = btn.dataset.pinSlug;
+      state.selectedEdgeId = null;
+      if (state.pinnedSlug === slug) {
+        state.pinnedSlug = null;
+      } else {
+        state.pinnedSlug = slug;
+        state.inspector = { kind: "entry", slug };
+      }
+      renderAll();
+    };
+  });
+
+  requestAnimationFrame(drawInteractiveArrows);
+}
+
+// === INTERACTIVE CLICKABLE ARROWS ===
+function drawInteractiveArrows() {
+  const svg = document.getElementById("dialecticSvg");
+  const stage = document.getElementById("dialecticStage");
+  if (!svg || !stage) return;
+  const edges = state.visibleEdges;
+  if (!edges.length) { svg.innerHTML = ""; return; }
+
+  const stageRect = stage.getBoundingClientRect();
+  svg.setAttribute("viewBox", `0 0 ${stageRect.width} ${stageRect.height}`);
+
+  const metaByKind = {
+    challenge: { col: "var(--error)",   glyph: "⚡", dash: "" },
+    support:   { col: "var(--success)", glyph: "↑",  dash: "" },
+    refine:    { col: "var(--chart-1)", glyph: "↩",  dash: "" },
+    contrast:  { col: "var(--warning)", glyph: "⇄",  dash: 'stroke-dasharray="6 4"' }
+  };
+
+  let defs = `<defs>
+    ${Object.entries(metaByKind).map(([k, m]) => `
+      <marker id="arr-${k}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="${m.col}" />
+      </marker>`).join("")}
+  </defs>`;
+
+  // Track badge positions slightly offset if two badges collide
+  const usedBadges = [];
+  const hasSelected = !!state.selectedEdgeId;
+
+  const parts = edges.map((ed, idx) => {
+    const elA = document.getElementById(`dial-node-${ed.from}`);
+    const elB = document.getElementById(`dial-node-${ed.to}`);
+    if (!elA || !elB) return "";
+    const rA = elA.getBoundingClientRect(), rB = elB.getBoundingClientRect();
+    const ax = rA.left - stageRect.left + rA.width / 2, ay = rA.top - stageRect.top + rA.height / 2;
+    const bx = rB.left - stageRect.left + rB.width / 2, by = rB.top - stageRect.top + rB.height / 2;
+
+    const sameCol = Math.abs(ax - bx) <= 130;
+    let x1, y1, x2, y2, pathD, mx, my;
+
+    if (sameCol) {
+      // Curve gently along the right edge of the column
+      x1 = rA.right - stageRect.left;
+      y1 = ay;
+      x2 = rB.right - stageRect.left;
+      y2 = by;
+      const bow = 36 + (idx % 3) * 14;
+      const cx = Math.max(x1, x2) + bow;
+      const cy = (y1 + y2) / 2;
+      pathD = `M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}`;
+      // Quadratic Bezier midpoint at t=0.5
+      mx = 0.25 * x1 + 0.5 * cx + 0.25 * x2;
+      my = 0.25 * y1 + 0.5 * cy + 0.25 * y2;
+    } else {
+      x1 = ax < bx ? (rA.right - stageRect.left) : (rA.left - stageRect.left);
+      y1 = ay;
+      x2 = ax < bx ? (rB.left - stageRect.left) : (rB.right - stageRect.left);
+      y2 = by;
+      const dx = (x2 - x1) * 0.45;
+      const c1x = x1 + dx, c1y = y1, c2x = x2 - dx, c2y = y2;
+      pathD = `M ${x1} ${y1} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${x2} ${y2}`;
+      // Cubic Bezier point at t=0.5
+      mx = 0.125 * x1 + 0.375 * c1x + 0.375 * c2x + 0.125 * x2;
+      my = 0.125 * y1 + 0.375 * c1y + 0.375 * c2y + 0.125 * y2;
+    }
+
+    // Light collision avoidance for clickable midpoint badges
+    for (let tries = 0; tries < 6; tries++) {
+      if (!usedBadges.some(b => Math.hypot(b.x - mx, b.y - my) < 22)) break;
+      my += (tries % 2 === 0 ? 1 : -1) * 18;
+    }
+    usedBadges.push({ x: mx, y: my });
+
+    const m = metaByKind[ed.kind] || metaByKind.contrast;
+    const isSel = ed.id === state.selectedEdgeId;
+    const strokeW = isSel ? 3.5 : (ed.curated ? 2.2 : 1.6);
+    const op = hasSelected ? (isSel ? 1 : 0.28) : (ed.curated ? 0.88 : 0.62);
+    const badgeR = isSel ? 12 : 9.5;
+
+    return `
+      <g data-edge-id="${escapeHtml(ed.id)}">
+        <!-- Wide invisible click target along entire curve -->
+        <path class="edge-hit" d="${pathD}" fill="none" stroke="transparent" stroke-width="16">
+          <title>${escapeHtml(labelOf(ed.from))} → ${escapeHtml(labelOf(ed.to))}: ${escapeHtml(ed.title)} (Click to inspect)</title>
+        </path>
+        ${isSel ? `<path class="edge-vis" d="${pathD}" fill="none" stroke="${m.col}" stroke-width="7" stroke-opacity="0.22" />` : ""}
+        <path class="edge-vis" d="${pathD}" fill="none" stroke="${m.col}" stroke-width="${strokeW}" stroke-opacity="${op}" ${m.dash} marker-end="url(#arr-${ed.kind})" />
+        <!-- Easy-to-click midpoint glyph badge -->
+        <g class="edge-badge-group" opacity="${hasSelected ? (isSel ? 1 : 0.4) : 0.96}">
+          <title>${escapeHtml(labelOf(ed.from))} → ${escapeHtml(labelOf(ed.to))}: ${escapeHtml(ed.title)} (Click to inspect)</title>
+          <circle cx="${mx}" cy="${my}" r="${badgeR}" fill="${isSel ? m.col : "var(--card)"}" stroke="${m.col}" stroke-width="${isSel ? 2.4 : 1.7}" />
+          <text x="${mx}" y="${my + 3.8}" text-anchor="middle" font-size="${isSel ? 12 : 10.5}" font-weight="700" fill="${isSel ? "var(--background)" : m.col}">${m.glyph}</text>
+        </g>
+      </g>`;
+  }).join("");
+
+  svg.innerHTML = defs + parts;
+
+  // Wire click on EVERY arrow & midpoint badge (keeps pinned subgraph locked!)
+  svg.querySelectorAll("[data-edge-id]").forEach(g => {
+    g.onclick = (ev) => {
+      ev.stopPropagation();
+      const id = g.getAttribute("data-edge-id");
+      const edge = state.visibleEdges.find(x => x.id === id);
+      if (!edge) return;
+      state.selectedEdgeId = id;
+      state.inspector = { kind: "edge", edge };
+      renderCanvas();
+      renderInspector();
+    };
+  });
+}
+
+// === RENDER QUICK INSPECTOR (Map / Column / Section / Entry / Arrow) ===
+function renderInspector() {
+  const kicker = document.getElementById("inspKicker");
+  const host = document.getElementById("inspectorBody");
+  const insp = state.inspector;
+
+  // 1. MAP OVERVIEW PAGE
+  if (insp.kind === "map") {
+    kicker.textContent = "Map Overview Guide";
+    const colRows = LANES.map(l => {
+      const slugs = l.groups.flatMap(g => g.slugs).filter(s => state.bySlug[s]);
+      const sc = stanceCounts(slugs);
+      return { lane: l, count: slugs.length, sc };
+    });
+    const allFor = state.entries.filter(e => STANCE_META[e.stance.position]?.polarity === "for");
+    const allAgainst = state.entries.filter(e => STANCE_META[e.stance.position]?.polarity === "against");
+    const allMid = state.entries.filter(e => STANCE_META[e.stance.position]?.polarity === "mid");
+
+    host.innerHTML = `
+      <div>
+        <h2 style="margin:0;font-size:15px;font-weight:700;">${MAP_GUIDE.title}</h2>
+        <p class="muted" style="margin:4px 0 0;font-style:italic;">"${MAP_GUIDE.question}"</p>
+      </div>
+
+      <div class="box">
+        <div class="box-lbl">How to Read This Map</div>
+        <p style="margin:0 0 8px;">${MAP_GUIDE.summary}</p>
+        <ul style="margin:0;padding-left:16px;display:flex;flex-direction:column;gap:5px;">
+          ${MAP_GUIDE.flow.map(line => `<li>${escapeHtml(line)}</li>`).join("")}
+        </ul>
+      </div>
+
+      <div class="stance-card">
+        <div class="box-lbl"><span>My Stance Snapshot Across This Map</span><span class="mono">${allFor.length + allMid.length + allAgainst.length}/${state.entries.length}</span></div>
+        <p style="margin:0 0 8px;">
+          <strong style="color:var(--st-endorse);">${allFor.length} For</strong> ·
+          <strong style="color:var(--st-nuanced);">${allMid.length} Nuanced/Susp</strong> ·
+          <strong style="color:var(--st-reject);">${allAgainst.length} Against</strong>
+        </p>
+        <div style="display:flex;flex-direction:column;gap:5px;">
+          ${colRows.map(({ lane, count, sc }) => `
+            <button data-jump-col="${lane.id}" class="mini-entry-btn" style="margin:0;">
+              <span style="font-weight:600;color:${lane.color};">${lane.title}</span>
+              <span class="mono" style="font-size:11.5px;">
+                <span style="color:var(--st-endorse);">${sc.for}+</span>
+                <span style="color:var(--st-nuanced);margin-left:4px;">${sc.mid}~</span>
+                <span style="color:var(--st-reject);margin-left:4px;">${sc.against}−</span>
+                <span class="muted" style="margin-left:4px;">/${count}</span>
+              </span>
+            </button>`).join("")}
+        </div>
+      </div>
+
+      <div class="box muted" style="font-size:12px;">
+        <strong>Interactive tips:</strong>
+        <ul style="margin:5px 0 0;padding-left:16px;display:flex;flex-direction:column;gap:4px;">
+          <li>Click any <strong>column head</strong> or <strong>section title</strong> (e.g., <em>Core Frame</em>) to read its guide here.</li>
+          <li>Click any <strong>concept</strong> to pin its subgraph steadily without cursor jitter.</li>
+          <li>Click any <strong>arrow or midpoint badge</strong> (⚡ ↑ ↩ ⇄) to read the exact relationship &amp; stance alignment.</li>
+        </ul>
+      </div>
+    `;
+    host.querySelectorAll("[data-jump-col]").forEach(b => {
+      b.onclick = () => { state.inspector = { kind: "col", id: b.dataset.jumpCol }; renderAll(); };
+    });
+    return;
+  }
+
+  // 2. COLUMN GUIDE PAGE
+  if (insp.kind === "col") {
+    const lane = LANES.find(l => l.id === insp.id);
+    if (!lane) return;
+    kicker.textContent = "Column Guide";
+    const slugs = lane.groups.flatMap(g => g.slugs).filter(s => state.bySlug[s]);
+    const sc = stanceCounts(slugs);
+    const stancedEntries = slugs.map(s => state.bySlug[s]).filter(e => e.stance.position || e.stance.take);
+
+    host.innerHTML = `
+      <div>
+        <h2 style="margin:0;font-size:15px;font-weight:700;color:${lane.color};">${lane.title}</h2>
+        <div class="muted" style="font-size:12px;margin-top:2px;">${lane.subtitle} · ${slugs.length} entries</div>
+      </div>
+
+      <div class="box">
+        <div class="box-lbl">Core Question</div>
+        <p style="margin:0;font-style:italic;">"${lane.coreQuestion}"</p>
+      </div>
+
+      <div class="box">
+        <div class="box-lbl">Role in the Debate</div>
+        <p style="margin:0;">${lane.description}</p>
+      </div>
+
+      <div class="box">
+        <div class="box-lbl">Sections in This Column (${lane.groups.length})</div>
+        ${lane.groups.map(sec => `
+          <button data-jump-sec="${lane.id}|${sec.id}" class="mini-entry-btn">
+            <span style="font-weight:600;">${sec.label}</span>
+            <span class="muted mono">${sec.slugs.filter(s => state.bySlug[s]).length} items →</span>
+          </button>`).join("")}
+      </div>
+
+      <div class="stance-card">
+        <div class="box-lbl">
+          <span>My Stance in This Column</span>
+          <span class="mono"><span style="color:var(--st-endorse)">${sc.for}+</span> <span style="color:var(--st-nuanced)">${sc.mid}~</span> <span style="color:var(--st-reject)">${sc.against}−</span></span>
+        </div>
+        ${stancedEntries.length ? stancedEntries.map(e => `
+          <button data-jump-entry="${e.s}" class="edge-list-btn">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <strong>${escapeHtml(labelOf(e.s))}</strong>
+              ${stanceBadgeHtml(e.stance.position, true)}
+            </div>
+            ${e.stance.take ? `<div class="muted" style="font-size:11.5px;margin-top:3px;">${escapeHtml(e.stance.take.slice(0, 125))}${e.stance.take.length > 125 ? "…" : ""}</div>` : ""}
+          </button>`).join("") : `<div class="muted">No personal stances recorded in this column yet.</div>`}
+      </div>
+    `;
+    host.querySelectorAll("[data-jump-sec]").forEach(b => {
+      b.onclick = () => {
+        const [colId, secId] = b.dataset.jumpSec.split("|");
+        state.inspector = { kind: "sec", colId, secId };
+        renderAll();
+      };
+    });
+    host.querySelectorAll("[data-jump-entry]").forEach(b => {
+      b.onclick = () => { state.inspector = { kind: "entry", slug: b.dataset.jumpEntry }; renderAll(); };
+    });
+    return;
+  }
+
+  // 3. SECTION GUIDE PAGE
+  if (insp.kind === "sec") {
+    const lane = LANES.find(l => l.id === insp.colId);
+    const sec = lane?.groups.find(g => g.id === insp.secId);
+    if (!lane || !sec) return;
+    kicker.textContent = "Section Guide";
+    const slugs = sec.slugs.filter(s => state.bySlug[s]);
+    const sc = stanceCounts(slugs);
+
+    host.innerHTML = `
+      <div>
+        <button data-jump-col="${lane.id}" style="font-size:11.5px;color:${lane.color};font-weight:600;margin-bottom:4px;">← ${lane.title}</button>
+        <h2 style="margin:0;font-size:15px;font-weight:700;">${sec.label}</h2>
+      </div>
+
+      <div class="box">
+        <div class="box-lbl">What Unifies This Section</div>
+        <p style="margin:0;">${sec.description}</p>
+      </div>
+
+      <div class="stance-card">
+        <div class="box-lbl">
+          <span>Entries &amp; My Stance (${slugs.length})</span>
+          <span class="mono"><span style="color:var(--st-endorse)">${sc.for}+</span> <span style="color:var(--st-nuanced)">${sc.mid}~</span> <span style="color:var(--st-reject)">${sc.against}−</span></span>
+        </div>
+        ${slugs.map(s => {
+          const e = state.bySlug[s];
+          return `
+            <button data-jump-entry="${s}" class="edge-list-btn">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <span style="display:inline-flex;align-items:center;gap:6px;">
+                  <span class="status-dot st-${e.st}"></span>
+                  <strong>${escapeHtml(labelOf(s))}</strong>
+                </span>
+                ${stanceBadgeHtml(e.stance.position, true)}
+              </div>
+              ${e.stance.take ? `<div class="muted" style="font-size:11.5px;margin-top:3px;">${escapeHtml(e.stance.take.slice(0, 120))}${e.stance.take.length > 120 ? "…" : ""}</div>` : `<div class="muted" style="font-size:11.5px;margin-top:3px;">${escapeHtml(e.df.slice(0, 110))}…</div>`}
+            </button>`;
+        }).join("")}
+      </div>
+    `;
+    host.querySelectorAll("[data-jump-col]").forEach(b => {
+      b.onclick = () => { state.inspector = { kind: "col", id: b.dataset.jumpCol }; renderAll(); };
+    });
+    host.querySelectorAll("[data-jump-entry]").forEach(b => {
+      b.onclick = () => { state.inspector = { kind: "entry", slug: b.dataset.jumpEntry }; renderAll(); };
+    });
+    return;
+  }
+
+  // 4. SELECTED ARROW / RELATIONSHIP PAGE
+  if (insp.kind === "edge" && insp.edge) {
+    const ed = insp.edge;
+    kicker.textContent = "Relationship Inspector";
+    const fromE = state.bySlug[ed.from], toE = state.bySlug[ed.to];
+    const kindMeta = {
+      challenge: ["⚡ Challenges / Attacks", "var(--error)"],
+      support:   ["↑ Supports / Motivates", "var(--success)"],
+      refine:    ["↩ Replies / Refines", "var(--chart-1)"],
+      contrast:  ["⇄ Contrasts / Pairs With", "var(--warning)"]
+    }[ed.kind] || ["Relation", "var(--primary)"];
+    const coh = evaluateEdgeCoherence(ed);
+    const cohCol = coh.tone === "aligned" ? "var(--success)" : coh.tone === "tension" ? "var(--warning)" : "var(--muted-foreground)";
+
+    host.innerHTML = `
+      <div>
+        <span class="stance-pill" style="background:color-mix(in srgb, ${kindMeta[1]} 16%, transparent);color:${kindMeta[1]};border:1px solid color-mix(in srgb, ${kindMeta[1]} 40%, transparent);">${kindMeta[0]}</span>
+        <h2 style="margin:8px 0 0;font-size:14.5px;font-weight:700;line-height:1.35;">${escapeHtml(ed.title)}</h2>
+      </div>
+
+      <div class="box" style="display:flex;flex-direction:column;gap:6px;">
+        <button data-jump-entry="${ed.from}" class="mini-entry-btn" style="margin:0;">
+          <span><span class="muted">From:</span> <strong>${escapeHtml(fromE.t)}</strong></span>
+          ${stanceBadgeHtml(fromE.stance.position, true)}
+        </button>
+        <div style="text-align:center;font-weight:700;color:${kindMeta[1]};font-size:12px;">↓ ${kindMeta[0]}</div>
+        <button data-jump-entry="${ed.to}" class="mini-entry-btn" style="margin:0;">
+          <span><span class="muted">To:</span> <strong>${escapeHtml(toE.t)}</strong></span>
+          ${stanceBadgeHtml(toE.stance.position, true)}
+        </button>
+      </div>
+
+      <div class="box">
+        <div class="box-lbl"><span>Why This Arrow Exists</span><span class="muted" style="font-weight:450;">${ed.curated ? "Dialectical link" : "Auto wiki contrast"}</span></div>
+        <p style="margin:0;line-height:1.55;">${escapeHtml(ed.detail)}</p>
+      </div>
+
+      <div class="stance-card" style="border-left:3.5px solid ${cohCol};">
+        <div class="box-lbl"><span>My Stance on Both Ends</span></div>
+        <div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+          <span><strong>${escapeHtml(labelOf(ed.from))}:</strong> ${stanceBadgeHtml(fromE.stance.position, false)}</span>
+          <span><strong>${escapeHtml(labelOf(ed.to))}:</strong> ${stanceBadgeHtml(toE.stance.position, false)}</span>
+        </div>
+        <p style="margin:0;color:${cohCol};font-weight:550;">${escapeHtml(coh.text)}</p>
+      </div>
+
+      <div style="display:flex;gap:7px;">
+        <a href="${studioUrl(ed.from)}" target="_blank" rel="noopener" class="btn-outline" style="flex:1;justify-content:center;">Open Source ↗</a>
+        <a href="${studioUrl(ed.to)}" target="_blank" rel="noopener" class="btn-outline" style="flex:1;justify-content:center;">Open Target ↗</a>
+      </div>
+    `;
+    host.querySelectorAll("[data-jump-entry]").forEach(b => {
+      b.onclick = () => { state.selectedEdgeId = null; state.inspector = { kind: "entry", slug: b.dataset.jumpEntry }; renderAll(); };
+    });
+    return;
+  }
+
+  // 5. ENTRY PAGE (with full My Stance text + Pin button + selectable arrow list)
+  if (insp.kind === "entry" && state.bySlug[insp.slug]) {
+    const e = state.bySlug[insp.slug];
+    const isPinned = state.pinnedSlug === e.s;
+    const sm = STANCE_META[e.stance.position];
+    const entryEdges = computeEdgesForPinned(e.s);
+    kicker.textContent = `${typeFull(e.ty)} Inspector`;
+
+    host.innerHTML = `
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+          <h2 style="margin:0;font-size:15px;font-weight:700;line-height:1.3;">${escapeHtml(e.t)}</h2>
+          <span class="chip-soft" style="flex-shrink:0;">${typeFull(e.ty)}</span>
+        </div>
+        <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
+          <button id="togglePinFromInsp" class="${isPinned ? "btn-outline" : "btn-primary"}" style="flex:1;">
+            ${isPinned ? "📌 Unpin Subgraph" : "📌 Pin This Subgraph"}
+          </button>
+          <a href="${studioUrl(e.s)}" target="_blank" rel="noopener" class="btn-outline" style="flex:1;justify-content:center;">Open in Studio ↗</a>
+        </div>
+      </div>
+
+      <!-- My Stance Card -->
+      <div class="stance-card" style="${sm ? `border-left:4px solid ${sm.color};` : ""}">
+        <div class="box-lbl">
+          <span>My Stance</span>
+          <span style="display:inline-flex;gap:5px;align-items:center;">
+            ${stanceBadgeHtml(e.stance.position, false)}
+            ${e.stance.confidence ? `<span class="chip-soft">${escapeHtml(e.stance.confidence)} conf</span>` : ""}
+            ${e.stance.knowledge ? `<span class="chip-soft">${escapeHtml(e.stance.knowledge)}</span>` : ""}
+          </span>
+        </div>
+        ${e.stance.take
+          ? `<div class="take-prose">${escapeHtml(e.stance.take)}</div>`
+          : `<div class="muted" style="margin-top:4px;">No personal take recorded yet. <a href="${studioUrl(e.s)}" target="_blank" rel="noopener" style="color:var(--primary);text-decoration:underline;">Add one in Wiki Studio ↗</a></div>`}
+        ${e.stance.open_question ? `
+          <div style="margin-top:8px;padding-top:7px;border-top:1px dashed var(--border);">
+            <div class="box-lbl" style="margin-bottom:2px;color:var(--warning);">Open Questions</div>
+            <div class="take-prose muted" style="margin-top:2px;">${escapeHtml(e.stance.open_question)}</div>
+          </div>` : ""}
+      </div>
+
+      <div class="box">
+        <div class="box-lbl">Definition</div>
+        <div>${escapeHtml(e.df)}</div>
+      </div>
+
+      ${e.ct ? `<div class="box"><div class="box-lbl">Contrast &amp; Positioning</div><div class="muted">${escapeHtml(e.ct)}</div></div>` : ""}
+
+      <div style="padding-top:6px;border-top:1px solid var(--border);">
+        <div class="box-lbl"><span>Arrows (${entryEdges.length})</span><span class="muted" style="font-weight:450;">Click any to inspect</span></div>
+        ${entryEdges.map(ed => {
+          const other = ed.from === e.s ? ed.to : ed.from;
+          const dir = ed.from === e.s ? "→" : "←";
+          const col = { challenge: "var(--error)", support: "var(--success)", refine: "var(--chart-1)", contrast: "var(--warning)" }[ed.kind];
+          const glyph = { challenge: "⚡", support: "↑", refine: "↩", contrast: "⇄" }[ed.kind];
+          return `
+            <button data-insp-edge="${escapeHtml(ed.id)}" class="edge-list-btn${state.selectedEdgeId === ed.id ? " is-active" : ""}">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <strong style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${dir} ${escapeHtml(labelOf(other))}</strong>
+                <span style="color:${col};font-weight:700;flex-shrink:0;">${glyph} ${ed.kind}</span>
+              </div>
+              <div class="muted" style="font-size:11.5px;margin-top:2px;">${escapeHtml(ed.title)}</div>
+            </button>`;
+        }).join("") || `<div class="muted">No edges in current view.</div>`}
+      </div>
+    `;
+
+    document.getElementById("togglePinFromInsp").onclick = () => {
+      state.selectedEdgeId = null;
+      state.pinnedSlug = isPinned ? null : e.s;
+      renderAll();
+    };
+    host.querySelectorAll("[data-insp-edge]").forEach(btn => {
+      btn.onclick = () => {
+        if (state.pinnedSlug !== e.s) state.pinnedSlug = e.s;
+        state.visibleEdges = computeEdgesForPinned(state.pinnedSlug);
+        const edge = state.visibleEdges.find(x => x.id === btn.dataset.inspEdge);
+        if (!edge) return;
+        state.selectedEdgeId = edge.id;
+        state.inspector = { kind: "edge", edge };
+        renderAll();
+      };
+    });
+  }
+}
+
+function unpinAll() {
+  state.pinnedSlug = null;
+  state.selectedEdgeId = null;
+  if (state.inspector.kind === "edge") state.inspector = { kind: "map" };
+  renderAll();
+}
+
+function renderAll() {
+  renderCanvas();
+  renderInspector();
+}
+
+// === WIRE GLOBAL CONTROLS ===
+document.getElementById("mapHeaderBtn").onclick = () => {
+  state.selectedEdgeId = null;
+  state.inspector = { kind: "map" };
+  renderAll();
+};
+document.getElementById("inspBackToMap").onclick = () => {
+  state.selectedEdgeId = null;
+  state.inspector = { kind: "map" };
+  renderAll();
+};
+document.getElementById("toggleStance").onchange = (e) => { state.showStance = e.target.checked; renderAll(); };
+document.getElementById("toggleContrasts").onchange = (e) => { state.showContrasts = e.target.checked; state.selectedEdgeId = null; renderAll(); };
+document.getElementById("toggleGaps").onchange = (e) => { state.spotlightGaps = e.target.checked; renderCanvas(); };
+document.getElementById("refreshBtn").onclick = () => loadData();
+window.addEventListener("resize", () => requestAnimationFrame(drawInteractiveArrows));
+window.addEventListener("keydown", (ev) => {
+  if (ev.key === "Escape" && (state.pinnedSlug || state.selectedEdgeId)) unpinAll();
+});
+
+loadData();
+</script>
+</body>
+</html>
