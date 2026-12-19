@@ -2293,7 +2293,7 @@
   <button type="button" class="brand brand-btn" id="homeBrandBtn" title="Return to Wiki Studio Home (H)">
     <span class="brand-home-icon" aria-hidden="true">⌂</span>
     <span class="brand-title">Wiki<span class="hide-sm"> Studio</span></span>
-    <span class="brand-sub" id="versionLabel">v1.16.0</span>
+    <span class="brand-sub" id="versionLabel">v1.16.1</span>
   </button>
   <span class="conn-pill" id="connPill" title="Connection status">
     <span class="conn-dot"></span>
@@ -2596,14 +2596,21 @@
 (() => {
   "use strict";
 
-  const APP_VERSION = "1.16.0";
+  const APP_VERSION = "1.16.1";
   const EXPLORER_VERSIONS = [
+    {
+      id: "v03",
+      label: "v03 — Hybrid Hover/Pin + Collapsible Inspector",
+      desc: "Dynamic hover when unpinned, locked pin orthogonal to selection, distinct Selected vs. Pinned cues, nested sections & collapsible Inspector.",
+      href: "./group-explorer-v03.html",
+      latest: true,
+    },
     {
       id: "v02",
       label: "v02 — 5 Views + 3 Curated Maps",
       desc: "Nagel–Bat, D1U1.1 & Aesthetics across all 5 views: calm pinning, clickable arrows, map/column/section guides & live personal stance.",
       href: "./group-explorer-v02.html",
-      latest: true,
+      latest: false,
     },
     {
       id: "v01",
@@ -7986,7 +7993,7 @@
         <a class="explorer-item" role="menuitem" href="${escHtml(v.href)}" target="_blank" rel="noopener noreferrer">
           <div class="explorer-item-head">
             <span>${escHtml(v.label)} ↗</span>
-            ${v.latest ? `<span class="badge badge-accent">Latest</span>` : `<span class="badge">v01</span>`}
+            ${v.latest ? `<span class="badge badge-accent">Latest</span>` : `<span class="badge">${escHtml(v.id)}</span>`}
           </div>
           <div class="explorer-item-desc">${escHtml(v.desc)}</div>
         </a>`).join("")}

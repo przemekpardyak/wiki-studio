@@ -1,0 +1,2151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Group Explorer v03 — Wiki Studio</title>
+<script src="./group-maps-data.js"></script>
+<style>
+  :root {
+    --background: #f5f7fa;
+    --card: #ffffff;
+    --card-soft: #f8fafc;
+    --sec-bg: #f1f5f9;
+    --foreground: #17202b;
+    --muted-foreground: #5a6778;
+    --border: #d9e1eb;
+    --primary: #2563eb;
+    --primary-foreground: #ffffff;
+    --pin-color: #7c3aed;
+    --pin-fg: #ffffff;
+    --success: #15803d;
+    --warning: #b45309;
+    --error: #be123c;
+    --chart-1: #2563eb;
+    --chart-2: #0d9488;
+    --chart-3: #d97706;
+    --chart-4: #7c3aed;
+    --st-endorse: #059669;
+    --st-lean-for: #0d9488;
+    --st-nuanced: #d97706;
+    --st-questioning: #7c3aed;
+    --st-suspended: #475569;
+    --st-lean-against: #ea580c;
+    --st-reject: #dc2626;
+  }
+  [data-theme="dark"] {
+    --background: #10141b;
+    --card: #171d27;
+    --card-soft: #1d2532;
+    --sec-bg: #131923;
+    --foreground: #e6ecf5;
+    --muted-foreground: #96a4b8;
+    --border: #2a3546;
+    --primary: #60a5fa;
+    --primary-foreground: #0d1219;
+    --pin-color: #a78bfa;
+    --pin-fg: #130f24;
+    --success: #34d399;
+    --warning: #fbbf24;
+    --error: #fb7185;
+    --chart-1: #60a5fa;
+    --chart-2: #2dd4bf;
+    --chart-3: #f59e0b;
+    --chart-4: #a78bfa;
+    --st-endorse: #10b981;
+    --st-lean-for: #2dd4bf;
+    --st-nuanced: #fbbf24;
+    --st-questioning: #c084fc;
+    --st-suspended: #94a3b8;
+    --st-lean-against: #fb923c;
+    --st-reject: #f87171;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    font-size: 14px;
+    line-height: 1.48;
+    min-height: 100vh;
+  }
+  button { font: inherit; color: inherit; background: transparent; border: none; cursor: pointer; }
+  a { color: inherit; text-decoration: none; }
+  .hidden { display: none !important; }
+  .muted { color: var(--muted-foreground); }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+  .shell {
+    max-width: 1740px;
+    margin: 0 auto;
+    padding: 12px 18px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+
+  /* Topbar */
+  .topbar {
+    padding: 10px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand-row { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+  .brand-title { font-size: 15.5px; font-weight: 700; letter-spacing: -0.01em; margin: 0; }
+  .ver-badge {
+    font-size: 11.5px;
+    font-weight: 650;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--primary) 16%, transparent);
+    color: var(--primary);
+    border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+  }
+  .chip-soft {
+    font-size: 11.5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: color-mix(in srgb, var(--foreground) 5%, transparent);
+    color: var(--muted-foreground);
+  }
+  .controls { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-size: 12px; }
+  .ctrl-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 9px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--background);
+    cursor: pointer;
+    user-select: none;
+  }
+  .ctrl-toggle:hover { border-color: var(--primary); }
+  .btn-outline {
+    padding: 5px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--background);
+    font-size: 12px;
+    font-weight: 550;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .btn-primary:hover { opacity: 0.92; }
+  .btn-pin {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    background: var(--pin-color);
+    color: var(--pin-fg);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .btn-pin:hover { opacity: 0.92; }
+  select.ctrl-select {
+    font: inherit;
+    font-size: 12px;
+    background: var(--background);
+    color: var(--foreground);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 5px 9px;
+    font-weight: 550;
+    max-width: 280px;
+  }
+
+  /* Tabs Bar */
+  .tabs-bar {
+    padding: 5px 10px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .tabs {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    white-space: nowrap;
+    flex: 1;
+    min-width: 0;
+  }
+  .tab-btn {
+    padding: 8px 13px;
+    font-size: 12.5px;
+    font-weight: 600;
+    border-bottom: 2px solid transparent;
+    border-radius: 8px 8px 0 0;
+    transition: color 0.15s, border-color 0.15s, background 0.15s;
+  }
+  .tab-btn:hover { color: var(--primary); }
+  .tab-btn.active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+    background: color-mix(in srgb, var(--primary) 10%, transparent);
+  }
+  .tab-sub { color: var(--muted-foreground); font-weight: 450; margin-left: 4px; }
+  .insp-toggle-top {
+    margin-bottom: 5px;
+    flex-shrink: 0;
+    padding: 5px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--background);
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 260px;
+  }
+  .insp-toggle-top:hover { border-color: var(--primary); color: var(--primary); }
+  .insp-toggle-top.is-collapsed {
+    border-color: var(--primary);
+    background: color-mix(in srgb, var(--primary) 10%, var(--background));
+    color: var(--primary);
+  }
+
+  /* Workspace (Collapsible Inspector) */
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 390px;
+    gap: 12px;
+    align-items: start;
+  }
+  .workspace.inspector-collapsed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .workspace.inspector-collapsed .inspector-panel {
+    display: none;
+  }
+  @media (max-width: 1180px) { .workspace { grid-template-columns: 1fr; } }
+  .canvas-panel { padding: 14px 16px 16px; min-width: 0; }
+
+  /* Map Header Banner */
+  .map-head-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 11px;
+    margin-bottom: 11px;
+    border-bottom: 1px solid var(--border);
+  }
+  .map-title-btn {
+    flex: 1 1 420px;
+    text-align: left;
+    padding: 9px 13px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--card-soft);
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .map-title-btn:hover { border-color: var(--primary); }
+  .map-title-btn.is-selected {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 24%, transparent);
+  }
+  .map-flow-crumbs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    font-size: 11.5px;
+    margin-top: 4px;
+    color: var(--muted-foreground);
+  }
+  .pin-status-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--background);
+    font-size: 12px;
+    min-width: 260px;
+  }
+  .pin-status-box.is-pinned {
+    border-color: var(--pin-color);
+    background: color-mix(in srgb, var(--pin-color) 11%, var(--background));
+  }
+
+  /* Legend Strip */
+  .legend-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px 11px;
+    margin-bottom: 11px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--background);
+    font-size: 11.5px;
+  }
+  .legend-group { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+  .stance-swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; flex-shrink: 0; }
+  .cue-sel-swatch {
+    width: 14px; height: 10px; border-radius: 3px; display: inline-block;
+    border: 2px solid var(--primary);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 24%, transparent);
+  }
+  .cue-pin-swatch {
+    width: 14px; height: 10px; border-radius: 3px; display: inline-block;
+    border: 2px dashed var(--pin-color);
+    background: color-mix(in srgb, var(--pin-color) 16%, transparent);
+  }
+
+  /* Dialectical Stage */
+  .dial-stage { position: relative; }
+  .dial-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 12;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .lanes-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    position: relative;
+    z-index: 2;
+  }
+  @media (max-width: 980px) { .lanes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  .lane-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--card-soft);
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .col-head-btn {
+    width: 100%;
+    text-align: left;
+    padding: 8px 9px;
+    border-radius: 9px;
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .col-head-btn:hover { border-color: var(--primary); }
+  .col-head-btn.is-selected {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 25%, transparent);
+  }
+  .col-title-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .col-title { font-size: 12.5px; font-weight: 700; margin: 0; }
+  .info-cue { font-size: 11px; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted-foreground); }
+  .col-sub { font-size: 11.5px; color: var(--muted-foreground); margin-top: 2px; }
+  .stance-bar-track {
+    height: 6px;
+    border-radius: 999px;
+    margin-top: 7px;
+    overflow: hidden;
+    display: flex;
+    background: color-mix(in srgb, var(--foreground) 9%, transparent);
+  }
+  .stance-bar-seg { height: 100%; }
+  .col-stats-row { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted-foreground); margin-top: 4px; }
+
+  /* Nested Section Box (Clear 3-level hierarchy: Column -> Section -> Cards) */
+  .sec-nest {
+    border: 1px solid color-mix(in srgb, var(--border) 90%, transparent);
+    border-left: 3px solid var(--sec-accent, var(--border));
+    border-radius: 9px;
+    background: var(--sec-bg);
+    padding: 6px 7px 8px 8px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .sec-nest.is-selected {
+    border-color: var(--primary);
+    border-left-color: var(--primary);
+    box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--primary) 22%, transparent);
+  }
+  .sec-head-btn {
+    width: 100%;
+    text-align: left;
+    padding: 3px 5px 6px;
+    margin-bottom: 5px;
+    border-bottom: 1px dashed color-mix(in srgb, var(--border) 85%, transparent);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--foreground);
+    transition: color 0.12s;
+  }
+  .sec-head-btn:hover { color: var(--primary); }
+  .sec-nest.is-selected .sec-head-btn { color: var(--primary); }
+  .sec-head-left { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
+  .sec-count {
+    font-size: 10.5px;
+    font-weight: 550;
+    color: var(--muted-foreground);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  /* Concept Pills: STRICTLY ORTHOGONAL Selection vs. Pinning Visual Cues */
+  .pill-stack { display: flex; flex-direction: column; gap: 5px; }
+  .pill-row {
+    display: flex;
+    align-items: stretch;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    overflow: visible;
+    transition: opacity 0.15s, border-color 0.15s, box-shadow 0.15s, outline-color 0.15s;
+    position: relative;
+  }
+  .pill-row:hover { border-color: color-mix(in srgb, var(--foreground) 40%, var(--border)); }
+
+  /* Active subgraph relation highlights (from hover OR pin) */
+  .pill-row.is-dim { opacity: 0.22; }
+  .pill-row.is-challenge { border-color: var(--error); }
+  .pill-row.is-support { border-color: var(--success); }
+  .pill-row.is-refine { border-color: var(--chart-1); }
+  .pill-row.is-contrast { border-color: var(--warning); }
+  .pill-row.is-hover-root {
+    border-color: var(--foreground);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--foreground) 20%, transparent);
+  }
+  .pill-row.is-edge-endpoint {
+    border-color: var(--foreground);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--foreground) 32%, transparent);
+  }
+
+  /* Visual Cue A: SELECTED (in Inspector) — crisp solid primary border + glow + left/right selection indicator */
+  .pill-row.is-selected {
+    border-color: var(--primary) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 28%, transparent);
+    z-index: 3;
+  }
+  /* Visual Cue B: PINNED (locked subgraph root) — distinct violet dashed outer outline + solid violet 📌 button */
+  .pill-row.is-pinned-root {
+    outline: 2.5px dashed var(--pin-color);
+    outline-offset: 2px;
+    z-index: 4;
+  }
+  .pill-row.is-pinned-root:not(.is-selected) {
+    border-color: var(--pin-color);
+  }
+  .pill-row.gap-dim { opacity: 0.25 !important; }
+
+  .pill-stance-strip {
+    width: 4.5px;
+    flex-shrink: 0;
+    background: transparent;
+    border-radius: 6px 0 0 6px;
+  }
+  .pill-main-btn {
+    flex: 1; min-width: 0; text-align: left;
+    padding: 5.5px 5px 5.5px 7px;
+    display: flex; align-items: center; justify-content: space-between; gap: 5px;
+    font-size: 11.8px;
+  }
+  .pill-left { display: flex; align-items: center; gap: 5px; min-width: 0; }
+  .pill-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 550; }
+  .pill-right { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
+  .sel-caret {
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--primary);
+    flex-shrink: 0;
+  }
+  .stance-mini-tag { font-size: 10px; font-weight: 650; padding: 1px 4.5px; border-radius: 5px; line-height: 1.3; }
+  .pin-btn {
+    width: 22px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+    border-left: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+    border-radius: 0 6px 6px 0;
+    font-size: 11px; opacity: 0.42; transition: opacity 0.12s, background 0.12s, color 0.12s;
+  }
+  .pill-row:hover .pin-btn, .pin-btn.active { opacity: 1; }
+  .pin-btn:hover { background: color-mix(in srgb, var(--pin-color) 16%, transparent); }
+  .pin-btn.active { background: var(--pin-color); color: var(--pin-fg); }
+
+  .status-dot { width: 8px; height: 8px; border-radius: 999px; display: inline-block; flex-shrink: 0; }
+  .st-deeply-reviewed { background: var(--chart-4); }
+  .st-understood { background: var(--success); }
+  .st-read { background: var(--chart-1); }
+  .st-deferred { background: var(--warning); }
+  .st-unread, .st-unreviewed { background: transparent; border: 1.5px solid var(--muted-foreground); }
+
+  .edge-hit { pointer-events: stroke; cursor: pointer; }
+  .edge-badge-group { pointer-events: all; cursor: pointer; }
+  .edge-vis { pointer-events: none; transition: stroke-opacity 0.12s, stroke-width 0.12s; }
+
+  /* Tree */
+  .tree-branch { border-left: 1.5px solid var(--border); padding-left: 14px; margin-left: 8px; margin-top: 10px; }
+  .tree-card { border: 1px solid var(--border); border-radius: 10px; background: var(--card-soft); padding: 11px; }
+  .tree-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; }
+  .tree-chip {
+    padding: 5px 9px; border-radius: 8px; border: 1.5px solid var(--border); background: var(--card);
+    display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 550;
+  }
+  .tree-chip:hover { border-color: var(--primary); }
+  .tree-chip.is-selected { border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 26%, transparent); }
+
+  /* Matrix */
+  table.mtx { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.mtx th, table.mtx td { border-bottom: 1px solid var(--border); padding: 6px; }
+  .matrix-cell { width: 100%; padding: 7px 6px; border-radius: 6px; font-weight: 600; font-size: 11.5px; transition: transform 0.1s, filter 0.12s; }
+  .matrix-cell:hover { transform: scale(1.04); filter: brightness(1.12); }
+
+  /* Segmented Control */
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; background: var(--background); padding: 2px; gap: 2px; }
+  .seg button { padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 550; color: var(--muted-foreground); }
+  .seg button.active { background: var(--primary); color: var(--primary-foreground); }
+
+  /* Inspector */
+  .inspector-panel {
+    padding: 14px 16px;
+    position: sticky;
+    top: 12px;
+    max-height: calc(100vh - 24px);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+  .inspector-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .insp-kicker { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted-foreground); }
+  .box { padding: 10px 11px; border-radius: 9px; border: 1px solid var(--border); background: var(--background); }
+  .box-lbl { font-size: 11.5px; font-weight: 700; color: var(--muted-foreground); margin-bottom: 5px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .stance-card { padding: 10px 11px; border-radius: 9px; border: 1px solid var(--border); background: var(--card-soft); }
+  .stance-pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 650; }
+  .take-prose { font-size: 12.5px; line-height: 1.52; white-space: pre-wrap; margin: 6px 0 0; }
+  .edge-list-btn {
+    width: 100%; text-align: left; padding: 7px 9px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--background); margin-bottom: 5px; transition: border-color 0.12s;
+  }
+  .edge-list-btn:hover { border-color: var(--primary); }
+  .edge-list-btn.is-active { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 10%, var(--background)); }
+  .mini-entry-btn {
+    width: 100%; text-align: left; padding: 6px 8px; border-radius: 7px;
+    border: 1px solid var(--border); background: var(--card);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: 12px; margin-bottom: 4px;
+  }
+  .mini-entry-btn:hover { border-color: var(--primary); }
+  .sub-banner {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    padding-bottom: 10px; margin-bottom: 11px; border-bottom: 1px solid var(--border); font-size: 12px;
+  }
+  .foot-note {
+    margin-top: 10px; font-size: 11.5px; color: var(--muted-foreground);
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  }
+  svg text { user-select: none; }
+</style>
+</head>
+<body>
+  <div class="shell">
+    <!-- Topbar -->
+    <header class="panel topbar">
+      <div class="brand-row">
+        <h1 class="brand-title">Group Explorer</h1>
+        <span class="ver-badge">v03</span>
+        <select id="batchSelect" class="ctrl-select" title="Switch study batch"></select>
+        <span id="metaChip" class="chip-soft">Loading live data…</span>
+      </div>
+      <div class="controls">
+        <select id="versionSelect" class="ctrl-select" title="Switch Explorer version">
+          <option value="v03" selected>v03 — Hybrid Hover/Pin + Collapsible Inspector</option>
+          <option value="v02">v02 — 5 Views + 3 Curated Maps</option>
+          <option value="v01">v01 — Original Baseline (Archived)</option>
+        </select>
+        <label class="ctrl-toggle" title="Color cards, nodes & column bars by your personal stance">
+          <input id="toggleStance" type="checkbox" checked style="accent-color:var(--primary);" />
+          <span>My Stance</span>
+        </label>
+        <label class="ctrl-toggle" title="Show dashed amber Wiki Contrast arrows in Dialectical Map">
+          <input id="toggleContrasts" type="checkbox" checked style="accent-color:var(--primary);" />
+          <span>Wiki Contrasts</span>
+        </label>
+        <label class="ctrl-toggle" title="Dim entries already checked off in this batch">
+          <input id="toggleGaps" type="checkbox" style="accent-color:var(--primary);" />
+          <span>Unread Gaps <span id="todoCount" class="muted"></span></span>
+        </label>
+        <button id="refreshBtn" class="btn-outline" title="Reload latest reviews & stance from GitHub">↻ Sync</button>
+        <button id="themeBtn" class="btn-outline" title="Toggle light/dark theme">◐ Theme</button>
+        <a href="./" class="btn-outline">← Wiki Studio</a>
+      </div>
+    </header>
+
+    <!-- 5 Visualization Tabs + Inspector Collapse Toggle -->
+    <div class="panel tabs-bar">
+      <nav class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="dialectic">1. Dialectical Map <span class="tab-sub">(Hover+Pin)</span></button>
+        <button class="tab-btn" data-tab="compass">2. Position Compass <span class="tab-sub">(2D)</span></button>
+        <button class="tab-btn" data-tab="tree">3. Decision Tree <span class="tab-sub">(Forks)</span></button>
+        <button class="tab-btn" data-tab="matrix">4. Contrast Matrix <span class="tab-sub">(Score+Auto)</span></button>
+        <button class="tab-btn" data-tab="graph">5. Ego Graph <span class="tab-sub">(Auto)</span></button>
+      </nav>
+      <button id="inspectorToggleBtn" class="insp-toggle-top" title="Collapse or expand right-hand Quick Inspector (I)">⇥ Hide Inspector</button>
+    </div>
+
+    <div id="authNotice" class="panel hidden" style="padding:24px; text-align:center;"></div>
+
+    <div id="mainWorkspace" class="workspace hidden">
+      <!-- Left Canvas -->
+      <section class="panel canvas-panel">
+        <div id="canvasHost"></div>
+      </section>
+
+      <!-- Right Quick Inspector (Collapsible) -->
+      <aside id="inspectorPanel" class="panel inspector-panel">
+        <div class="inspector-head">
+          <span id="inspKicker" class="insp-kicker">Map Overview</span>
+          <div style="display:flex;align-items:center;gap:5px;">
+            <button id="inspBackToMap" class="btn-outline" style="padding:3px 8px;font-size:11.5px;">ⓘ Map Guide</button>
+            <button id="inspCollapseBtn" class="btn-outline" style="padding:3px 7px;font-size:11.5px;" title="Collapse Inspector to widen map (I)">⇥</button>
+          </div>
+        </div>
+        <div id="inspectorBody" style="display:flex;flex-direction:column;gap:10px;font-size:12.5px;"></div>
+      </aside>
+    </div>
+  </div>
+
+<script>
+const LS_CONFIG = "phi_wiki_studio_cfg_v1";
+const LS_THEME = "phi_wiki_studio_theme_v1";
+const MAPS = window.GROUP_MAPS_DATA || {};
+
+// === THEME ===
+function initTheme() {
+  const saved = localStorage.getItem(LS_THEME);
+  const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.setAttribute("data-theme", saved || (prefersDark ? "dark" : "light"));
+}
+document.getElementById("themeBtn").onclick = () => {
+  const cur = document.documentElement.getAttribute("data-theme");
+  const next = cur === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  localStorage.setItem(LS_THEME, next);
+};
+initTheme();
+
+document.getElementById("versionSelect").onchange = (e) => {
+  if (e.target.value === "v01") window.location.href = "./group-explorer-v01.html";
+  else if (e.target.value === "v02") window.location.href = "./group-explorer-v02.html";
+};
+
+const STANCE_META = {
+  "endorse":      { label: "Endorse",      short: "Endorse",  color: "var(--st-endorse)",      polarity: "for" },
+  "lean-for":     { label: "Lean For",     short: "Lean +",   color: "var(--st-lean-for)",     polarity: "for" },
+  "nuanced":      { label: "Nuanced",      short: "Nuanced",  color: "var(--st-nuanced)",      polarity: "mid" },
+  "questioning":  { label: "Questioning",  short: "Question", color: "var(--st-questioning)",  polarity: "mid" },
+  "suspended":    { label: "Suspended",    short: "Susp.",    color: "var(--st-suspended)",    polarity: "mid" },
+  "lean-against": { label: "Lean Against", short: "Lean −",   color: "var(--st-lean-against)", polarity: "against" },
+  "reject":       { label: "Reject",       short: "Reject",   color: "var(--st-reject)",       polarity: "against" }
+};
+
+// === APP STATE ===
+// Strictly orthogonal state axes:
+//   - pinnedSlug: locked subgraph on canvas (null => dynamic hover preview active)
+//   - hoverSlug: ephemeral cursor hover preview when pinnedSlug === null (NEVER touches inspector!)
+//   - inspector: selected item shown in right panel (ONLY changed by explicit selection; NEVER changed by hover or pin!)
+const urlParams = new URLSearchParams(location.search);
+const state = {
+  bundle: null,
+  batches: [],
+  reviews: {},
+  activeBatchId: urlParams.get("batch") || "nagel-bat",
+  tab: "dialectic",
+  entries: [],
+  bySlug: {},
+  pinnedSlug: null,
+  hoverSlug: null,
+  selectedEdgeId: null,
+  selectedCell: null,
+  inspector: { kind: "map" },
+  inspectorCollapsed: false,
+  showStance: true,
+  showContrasts: true,
+  spotlightGaps: false,
+  showPressures: true,
+  matrixMode: "scorecard",
+  graphEdgeLayer: "contrast",
+  collapsedTree: new Set(),
+  visibleEdges: []
+};
+
+const curMap = () => MAPS[state.activeBatchId] || null;
+const labelOf = (slug) => curMap()?.short?.[slug] || state.bySlug[slug]?.t || slug;
+const typeFull = (ty) => ({ C: "Concept", A: "Argument", T: "Thinker", D: "Distinction", S: "Science" }[ty] || ty || "Concept");
+const studioUrl = (slug) => `./?entry=${encodeURIComponent(slug)}`;
+
+// Active subgraph root for Dialectical Map: pinned takes precedence; otherwise live hover!
+function getActiveSubgraphSlug() {
+  return state.pinnedSlug || state.hoverSlug;
+}
+
+function cleanMd(md) {
+  return String(md || "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/\*+([^*]+)\*+/g, "$1").trim();
+}
+function extractMdLinks(md, slugSet) {
+  const re = /\[[^\]]+\]\([^)#]*#([a-z0-9-]+)\)/g;
+  const out = new Set();
+  let m;
+  while ((m = re.exec(md || "")) !== null) { if (slugSet.has(m[1])) out.add(m[1]); }
+  return [...out];
+}
+function escapeHtml(s) {
+  return String(s || "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+}
+
+// === LIVE DATA LOADER ===
+async function fetchGithubRawJson(repo, token, filePath, ref = "main") {
+  const res = await fetch(`https://api.github.com/repos/${repo}/contents/${filePath}?ref=${encodeURIComponent(ref)}`, {
+    headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github.raw+json", "X-GitHub-Api-Version": "2022-11-28" },
+    cache: "no-store"
+  });
+  if (!res.ok) throw new Error(`GitHub ${res.status} fetching ${filePath}`);
+  return await res.json();
+}
+
+async function loadData() {
+  const notice = document.getElementById("authNotice");
+  const ws = document.getElementById("mainWorkspace");
+  const chip = document.getElementById("metaChip");
+  chip.textContent = "Loading live data…";
+
+  let cfg = null;
+  try { cfg = JSON.parse(localStorage.getItem(LS_CONFIG) || "null"); } catch {}
+
+  try {
+    let bundle, batchesJson, reviewJson;
+    if (cfg && cfg.repo && cfg.token) {
+      const branch = cfg.branch || "main";
+      [bundle, batchesJson, reviewJson] = await Promise.all([
+        fetchGithubRawJson(cfg.repo, cfg.token, "core/wiki_bundle.json", branch),
+        fetchGithubRawJson(cfg.repo, cfg.token, "core/wiki_batches.json", "main"),
+        fetchGithubRawJson(cfg.repo, cfg.token, "core/wiki_review.json", "main")
+      ]);
+    } else {
+      const [bRes, batRes, revRes] = await Promise.all([
+        fetch("../core/wiki_bundle.json", { cache: "no-store" }),
+        fetch("../core/wiki_batches.json", { cache: "no-store" }),
+        fetch("../core/wiki_review.json", { cache: "no-store" })
+      ]);
+      if (!bRes.ok || !batRes.ok) throw new Error("NOT_SIGNED_IN");
+      bundle = await bRes.json();
+      batchesJson = await batRes.json();
+      reviewJson = revRes.ok ? await revRes.json() : { entries: {} };
+    }
+
+    state.bundle = bundle;
+    state.batches = batchesJson.batches || [];
+    state.reviews = (reviewJson && reviewJson.entries) || {};
+
+    if (!state.batches.some(b => b.id === state.activeBatchId) && state.batches.length) {
+      state.activeBatchId = state.batches[0].id;
+    }
+
+    const sel = document.getElementById("batchSelect");
+    sel.innerHTML = state.batches.map(b => {
+      const curated = !!MAPS[b.id];
+      return `<option value="${b.id}" ${b.id === state.activeBatchId ? "selected" : ""}>${curated ? "★ " : ""}${escapeHtml(b.name)}${curated ? " (5 views)" : " (Auto)"}</option>`;
+    }).join("");
+
+    buildBatchModel();
+    notice.classList.add("hidden");
+    ws.classList.remove("hidden");
+    renderAll();
+  } catch (err) {
+    ws.classList.add("hidden");
+    notice.classList.remove("hidden");
+    if (err.message === "NOT_SIGNED_IN") {
+      notice.innerHTML = `
+        <h2 style="margin:0 0 8px;font-size:15px;">Sign in via Wiki Studio first</h2>
+        <p class="muted" style="max-width:560px;margin:0 auto 14px;font-size:13px;">
+          This page loads your live wiki bundle, batches, and personal stances directly from your private repo using Wiki Studio's saved GitHub PAT (zero private data is stored in this public page).
+        </p>
+        <a href="./" class="btn-primary">Open Wiki Studio to Sign In →</a>`;
+      chip.textContent = "Not signed in";
+    } else {
+      notice.innerHTML = `
+        <h2 style="margin:0 0 8px;font-size:15px;color:var(--error);">Could not load data</h2>
+        <p class="muted" style="font-size:13px;">${escapeHtml(err.message)}</p>
+        <button onclick="loadData()" class="btn-outline" style="margin-top:8px;">Retry</button>`;
+      chip.textContent = "Load failed";
+    }
+  }
+}
+
+function buildBatchModel() {
+  const batch = state.batches.find(b => b.id === state.activeBatchId) || state.batches[0];
+  const bundleMap = Object.fromEntries((state.bundle.entries || []).map(e => [e.slug, e]));
+  const doneSet = new Set(batch?.done_entries || []);
+  const m = curMap();
+
+  const laneSlugs = m ? m.lanes.flatMap(l => l.groups.flatMap(g => g.slugs)) : [];
+  const batchNonThinkers = (batch?.entries || []).filter(s => bundleMap[s] && bundleMap[s].entry_type !== "Thinker");
+  const allSlugs = [...new Set([...laneSlugs, ...batchNonThinkers])].filter(s => bundleMap[s] && bundleMap[s].entry_type !== "Thinker");
+  const slugSet = new Set(allSlugs);
+
+  const list = [];
+  const idxMap = {};
+  allSlugs.forEach(s => {
+    const e = bundleMap[s];
+    const rev = state.reviews[s] || {};
+    const mergedStance = { ...(e.stance || {}) };
+    const so = rev.stance_override || {};
+    Object.keys(so).forEach(k => { if (so[k] !== null && so[k] !== undefined && so[k] !== "") mergedStance[k] = so[k]; });
+    idxMap[s] = list.length;
+    list.push({
+      s, idx: list.length, t: e.title,
+      ty: (e.entry_type || "Concept")[0],
+      st: rev.status || "unreviewed",
+      dn: doneSet.has(s) ? 1 : 0,
+      inD: 0,
+      df: cleanMd(e.definition_md),
+      ct: cleanMd(e.contrast_md),
+      rawOut: (e.outgoing_links || []).map(x => typeof x === "string" ? x : x.slug).filter(t => slugSet.has(t) && t !== s),
+      contrastTargets: extractMdLinks(e.contrast_md, slugSet).filter(t => t !== s),
+      defTargets: extractMdLinks(e.definition_md, slugSet).filter(t => t !== s),
+      o: [], c: [], d: [],
+      stance: {
+        position: mergedStance.position || "",
+        confidence: mergedStance.confidence || "",
+        knowledge: mergedStance.knowledge || "",
+        take: mergedStance.take || "",
+        open_question: mergedStance.open_question || ""
+      }
+    });
+  });
+
+  list.forEach(item => {
+    item.o = [...new Set(item.rawOut.map(t => idxMap[t]).filter(i => i !== undefined))];
+    item.c = [...new Set(item.contrastTargets.map(t => idxMap[t]).filter(i => i !== undefined))];
+    item.d = [...new Set(item.defTargets.map(t => idxMap[t]).filter(i => i !== undefined))];
+    item.o.forEach(ti => { list[ti].inD++; });
+  });
+
+  state.entries = list;
+  state.bySlug = Object.fromEntries(list.map(x => [x.s, x]));
+  state.pinnedSlug = null;
+  state.hoverSlug = null;
+  state.selectedEdgeId = null;
+  state.selectedCell = null;
+  state.collapsedTree.clear();
+  state.inspector = m ? { kind: "map" } : (list[0] ? { kind: "entry", slug: list[0].s } : { kind: "map" });
+
+  const doneCnt = list.filter(x => x.dn).length;
+  const stancedCnt = list.filter(x => x.stance.position).length;
+  document.getElementById("metaChip").textContent = `${list.length} concepts · ${stancedCnt} stanced · ${doneCnt}/${list.length} ✓`;
+  document.getElementById("todoCount").textContent = `(${list.length - doneCnt})`;
+
+  if (!m && ["dialectic", "compass", "tree"].includes(state.tab)) {
+    state.tab = "graph";
+    syncTabButtons();
+  } else if (!m && state.tab === "matrix") {
+    state.matrixMode = "auto";
+  } else if (m) {
+    state.matrixMode = "scorecard";
+  }
+}
+
+// === STANCE & COHERENCE HELPERS ===
+function stanceCounts(slugs) {
+  const c = { for: 0, mid: 0, against: 0, none: 0 };
+  slugs.forEach(s => {
+    const pos = state.bySlug[s]?.stance?.position;
+    const m = STANCE_META[pos];
+    if (!m) c.none++; else c[m.polarity]++;
+  });
+  return c;
+}
+function stanceBadgeHtml(pos, compact = false) {
+  const m = STANCE_META[pos];
+  if (!m) return compact ? "" : `<span class="chip-soft">No stance yet</span>`;
+  return `<span class="${compact ? "stance-mini-tag" : "stance-pill"}" style="background:color-mix(in srgb, ${m.color} 17%, transparent);color:${m.color};border:1px solid color-mix(in srgb, ${m.color} 40%, transparent);">${compact ? m.short : m.label}</span>`;
+}
+function nodeFillColor(entry) {
+  if (state.showStance && entry.stance.position && STANCE_META[entry.stance.position]) {
+    return STANCE_META[entry.stance.position].color;
+  }
+  return entry.st === "understood" ? "var(--success)"
+    : entry.st === "deeply-reviewed" ? "var(--chart-4)"
+    : entry.st === "deferred" ? "var(--warning)"
+    : entry.st === "read" ? "var(--chart-1)" : "var(--card)";
+}
+
+function evaluatePairCoherence(slugA, slugB, kind) {
+  const sA = state.bySlug[slugA]?.stance?.position;
+  const sB = state.bySlug[slugB]?.stance?.position;
+  const pA = STANCE_META[sA]?.polarity;
+  const pB = STANCE_META[sB]?.polarity;
+  if (!pA && !pB) return { tone: "muted", text: "No stance recorded on either concept yet — strong pair to evaluate together." };
+  if (!pA || !pB) {
+    const known = pA ? `${labelOf(slugA)} (${STANCE_META[sA].label})` : `${labelOf(slugB)} (${STANCE_META[sB].label})`;
+    const unknown = pA ? labelOf(slugB) : labelOf(slugA);
+    return { tone: "info", text: `You have a stance on ${known} while ${unknown} is still unstanced — exploring this tie is a natural next step.` };
+  }
+  if (kind === "challenge") {
+    if ((pA === "against" && pB === "for") || (pA === "for" && pB === "against")) return { tone: "aligned", text: "Aligned: your stances on this challenge and its target point in consistent directions." };
+    if (pA === "for" && pB === "for") return { tone: "tension", text: "Productive tension: you favor BOTH this challenge and the position it attacks — worth clarifying how you reconcile them!" };
+    if (pA === "against" && pB === "against") return { tone: "info", text: "Both leaned against: you reject both the challenge and its target (perhaps via a third framework)." };
+  }
+  if (kind === "support") {
+    if (pA === pB && (pA === "for" || pA === "against")) return { tone: "aligned", text: "Aligned: your stances on both ends of this supporting link match." };
+    if (pA === "for" && pB === "against") return { tone: "tension", text: "Interesting seam: you favor the motivation, yet reject what it typically supports." };
+    if (pA === "against" && pB === "for") return { tone: "info", text: "Independent support: you reject this motivation yet still favor the target for other reasons." };
+  }
+  if (kind === "refine") {
+    if (pA === "for" && pB === "against") return { tone: "aligned", text: "Aligned: you favor this reply/refinement against a target you reject." };
+    if (pA === "for" && pB === "for") return { tone: "info", text: "Nuanced pairing: you favor both the refinement and the puzzle/framework it adapts." };
+  }
+  if (kind === "contrast") {
+    if ((pA === "for" && pB === "against") || (pA === "against" && pB === "for")) return { tone: "aligned", text: "Clear side chosen across this contrast pair." };
+    if (pA === "for" && pB === "for") return { tone: "tension", text: "Synthesis/tension: you lean favorably toward BOTH sides of a classic contrast — worth sharpening how you blend them." };
+  }
+  return { tone: "info", text: "Nuanced or suspended stance on at least one end of this link." };
+}
+
+function computeEdgesForSlug(slug) {
+  if (!slug || !state.bySlug[slug]) return [];
+  const m = curMap();
+  const edges = [];
+  const pairSet = new Set();
+
+  if (m) {
+    m.edges.forEach(ed => {
+      if ((ed.from === slug || ed.to === slug) && state.bySlug[ed.from] && state.bySlug[ed.to]) {
+        edges.push({ ...ed, curated: true });
+        pairSet.add([ed.from, ed.to].sort().join("|"));
+      }
+    });
+  }
+
+  if (state.showContrasts) {
+    const e = state.bySlug[slug];
+    let added = 0;
+    e.contrastTargets.forEach(t => {
+      const key = [slug, t].sort().join("|");
+      if (!pairSet.has(key) && state.bySlug[t] && added < 6) {
+        pairSet.add(key); added++;
+        edges.push({
+          id: `wc:${slug}->${t}`, from: slug, to: t, kind: "contrast", curated: false,
+          title: `Wiki contrast: ${labelOf(slug)} ↔ ${labelOf(t)}`,
+          detail: e.ct || `Directly contrasted in ${e.t}'s wiki Context/Contrast notes.`
+        });
+      }
+    });
+    state.entries.forEach(other => {
+      if (other.s !== slug && other.contrastTargets.includes(slug)) {
+        const key = [other.s, slug].sort().join("|");
+        if (!pairSet.has(key) && added < 8) {
+          pairSet.add(key); added++;
+          edges.push({
+            id: `wc:${other.s}->${slug}`, from: other.s, to: slug, kind: "contrast", curated: false,
+            title: `Wiki contrast: ${labelOf(other.s)} ↔ ${labelOf(slug)}`,
+            detail: other.ct || `Directly contrasted in ${other.t}'s wiki Context/Contrast notes.`
+          });
+        }
+      }
+    });
+  }
+  return edges;
+}
+
+function syncInspectorToggleLabel() {
+  const ws = document.getElementById("mainWorkspace");
+  const btn = document.getElementById("inspectorToggleBtn");
+  if (!ws || !btn) return;
+  ws.classList.toggle("inspector-collapsed", state.inspectorCollapsed);
+  btn.classList.toggle("is-collapsed", state.inspectorCollapsed);
+  if (state.inspectorCollapsed) {
+    let summary = "Map Guide";
+    const insp = state.inspector;
+    if (insp.kind === "entry" && state.bySlug[insp.slug]) summary = labelOf(insp.slug);
+    else if (insp.kind === "col") summary = curMap()?.lanes.find(l => l.id === insp.id)?.title || "Column";
+    else if (insp.kind === "sec") summary = curMap()?.lanes.find(l => l.id === insp.colId)?.groups.find(g => g.id === insp.secId)?.label || "Section";
+    else if (insp.kind === "edge") summary = "Arrow";
+    else if (insp.kind === "cell") summary = "Matrix Cell";
+    const shortS = summary.length > 20 ? summary.slice(0, 18) + "…" : summary;
+    btn.textContent = `⇤ Inspector: ${shortS}`;
+  } else {
+    btn.textContent = "⇥ Hide Inspector";
+  }
+}
+
+function toggleInspectorCollapsed() {
+  state.inspectorCollapsed = !state.inspectorCollapsed;
+  syncInspectorToggleLabel();
+  if (state.tab === "dialectic") requestAnimationFrame(drawInteractiveArrows);
+}
+
+function uncuratedGuard(viewName) {
+  if (curMap()) return false;
+  const host = document.getElementById("canvasHost");
+  host.innerHTML = `
+    <div class="box" style="padding:26px;text-align:center;">
+      <h3 style="margin:0 0 8px;font-size:15px;">${viewName} — Curated Map Available for 3 Batches</h3>
+      <p class="muted" style="max-width:560px;margin:0 auto 14px;">
+        Curated semantic maps are currently authored for <strong>Nagel–Bat</strong>, <strong>D1U1.1</strong>, and <strong>Aesthetics &amp; Art</strong>.
+        Views <strong>4B (Auto Link Matrix)</strong> and <strong>5 (Auto Ego-Clustered Graph)</strong> work automatically on every batch.
+      </p>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+        <button data-sw-b="nagel-bat" class="btn-outline">★ Nagel–Bat</button>
+        <button data-sw-b="d1u1-1" class="btn-outline">★ D1U1.1</button>
+        <button data-sw-b="aesthetics-art" class="btn-outline">★ Aesthetics &amp; Art</button>
+        <button id="goAutoGraph" class="btn-primary">Open 100% Auto Graph for This Batch</button>
+      </div>
+    </div>`;
+  host.querySelectorAll("[data-sw-b]").forEach(b => { b.onclick = () => switchBatch(b.dataset.swB); });
+  document.getElementById("goAutoGraph").onclick = () => switchTab("graph");
+  return true;
+}
+
+// =========================================================================
+// VIEW 1: DIALECTICAL MAP (Hybrid Hover + Pin, Orthogonal Selection, Nested Sections)
+// =========================================================================
+function renderDialectic() {
+  if (uncuratedGuard("1. Dialectical Map")) return;
+  const m = curMap();
+  const pinned = state.pinnedSlug;
+  const activeSubgraph = getActiveSubgraphSlug();
+  state.visibleEdges = computeEdgesForSlug(activeSubgraph);
+
+  const host = document.getElementById("canvasHost");
+  host.innerHTML = `
+    <div class="map-head-bar">
+      <button id="mapHeaderBtn" class="map-title-btn${state.inspector.kind === "map" ? " is-selected" : ""}" title="Click to select Map Overview in Inspector (does not change pin)">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <span style="font-size:14px;font-weight:700;">${escapeHtml(m.guide.title)} <span class="muted" style="font-weight:450;">(Dialectical Flow)</span></span>
+          <span class="info-cue">ⓘ Map Overview</span>
+        </div>
+        <div class="map-flow-crumbs">
+          ${m.lanes.map((l, idx) => `${idx > 0 ? "<span>→</span>" : ""}<span style="color:${l.color};font-weight:600;">${escapeHtml(l.title)}</span>`).join("")}
+        </div>
+      </button>
+
+      <div id="pinStatusBox" class="pin-status-box${pinned ? " is-pinned" : ""}"></div>
+    </div>
+
+    <div class="legend-strip">
+      <div class="legend-group">
+        <span style="display:inline-flex;align-items:center;gap:5px;font-weight:600;"><span class="cue-sel-swatch"></span>Selected (Inspector)</span>
+        <span style="display:inline-flex;align-items:center;gap:5px;font-weight:600;color:var(--pin-color);"><span class="cue-pin-swatch"></span>📌 Pinned Subgraph</span>
+        <span class="muted">|</span>
+        <span style="display:inline-flex;align-items:center;gap:3px;"><span class="stance-swatch" style="background:var(--st-endorse)"></span>Endorse</span>
+        <span style="display:inline-flex;align-items:center;gap:3px;"><span class="stance-swatch" style="background:var(--st-lean-for)"></span>Lean+</span>
+        <span style="display:inline-flex;align-items:center;gap:3px;"><span class="stance-swatch" style="background:var(--st-nuanced)"></span>Nuanced</span>
+        <span style="display:inline-flex;align-items:center;gap:3px;"><span class="stance-swatch" style="background:var(--st-lean-against)"></span>Lean−</span>
+        <span style="display:inline-flex;align-items:center;gap:3px;"><span class="stance-swatch" style="background:var(--st-reject)"></span>Reject</span>
+      </div>
+      <div class="legend-group">
+        <strong class="muted">Arrows:</strong>
+        <span style="color:var(--error);font-weight:600;">⚡ Challenges</span>
+        <span style="color:var(--success);font-weight:600;">↑ Supports</span>
+        <span style="color:var(--chart-1);font-weight:600;">↩ Replies</span>
+        <span style="color:var(--warning);font-weight:600;">⇄ Contrasts</span>
+      </div>
+    </div>
+
+    <div id="dialecticStage" class="dial-stage">
+      <svg id="dialecticSvg" class="dial-svg"></svg>
+      <div class="lanes-grid">
+        ${m.lanes.map(lane => {
+          const colSlugs = lane.groups.flatMap(g => g.slugs).filter(s => state.bySlug[s]);
+          const doneCnt = colSlugs.filter(s => state.bySlug[s].dn).length;
+          const sc = stanceCounts(colSlugs);
+          const tot = colSlugs.length || 1;
+          const colSel = state.inspector.kind === "col" && state.inspector.id === lane.id;
+          return `
+            <div class="lane-card">
+              <button class="col-head-btn${colSel ? " is-selected" : ""}" data-col-id="${lane.id}" title="Select Column Guide in Inspector">
+                <div class="col-title-row">
+                  <h3 class="col-title" style="color:${lane.color};">${escapeHtml(lane.title)}</h3>
+                  <span class="info-cue">ⓘ</span>
+                </div>
+                <div class="col-sub">${escapeHtml(lane.subtitle)}</div>
+                ${state.showStance ? `
+                  <div class="stance-bar-track" title="Stance breakdown: ${sc.for} For · ${sc.mid} Nuanced/Susp · ${sc.against} Against · ${sc.none} Unstanced">
+                    <div class="stance-bar-seg" style="width:${(sc.for / tot) * 100}%;background:var(--st-endorse);"></div>
+                    <div class="stance-bar-seg" style="width:${(sc.mid / tot) * 100}%;background:var(--st-nuanced);"></div>
+                    <div class="stance-bar-seg" style="width:${(sc.against / tot) * 100}%;background:var(--st-reject);"></div>
+                  </div>
+                  <div class="col-stats-row mono">
+                    <span>${sc.for ? `<span style="color:var(--st-endorse)">${sc.for}+</span>` : ""}${sc.mid ? ` <span style="color:var(--st-nuanced)">${sc.mid}~</span>` : ""}${sc.against ? ` <span style="color:var(--st-reject)">${sc.against}−</span>` : ""}${!sc.for && !sc.mid && !sc.against ? "unstanced" : ""}</span>
+                    <span>${doneCnt}/${colSlugs.length} ✓</span>
+                  </div>
+                ` : `
+                  <div class="stance-bar-track"><div class="stance-bar-seg" style="width:${(doneCnt / tot) * 100}%;background:${lane.color};"></div></div>
+                  <div class="col-stats-row mono"><span>Progress</span><span>${doneCnt}/${colSlugs.length} ✓</span></div>
+                `}
+              </button>
+
+              ${lane.groups.map(sec => {
+                const secSlugs = sec.slugs.filter(s => state.bySlug[s]);
+                const secSel = state.inspector.kind === "sec" && state.inspector.secId === sec.id;
+                return `
+                  <div class="sec-nest${secSel ? " is-selected" : ""}" style="--sec-accent:${lane.color};">
+                    <button class="sec-head-btn" data-col-id="${lane.id}" data-sec-id="${sec.id}" title="Select Section Guide in Inspector">
+                      <span class="sec-head-left">
+                        <span style="color:${lane.color};font-size:10px;">▾</span>
+                        <span>${escapeHtml(sec.label)}</span>
+                        <span class="sec-count">(${secSlugs.length})</span>
+                      </span>
+                      <span style="font-weight:450;opacity:0.75;">ⓘ</span>
+                    </button>
+                    <div class="pill-stack">
+                      ${secSlugs.map(slug => {
+                        const e = state.bySlug[slug];
+                        const sm = STANCE_META[e.stance.position];
+                        const isSel = state.inspector.kind === "entry" && state.inspector.slug === slug;
+                        const isPin = slug === pinned;
+                        const stripStyle = (state.showStance && sm) ? `background:${sm.color};` : "";
+                        const tintStyle = (state.showStance && sm) ? `background:color-mix(in srgb, ${sm.color} 7%, var(--card));` : "";
+                        return `
+                          <div class="pill-row${state.spotlightGaps && e.dn ? " gap-dim" : ""}" id="dial-node-${slug}" data-pill-row="${slug}" style="${tintStyle}">
+                            <div class="pill-stance-strip" style="${stripStyle}"></div>
+                            <button class="pill-main-btn" data-entry-slug="${slug}" title="${escapeHtml(e.t)}${sm ? ` — My Stance: ${sm.label}` : ""} (Click to select in Inspector)">
+                              <span class="pill-left">
+                                ${isSel ? `<span class="sel-caret" title="Selected in Inspector">▸</span>` : `<span class="status-dot st-${e.st}"></span>`}
+                                <span class="pill-name">${escapeHtml(labelOf(slug))}</span>
+                              </span>
+                              <span class="pill-right">
+                                ${state.showStance && sm ? stanceBadgeHtml(e.stance.position, true) : ""}
+                                ${e.dn ? `<span class="mono" style="color:var(--success);font-size:11px;">✓</span>` : ""}
+                              </span>
+                            </button>
+                            <button class="pin-btn${isPin ? " active" : ""}" data-pin-slug="${slug}" title="${isPin ? "Unpin subgraph (does not change Inspector)" : "Pin subgraph (does not change Inspector)"}">📌</button>
+                          </div>`;
+                      }).join("")}
+                    </div>
+                  </div>`;
+              }).join("")}
+            </div>`;
+        }).join("")}
+      </div>
+    </div>
+
+    <div class="foot-note">
+      <span><strong>Hybrid controls:</strong> Hover any card to preview links dynamically when unpinned · Click <strong>📌</strong> to lock/unlock a subgraph (orthogonal to Inspector) · Click any card/section/column/arrow to select it in the Inspector · Press <kbd class="mono">I</kbd> to toggle Inspector, <kbd class="mono">Esc</kbd> to unpin.</span>
+      <span>Guide: <span class="mono">${escapeHtml(m.guideDoc)}</span></span>
+    </div>
+  `;
+
+  // Wire Selection clicks (ONLY update state.inspector; NEVER alter state.pinnedSlug!)
+  document.getElementById("mapHeaderBtn").onclick = () => {
+    state.selectedEdgeId = null;
+    state.inspector = { kind: "map" };
+    renderAll();
+  };
+  host.querySelectorAll(".col-head-btn").forEach(b => {
+    b.onclick = () => {
+      state.selectedEdgeId = null;
+      state.inspector = { kind: "col", id: b.dataset.colId };
+      renderAll();
+    };
+  });
+  host.querySelectorAll(".sec-head-btn").forEach(b => {
+    b.onclick = () => {
+      state.selectedEdgeId = null;
+      state.inspector = { kind: "sec", colId: b.dataset.colId, secId: b.dataset.secId };
+      renderAll();
+    };
+  });
+  host.querySelectorAll("[data-entry-slug]").forEach(b => {
+    b.onclick = () => {
+      const slug = b.dataset.entrySlug;
+      state.selectedEdgeId = null;
+      state.inspector = { kind: "entry", slug };
+      renderAll();
+    };
+  });
+
+  // Wire Pin toggle button (STRICTLY ORTHOGONAL: ONLY toggles pinnedSlug; NEVER changes Inspector!)
+  host.querySelectorAll("[data-pin-slug]").forEach(b => {
+    b.onclick = (ev) => {
+      ev.stopPropagation();
+      const slug = b.dataset.pinSlug;
+      state.hoverSlug = null;
+      state.pinnedSlug = (state.pinnedSlug === slug) ? null : slug;
+      // Only update canvas subgraph & pin button in inspector (do NOT change what's selected in Inspector!)
+      updateDialecticDynamicState();
+      syncInspectorPinButtonOnly();
+    };
+  });
+
+  // Wire Dynamic Hover (ONLY active when nothing is pinned; NEVER touches Inspector!)
+  host.querySelectorAll("[data-pill-row]").forEach(row => {
+    row.onmouseenter = () => {
+      if (state.pinnedSlug) return; // Pin is ON -> freeze subgraph completely!
+      const slug = row.dataset.pillRow;
+      if (state.hoverSlug !== slug) {
+        state.hoverSlug = slug;
+        updateDialecticDynamicState();
+      }
+    };
+    row.onmouseleave = () => {
+      if (state.pinnedSlug) return;
+      if (state.hoverSlug === row.dataset.pillRow) {
+        state.hoverSlug = null;
+        updateDialecticDynamicState();
+      }
+    };
+  });
+
+  updateDialecticDynamicState();
+}
+
+function updatePinStatusBox() {
+  const box = document.getElementById("pinStatusBox");
+  if (!box) return;
+  const pinned = state.pinnedSlug;
+  const hovered = !pinned ? state.hoverSlug : null;
+  box.classList.toggle("is-pinned", !!pinned);
+  if (pinned && state.bySlug[pinned]) {
+    box.innerHTML = `
+      <span style="font-size:13px;">📌</span>
+      <div style="flex:1;min-width:0;">
+        <div style="font-weight:700;color:var(--pin-color);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Pinned: ${escapeHtml(labelOf(pinned))}</div>
+        <div class="muted" style="font-size:11px;">${state.visibleEdges.length} arrows locked · hover paused</div>
+      </div>
+      <button id="unpinTopBtn" class="btn-outline" style="padding:3px 8px;font-size:11.5px;border-color:var(--pin-color);color:var(--pin-color);">Unpin ×</button>`;
+    document.getElementById("unpinTopBtn").onclick = unpinOnly;
+  } else if (hovered && state.bySlug[hovered]) {
+    box.innerHTML = `
+      <span style="font-size:13px;opacity:0.75;">👀</span>
+      <div style="flex:1;min-width:0;">
+        <div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Previewing: ${escapeHtml(labelOf(hovered))}</div>
+        <div class="muted" style="font-size:11px;">${state.visibleEdges.length} arrows · click 📌 to lock</div>
+      </div>`;
+  } else {
+    box.innerHTML = `
+      <span style="font-size:13px;opacity:0.65;">📌</span>
+      <div class="muted" style="font-size:11.5px;line-height:1.35;"><strong>Dynamic hover active</strong> — hover cards to preview, click <strong>📌</strong> to lock arrows.</div>`;
+  }
+}
+
+// Fast in-place update for hover & pin without rebuilding DOM or touching Inspector!
+function updateDialecticDynamicState() {
+  const pinned = state.pinnedSlug;
+  const activeSubgraph = getActiveSubgraphSlug();
+  state.visibleEdges = computeEdgesForSlug(activeSubgraph);
+
+  const relMap = new Map();
+  if (activeSubgraph) {
+    state.visibleEdges.forEach(ed => {
+      const other = ed.from === activeSubgraph ? ed.to : ed.from;
+      if (!relMap.has(other) || ed.curated) relMap.set(other, ed.kind);
+    });
+  }
+  const activeEdge = state.visibleEdges.find(ed => ed.id === state.selectedEdgeId) || null;
+  const selectedEntrySlug = state.inspector.kind === "entry" ? state.inspector.slug : null;
+
+  document.querySelectorAll("#dialecticStage [data-pill-row]").forEach(row => {
+    const slug = row.dataset.pillRow;
+    row.classList.remove("is-selected", "is-pinned-root", "is-hover-root", "is-edge-endpoint", "is-challenge", "is-support", "is-refine", "is-contrast", "is-dim");
+
+    // Independent Cue A: Selected in Inspector
+    if (slug === selectedEntrySlug) row.classList.add("is-selected");
+    // Independent Cue B: Pinned subgraph root
+    if (slug === pinned) row.classList.add("is-pinned-root");
+    else if (!pinned && slug === state.hoverSlug) row.classList.add("is-hover-root");
+
+    // Subgraph neighbor / dim styling
+    if (activeEdge && (activeEdge.from === slug || activeEdge.to === slug)) {
+      row.classList.add("is-edge-endpoint");
+    } else if (activeSubgraph && slug !== activeSubgraph) {
+      const rel = relMap.get(slug);
+      if (rel) row.classList.add(`is-${rel}`);
+      else if (slug !== selectedEntrySlug) row.classList.add("is-dim");
+    }
+
+    const pinBtn = row.querySelector("[data-pin-slug]");
+    if (pinBtn) {
+      pinBtn.classList.toggle("active", slug === pinned);
+      pinBtn.title = slug === pinned ? "Unpin subgraph (does not change Inspector)" : "Pin subgraph (does not change Inspector)";
+    }
+  });
+
+  updatePinStatusBox();
+  requestAnimationFrame(drawInteractiveArrows);
+}
+
+// Keep the Pin button label inside Entry Inspector in sync if user pinned/unpinned from the canvas
+function syncInspectorPinButtonOnly() {
+  const btn = document.getElementById("togglePinFromInsp");
+  if (!btn || state.inspector.kind !== "entry") return;
+  const isPinned = state.pinnedSlug === state.inspector.slug;
+  btn.className = isPinned ? "btn-outline" : "btn-pin";
+  btn.style.flex = "1";
+  btn.textContent = isPinned ? "📌 Unpin Subgraph" : "📌 Pin Subgraph";
+}
+
+function unpinOnly() {
+  state.pinnedSlug = null;
+  state.hoverSlug = null;
+  if (state.tab === "dialectic") {
+    updateDialecticDynamicState();
+    syncInspectorPinButtonOnly();
+  } else {
+    renderActiveView();
+  }
+}
+
+function drawInteractiveArrows() {
+  const svg = document.getElementById("dialecticSvg");
+  const stage = document.getElementById("dialecticStage");
+  if (!svg || !stage) return;
+  const edges = state.visibleEdges;
+  if (!edges.length) { svg.innerHTML = ""; return; }
+
+  const stageRect = stage.getBoundingClientRect();
+  svg.setAttribute("viewBox", `0 0 ${stageRect.width} ${stageRect.height}`);
+  const metaByKind = {
+    challenge: { col: "var(--error)",   glyph: "⚡", dash: "" },
+    support:   { col: "var(--success)", glyph: "↑",  dash: "" },
+    refine:    { col: "var(--chart-1)", glyph: "↩",  dash: "" },
+    contrast:  { col: "var(--warning)", glyph: "⇄",  dash: 'stroke-dasharray="6 4"' }
+  };
+
+  let defs = `<defs>${Object.entries(metaByKind).map(([k, m]) => `
+    <marker id="arr-${k}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9.5 5 L 0 8.8 z" fill="${m.col}" />
+    </marker>`).join("")}</defs>`;
+
+  const usedBadges = [];
+  const hasSelected = !!state.selectedEdgeId;
+  const isInteractive = !!state.pinnedSlug; // When pinned, arrows are clickable without hover vanishing
+
+  const parts = edges.map((ed, idx) => {
+    const elA = document.getElementById(`dial-node-${ed.from}`);
+    const elB = document.getElementById(`dial-node-${ed.to}`);
+    if (!elA || !elB) return "";
+    const rA = elA.getBoundingClientRect(), rB = elB.getBoundingClientRect();
+    const ax = rA.left - stageRect.left + rA.width / 2, ay = rA.top - stageRect.top + rA.height / 2;
+    const bx = rB.left - stageRect.left + rB.width / 2, by = rB.top - stageRect.top + rB.height / 2;
+    const sameCol = Math.abs(ax - bx) <= 130;
+    let x1, y1, x2, y2, pathD, mx, my;
+    if (sameCol) {
+      x1 = rA.right - stageRect.left; y1 = ay; x2 = rB.right - stageRect.left; y2 = by;
+      const cx = Math.max(x1, x2) + 34 + (idx % 3) * 14, cy = (y1 + y2) / 2;
+      pathD = `M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}`;
+      mx = 0.25 * x1 + 0.5 * cx + 0.25 * x2; my = 0.25 * y1 + 0.5 * cy + 0.25 * y2;
+    } else {
+      x1 = ax < bx ? (rA.right - stageRect.left) : (rA.left - stageRect.left); y1 = ay;
+      x2 = ax < bx ? (rB.left - stageRect.left) : (rB.right - stageRect.left); y2 = by;
+      const dx = (x2 - x1) * 0.45, c1x = x1 + dx, c2x = x2 - dx;
+      pathD = `M ${x1} ${y1} C ${c1x} ${y1}, ${c2x} ${y2}, ${x2} ${y2}`;
+      mx = 0.125 * x1 + 0.375 * c1x + 0.375 * c2x + 0.125 * x2;
+      my = 0.125 * y1 + 0.375 * y1 + 0.375 * y2 + 0.125 * y2;
+    }
+    for (let tries = 0; tries < 6; tries++) {
+      if (!usedBadges.some(b => Math.hypot(b.x - mx, b.y - my) < 22)) break;
+      my += (tries % 2 === 0 ? 1 : -1) * 18;
+    }
+    usedBadges.push({ x: mx, y: my });
+    const m = metaByKind[ed.kind] || metaByKind.contrast;
+    const isSel = ed.id === state.selectedEdgeId;
+    const strokeW = isSel ? 3.5 : (ed.curated ? 2.2 : 1.6);
+    const op = hasSelected ? (isSel ? 1 : 0.28) : (ed.curated ? 0.88 : 0.62);
+    const badgeR = isSel ? 12 : 9.5;
+    return `<g data-edge-id="${escapeHtml(ed.id)}">
+      ${isInteractive ? `<path class="edge-hit" d="${pathD}" fill="none" stroke="transparent" stroke-width="16"><title>${escapeHtml(labelOf(ed.from))} → ${escapeHtml(labelOf(ed.to))}: ${escapeHtml(ed.title)}</title></path>` : ""}
+      ${isSel ? `<path class="edge-vis" d="${pathD}" fill="none" stroke="${m.col}" stroke-width="7" stroke-opacity="0.22" />` : ""}
+      <path class="edge-vis" d="${pathD}" fill="none" stroke="${m.col}" stroke-width="${strokeW}" stroke-opacity="${op}" ${m.dash} marker-end="url(#arr-${ed.kind})" />
+      <g class="${isInteractive ? "edge-badge-group" : ""}" style="${isInteractive ? "" : "pointer-events:none;"}" opacity="${hasSelected ? (isSel ? 1 : 0.4) : 0.96}">
+        <title>${escapeHtml(labelOf(ed.from))} → ${escapeHtml(labelOf(ed.to))}: ${escapeHtml(ed.title)}</title>
+        <circle cx="${mx}" cy="${my}" r="${badgeR}" fill="${isSel ? m.col : "var(--card)"}" stroke="${m.col}" stroke-width="${isSel ? 2.4 : 1.7}" />
+        <text x="${mx}" y="${my + 3.8}" text-anchor="middle" font-size="${isSel ? 12 : 10.5}" font-weight="700" fill="${isSel ? "var(--background)" : m.col}">${m.glyph}</text>
+      </g>
+    </g>`;
+  }).join("");
+  svg.innerHTML = defs + parts;
+  if (isInteractive) {
+    svg.querySelectorAll("[data-edge-id]").forEach(g => {
+      g.onclick = (ev) => {
+        ev.stopPropagation();
+        const edge = state.visibleEdges.find(x => x.id === g.getAttribute("data-edge-id"));
+        if (!edge) return;
+        state.selectedEdgeId = edge.id;
+        state.inspector = { kind: "edge", edge };
+        if (state.inspectorCollapsed) { state.inspectorCollapsed = false; syncInspectorToggleLabel(); }
+        renderAll();
+      };
+    });
+  }
+}
+
+// =========================================================================
+// VIEW 2: 2D POSITION COMPASS
+// =========================================================================
+function renderCompass() {
+  if (uncuratedGuard("2. 2D Position Compass")) return;
+  const c = curMap().compass;
+  const W = 980, H = 610, padL = 68, padR = 46, padT = 48, padB = 56;
+  const px = x => padL + (x / 100) * (W - padL - padR);
+  const py = y => H - padB - (y / 100) * (H - padT - padB);
+  const midX = px(50), midY = py(50);
+  const selSlug = state.inspector.kind === "entry" ? state.inspector.slug : null;
+
+  const host = document.getElementById("canvasHost");
+  host.innerHTML = `
+    <div class="sub-banner">
+      <div><strong>2D Position Compass:</strong> <span class="muted">${escapeHtml(c.subtitle)}</span></div>
+      <label class="ctrl-toggle"><input id="chkP" type="checkbox" ${state.showPressures ? "checked" : ""} style="accent-color:var(--primary);" /><span>Pressure Vectors</span></label>
+    </div>
+    <div style="overflow-x:auto;">
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:760px;height:auto;border-radius:10px;border:1px solid var(--border);background:var(--background);display:block;">
+        <defs>
+          <marker id="arrowErrC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--error)" fill-opacity="0.75" />
+          </marker>
+        </defs>
+        <rect x="${padL}" y="${padT}" width="${midX - padL}" height="${midY - padT}" fill="var(--warning)" fill-opacity="0.045" />
+        <rect x="${midX}" y="${padT}" width="${W - padR - midX}" height="${midY - padT}" fill="var(--chart-2)" fill-opacity="0.05" />
+        <rect x="${padL}" y="${midY}" width="${midX - padL}" height="${H - padB - midY}" fill="var(--chart-4)" fill-opacity="0.045" />
+        <rect x="${midX}" y="${midY}" width="${W - padR - midX}" height="${H - padB - midY}" fill="var(--chart-1)" fill-opacity="0.035" />
+
+        <text x="${padL + 12}" y="${padT + 20}" fill="var(--muted-foreground)" font-size="11.5" font-weight="650">${escapeHtml(c.quadrants[0])}</text>
+        <text x="${W - padR - 12}" y="${padT + 20}" text-anchor="end" fill="var(--muted-foreground)" font-size="11.5" font-weight="650">${escapeHtml(c.quadrants[1])}</text>
+        <text x="${padL + 12}" y="${H - padB - 12}" fill="var(--muted-foreground)" font-size="11.5" font-weight="650">${escapeHtml(c.quadrants[2])}</text>
+        <text x="${W - padR - 12}" y="${H - padB - 12}" text-anchor="end" fill="var(--muted-foreground)" font-size="11.5" font-weight="650">${escapeHtml(c.quadrants[3])}</text>
+
+        <line x1="${padL}" y1="${midY}" x2="${W - padR}" y2="${midY}" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="5 5" />
+        <line x1="${midX}" y1="${padT}" x2="${midX}" y2="${H - padB}" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="5 5" />
+        <rect x="${padL}" y="${padT}" width="${W - padL - padR}" height="${H - padT - padB}" fill="none" stroke="var(--border)" />
+
+        <text x="${padL}" y="${H - 18}" fill="var(--chart-2)" font-size="12" font-weight="650">${escapeHtml(c.xLeft)}</text>
+        <text x="${midX}" y="${H - 18}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">${escapeHtml(c.xMid)}</text>
+        <text x="${W - padR}" y="${H - 18}" text-anchor="end" fill="var(--chart-4)" font-size="12" font-weight="650">${escapeHtml(c.xRight)}</text>
+        <text x="${midX}" y="26" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="650">${escapeHtml(c.yTop)}</text>
+        <text x="18" y="${midY}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12" transform="rotate(-90 18 ${midY})">${escapeHtml(c.yLabel)}</text>
+
+        ${state.showPressures ? c.pressures.filter(p => state.bySlug[p.slug]).map(p => {
+          const x1 = px(p.x1), y1 = py(p.y1), x2 = px(p.x2), y2 = py(p.y2);
+          const mx = (x1 + x2) / 2, my = (y1 + y2) / 2 - 12;
+          const isSel = selSlug === p.slug;
+          return `<g style="cursor:pointer;" data-cslug="${p.slug}">
+            <path d="M ${x1} ${y1} Q ${mx} ${my} ${x2} ${y2}" fill="none" stroke="var(--error)" stroke-width="${isSel ? 2.8 : 1.7}" stroke-opacity="${isSel ? 0.95 : 0.45}" stroke-dasharray="6 4" marker-end="url(#arrowErrC)" />
+            <rect x="${mx - 64}" y="${my - 11}" width="128" height="20" rx="10" fill="var(--card)" stroke="var(--error)" stroke-opacity="${isSel ? 1 : 0.55}" stroke-width="${isSel ? 1.8 : 1}" />
+            <text x="${mx}" y="${my + 3}" text-anchor="middle" fill="var(--error)" font-size="11.5" font-weight="600">⚡ ${escapeHtml(labelOf(p.slug).slice(0, 17))}</text>
+          </g>`;
+        }).join("") : ""}
+
+        ${c.nodes.filter(n => state.bySlug[n.slug]).map(n => {
+          const cx = px(n.x), cy = py(n.y), e = state.bySlug[n.slug];
+          const isSel = selSlug === n.slug;
+          const dim = state.spotlightGaps && e.dn ? 0.22 : 1;
+          const fill = nodeFillColor(e);
+          return `<g style="cursor:pointer;" data-cslug="${n.slug}" opacity="${dim}">
+            ${isSel ? `<circle cx="${cx}" cy="${cy}" r="14" fill="var(--primary)" fill-opacity="0.24" />` : ""}
+            <circle cx="${cx}" cy="${cy}" r="${isSel ? 9 : 7.5}" fill="${fill}" stroke="${isSel ? "var(--primary)" : n.col}" stroke-width="${isSel ? 2.8 : 2}" />
+            ${e.dn ? `<text x="${cx}" y="${cy + 3.5}" text-anchor="middle" fill="var(--background)" font-size="9.5" font-weight="700">✓</text>` : ""}
+            <text x="${cx}" y="${cy - 11}" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="${isSel ? 700 : 550}">${escapeHtml(labelOf(n.slug))}</text>
+          </g>`;
+        }).join("")}
+      </svg>
+    </div>
+    <div class="foot-note">
+      <span>${escapeHtml(c.tip)}</span>
+      <span>Circle fill = ${state.showStance ? "My Stance" : "Review status"} · Ring = philosophical cluster · ⚡ = Pressure vector</span>
+    </div>
+  `;
+  document.getElementById("chkP").onchange = (e) => { state.showPressures = e.target.checked; renderCompass(); };
+  host.querySelectorAll("[data-cslug]").forEach(el => {
+    el.onclick = () => { state.inspector = { kind: "entry", slug: el.dataset.cslug }; renderAll(); };
+  });
+}
+
+// =========================================================================
+// VIEW 3: TAXONOMY & DECISION TREE
+// =========================================================================
+function renderTree() {
+  if (uncuratedGuard("3. Taxonomy & Decision Tree")) return;
+  const t = curMap().tree;
+  const selSlug = state.inspector.kind === "entry" ? state.inspector.slug : null;
+
+  const chipHtml = (slug) => {
+    const e = state.bySlug[slug];
+    if (!e) return "";
+    const sm = STANCE_META[e.stance.position];
+    const borderL = (state.showStance && sm) ? `border-left:4px solid ${sm.color};` : "";
+    return `<button data-tslug="${slug}" class="tree-chip${selSlug === slug ? " is-selected" : ""}${state.spotlightGaps && e.dn ? " gap-dim" : ""}" style="${borderL}">
+      <span class="status-dot st-${e.st}"></span>
+      <span>${escapeHtml(labelOf(slug))}</span>
+      ${state.showStance && sm ? stanceBadgeHtml(e.stance.position, true) : ""}
+      ${e.dn ? `<span style="color:var(--success);">✓</span>` : ""}
+    </button>`;
+  };
+  const renderBranch = (node, id) => {
+    const col = state.collapsedTree.has(id);
+    const hasKids = !!(node.children && node.children.length);
+    return `
+      <div class="tree-branch">
+        <div class="tree-card">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              ${hasKids ? `<button data-toggle="${id}" class="btn-outline" style="padding:1px 7px;">${col ? "+" : "−"}</button>` : `<span style="width:9px;height:9px;border-radius:999px;background:${node.color};display:inline-block;"></span>`}
+              <span style="font-size:12.5px;font-weight:650;color:${node.color};">${escapeHtml(node.branchLabel)}</span>
+              ${node.slug ? chipHtml(node.slug) : ""}
+            </div>
+            ${node.pressure?.length ? `
+              <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                <span class="muted" style="font-size:11.5px;">Fork pressure:</span>
+                ${node.pressure.filter(p => state.bySlug[p]).map(ps => `
+                  <button data-tslug="${ps}" style="padding:2px 8px;border-radius:999px;font-size:11.5px;border:1px solid color-mix(in srgb, var(--error) 45%, transparent);background:color-mix(in srgb, var(--error) 10%, transparent);color:var(--error);">⚡ ${escapeHtml(labelOf(ps))}</button>
+                `).join("")}
+              </div>` : ""}
+          </div>
+          ${node.nodes ? `<div class="tree-chips">${node.nodes.map(chipHtml).join("")}</div>` : ""}
+          ${hasKids && !col ? node.children.map((c, idx) => renderBranch(c, `${id}.${idx}`)).join("") : ""}
+        </div>
+      </div>`;
+  };
+
+  const host = document.getElementById("canvasHost");
+  host.innerHTML = `
+    <div class="sub-banner">
+      <div><strong>Taxonomy &amp; Decision Tree:</strong> <span class="muted">Follow the "If you accept X…" branching forks with fork-splitting pressure points &amp; live stance badges.</span></div>
+      <button id="expandAllBtn" class="btn-outline">Expand All</button>
+    </div>
+    <div class="box" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <span class="muted" style="font-size:11.5px;font-weight:700;text-transform:uppercase;">Root Question</span>
+      ${t.rootSlug ? chipHtml(t.rootSlug) : ""}
+      <span class="muted" style="font-style:italic;font-size:12.5px;">"${escapeHtml(t.question)}"</span>
+    </div>
+    ${t.children.map((c, idx) => renderBranch(c, `${idx}`)).join("")}
+  `;
+  document.getElementById("expandAllBtn").onclick = () => { state.collapsedTree.clear(); renderTree(); };
+  host.querySelectorAll("[data-tslug]").forEach(b => { b.onclick = () => { state.inspector = { kind: "entry", slug: b.dataset.tslug }; renderAll(); }; });
+  host.querySelectorAll("[data-toggle]").forEach(b => {
+    b.onclick = () => {
+      const id = b.dataset.toggle;
+      state.collapsedTree.has(id) ? state.collapsedTree.delete(id) : state.collapsedTree.add(id);
+      renderTree();
+    };
+  });
+}
+
+// =========================================================================
+// VIEW 4: CONTRAST & CHALLENGE MATRIX
+// =========================================================================
+function renderMatrix() {
+  const m = curMap();
+  const canScorecard = !!(m && m.scorecard);
+  if (!canScorecard) state.matrixMode = "auto";
+
+  const host = document.getElementById("canvasHost");
+  const bannerHtml = `
+    <div class="sub-banner">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <strong>Matrix View:</strong>
+        <div class="seg">
+          ${canScorecard ? `<button id="mScore" class="${state.matrixMode === "scorecard" ? "active" : ""}">4A. Positions × Challenges Scorecard</button>` : ""}
+          <button id="mAuto" class="${state.matrixMode === "auto" ? "active" : ""}">4B. 100% Auto Wiki-Link Matrix</button>
+        </div>
+      </div>
+      <span class="muted">${state.matrixMode === "scorecard" ? "Click any cell to inspect the dialectical move & your stance on both ends." : "Zero curation — live from wiki_bundle.json (Definitional / Contrast / Context)."}</span>
+    </div>`;
+
+  if (state.matrixMode === "scorecard" && canScorecard) {
+    const sc = m.scorecard;
+    const sm = { V: ["Vulnerable", "var(--error)"], E: ["Explains Away", "var(--chart-1)"], D: ["Dissolves", "var(--warning)"], M: ["Embraces", "var(--success)"], N: ["Indirect", "var(--muted-foreground)"] };
+    const cols = sc.cols.filter(a => state.bySlug[a]);
+    host.innerHTML = bannerHtml + `
+      <div style="overflow-x:auto;">
+        <table class="mtx">
+          <thead>
+            <tr>
+              <th style="text-align:left;min-width:195px;" class="muted">${escapeHtml(sc.rowHeader)}</th>
+              ${cols.map(a => {
+                const ae = state.bySlug[a];
+                return `<th style="text-align:center;min-width:110px;">
+                  <button data-mslug="${a}" style="display:inline-flex;flex-direction:column;align-items:center;gap:3px;font-weight:650;line-height:1.2;">
+                    <span>${escapeHtml(labelOf(a))}</span>
+                    ${state.showStance && ae.stance.position ? stanceBadgeHtml(ae.stance.position, true) : `<span class="status-dot st-${ae.st}"></span>`}
+                  </button>
+                </th>`;
+              }).join("")}
+            </tr>
+          </thead>
+          <tbody>
+            ${sc.rows.filter(r => state.bySlug[r.slug]).map(r => {
+              const e = state.bySlug[r.slug];
+              const stMeta = STANCE_META[e.stance.position];
+              const isRowSel = state.inspector.kind === "entry" && state.inspector.slug === r.slug;
+              return `<tr class="${state.spotlightGaps && e.dn ? "gap-dim" : ""}">
+                <td style="${state.showStance && stMeta ? `border-left:4px solid ${stMeta.color};` : ""}">
+                  <button data-mslug="${r.slug}" style="display:inline-flex;align-items:center;gap:6px;font-weight:${isRowSel ? 700 : 550};color:${isRowSel ? "var(--primary)" : "inherit"};">
+                    <span class="status-dot st-${e.st}"></span>
+                    <span>${escapeHtml(labelOf(r.slug))}</span>
+                    ${state.showStance && stMeta ? stanceBadgeHtml(e.stance.position, true) : ""}
+                    ${e.dn ? `<span style="color:var(--success);">✓</span>` : ""}
+                  </button>
+                </td>
+                ${cols.map(a => {
+                  const cell = r.cells[a] || ["N", "No direct interaction recorded."];
+                  const [code] = cell;
+                  const [lbl, col] = sm[code];
+                  const isSel = state.selectedCell && state.selectedCell.rowSlug === r.slug && state.selectedCell.colSlug === a;
+                  return `<td style="padding:4px;"><button data-cell="${r.slug}|${a}" class="matrix-cell"
+                    style="background:color-mix(in srgb, ${col} ${code === "N" ? 7 : 16}%, transparent);color:${col};border:${isSel ? "2px solid var(--primary)" : `1px solid color-mix(in srgb, ${col} 35%, transparent)`};">${lbl}</button></td>`;
+                }).join("")}
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>`;
+    if (canScorecard) document.getElementById("mScore").onclick = () => { state.matrixMode = "scorecard"; renderMatrix(); };
+    document.getElementById("mAuto").onclick = () => { state.matrixMode = "auto"; state.selectedCell = null; renderMatrix(); };
+    host.querySelectorAll("[data-mslug]").forEach(b => { b.onclick = () => { state.selectedCell = null; state.inspector = { kind: "entry", slug: b.dataset.mslug }; renderAll(); }; });
+    host.querySelectorAll("[data-cell]").forEach(b => {
+      b.onclick = () => {
+        const [rowSlug, colSlug] = b.dataset.cell.split("|");
+        const row = sc.rows.find(x => x.slug === rowSlug);
+        const [code, note] = row.cells[colSlug];
+        state.selectedCell = { rowSlug, colSlug, code, note };
+        state.inspector = { kind: "cell", cell: state.selectedCell };
+        renderAll();
+      };
+    });
+    return;
+  }
+
+  // 4B Auto Link Matrix
+  const topN = [...state.entries].sort((a, b) => (b.inD + b.o.length) - (a.inD + a.o.length)).slice(0, 22);
+  if (m) {
+    const laneOrd = {};
+    m.lanes.forEach((l, li) => l.groups.forEach(g => g.slugs.forEach(s => { laneOrd[s] = li; })));
+    topN.sort((a, b) => (laneOrd[a.s] ?? 9) - (laneOrd[b.s] ?? 9) || b.inD - a.inD);
+  }
+  const selSlug = state.inspector.kind === "entry" ? state.inspector.slug : null;
+  host.innerHTML = bannerHtml + `
+    <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px;font-size:12px;" class="muted">
+      <span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:13px;height:13px;border-radius:3px;background:var(--chart-1);display:inline-block;"></span>Definitional</span>
+      <span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:13px;height:13px;border-radius:3px;background:var(--warning);display:inline-block;"></span>Contrast</span>
+      <span style="display:inline-flex;align-items:center;gap:5px;"><span style="width:13px;height:13px;border-radius:3px;background:color-mix(in srgb, var(--foreground) 28%, transparent);display:inline-block;"></span>Context</span>
+      <span>Row → Column</span>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="mtx" style="width:auto;">
+        <thead>
+          <tr>
+            <th style="text-align:left;min-width:185px;" class="muted">From \\ To</th>
+            ${topN.map((c, i) => `<th style="padding:3px;text-align:center;" class="mono muted" title="${escapeHtml(c.t)}"><button data-mslug="${c.s}" style="width:24px;height:24px;">${i + 1}</button></th>`).join("")}
+          </tr>
+        </thead>
+        <tbody>
+          ${topN.map((r, ri) => `
+            <tr>
+              <td style="white-space:nowrap;padding:3px 8px 3px 3px;">
+                <button data-mslug="${r.s}" style="display:inline-flex;align-items:center;gap:6px;font-weight:${selSlug === r.s ? 700 : 450};color:${selSlug === r.s ? "var(--primary)" : "inherit"};">
+                  <span class="mono muted" style="width:16px;text-align:right;">${ri + 1}</span>
+                  <span class="status-dot st-${r.st}"></span><span>${escapeHtml(labelOf(r.s))}</span>
+                </button>
+              </td>
+              ${topN.map(c => {
+                if (r.s === c.s) return `<td style="padding:2px;"><div style="width:24px;height:24px;border-radius:4px;background:color-mix(in srgb, var(--foreground) 6%, transparent);"></div></td>`;
+                const isDef = r.d.includes(c.idx), isCon = r.c.includes(c.idx), isOut = r.o.includes(c.idx);
+                const col = isDef ? "var(--chart-1)" : isCon ? "var(--warning)" : isOut ? "color-mix(in srgb, var(--foreground) 28%, transparent)" : "transparent";
+                return `<td style="padding:2px;" title="${escapeHtml(r.t)} → ${escapeHtml(c.t)}"><button data-mslug="${isOut ? c.s : r.s}" style="width:24px;height:24px;border-radius:4px;display:block;background:${col};border:1px solid ${isOut ? "transparent" : "color-mix(in srgb, var(--border) 50%, transparent)"};"></button></td>`;
+              }).join("")}
+            </tr>`).join("")}
+        </tbody>
+      </table>
+    </div>`;
+  if (canScorecard) document.getElementById("mScore").onclick = () => { state.matrixMode = "scorecard"; renderMatrix(); };
+  document.getElementById("mAuto").onclick = () => { state.matrixMode = "auto"; renderMatrix(); };
+  host.querySelectorAll("[data-mslug]").forEach(b => { b.onclick = () => { state.inspector = { kind: "entry", slug: b.dataset.mslug }; renderAll(); }; });
+}
+
+// =========================================================================
+// VIEW 5: EGO-CLUSTERED GRAPH
+// =========================================================================
+function renderGraph() {
+  const defCnt = state.entries.reduce((a, e) => a + e.d.length, 0);
+  const conCnt = state.entries.reduce((a, e) => a + e.c.length, 0);
+  const allCnt = state.entries.reduce((a, e) => a + e.o.length, 0);
+
+  const W = 980, H = 610;
+  const concepts = state.entries.filter(e => e.ty === "C" || e.ty === "S").sort((a, b) => b.inD - a.inD);
+  const args = state.entries.filter(e => e.ty === "A" || e.ty === "D").sort((a, b) => b.inD - a.inD);
+  const pos = {};
+  const cxCenter = args.length ? 560 : 490;
+  const innerN = Math.min(10, concepts.length);
+  concepts.slice(0, innerN).forEach((e, i) => {
+    const a = (i / Math.max(1, innerN)) * Math.PI * 2 - Math.PI / 2;
+    pos[e.s] = { x: cxCenter + Math.cos(a) * 145, y: 310 + Math.sin(a) * 125 };
+  });
+  const outer = concepts.slice(innerN);
+  outer.forEach((e, i) => {
+    const a = (i / Math.max(1, outer.length)) * Math.PI * 2 - Math.PI / 2 + 0.14;
+    pos[e.s] = { x: cxCenter + Math.cos(a) * 285, y: 310 + Math.sin(a) * 225 };
+  });
+  args.forEach((e, i) => {
+    const t = args.length > 1 ? i / (args.length - 1) : 0.5;
+    pos[e.s] = { x: 135 + (i % 2 === 0 ? -28 : 28), y: 80 + t * (H - 160) };
+  });
+
+  const focus = state.pinnedSlug || (state.inspector.kind === "entry" ? state.inspector.slug : null);
+  const focusIdx = focus && state.bySlug[focus] ? state.bySlug[focus].idx : -1;
+  const edges = [], neighbors = new Set();
+  state.entries.forEach(e => {
+    const targets = state.graphEdgeLayer === "def" ? e.d : state.graphEdgeLayer === "contrast" ? e.c : e.o;
+    targets.forEach(ti => {
+      const target = state.entries[ti];
+      const touches = focusIdx >= 0 && (e.idx === focusIdx || ti === focusIdx);
+      if (touches) { neighbors.add(e.s); neighbors.add(target.s); }
+      edges.push({ from: e.s, to: target.s, touches, isDef: e.d.includes(ti), isCon: e.c.includes(ti) });
+    });
+  });
+
+  const host = document.getElementById("canvasHost");
+  host.innerHTML = `
+    <div class="sub-banner">
+      <div><strong>Ego-Clustered Graph (100% Auto):</strong> <span class="muted">Zero curation — sized by hub centrality, colored by ${state.showStance ? "My Stance" : "Review status"}, click any node to focus.</span></div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        ${focus ? `<button id="clearGraphFocus" class="btn-outline">Clear Focus ×</button>` : ""}
+        <div class="seg">
+          <button data-layer="def" class="${state.graphEdgeLayer === "def" ? "active" : ""}">Definitional (${defCnt})</button>
+          <button data-layer="contrast" class="${state.graphEdgeLayer === "contrast" ? "active" : ""}">Contrasts (${conCnt})</button>
+          <button data-layer="all" class="${state.graphEdgeLayer === "all" ? "active" : ""}">All Links (${allCnt})</button>
+        </div>
+      </div>
+    </div>
+    <div style="overflow-x:auto;">
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:760px;height:auto;border-radius:10px;border:1px solid var(--border);background:var(--background);display:block;">
+        ${args.length ? `<text x="135" y="34" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="650">ARGUMENTS &amp; DISTINCTIONS (${args.length})</text>` : ""}
+        <text x="${cxCenter}" y="34" text-anchor="middle" fill="var(--chart-1)" font-size="12" font-weight="650">CONCEPTS — Hub Ring + Periphery (${concepts.length})</text>
+
+        ${edges.filter(ed => !ed.touches).map(ed => {
+          const p1 = pos[ed.from], p2 = pos[ed.to];
+          return `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="var(--muted-foreground)" stroke-width="0.9" stroke-opacity="${focus ? 0.06 : 0.16}" />`;
+        }).join("")}
+        ${edges.filter(ed => ed.touches).map(ed => {
+          const p1 = pos[ed.from], p2 = pos[ed.to];
+          const col = ed.isDef ? "var(--chart-1)" : ed.isCon ? "var(--warning)" : "var(--primary)";
+          return `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="${col}" stroke-width="2.1" stroke-opacity="0.88" />`;
+        }).join("")}
+
+        ${state.entries.map(e => {
+          const p = pos[e.s];
+          const r = Math.max(6, Math.min(14.5, 5.5 + Math.sqrt(e.inD) * 2.1));
+          const isSel = e.s === focus, isNbr = neighbors.has(e.s);
+          let op = focus ? (isSel || isNbr ? 1 : 0.2) : 0.95;
+          if (state.spotlightGaps && e.dn) op = Math.min(op, 0.22);
+          const strokeCol = e.ty === "A" || e.ty === "D" ? "var(--error)" : "var(--chart-1)";
+          const fillCol = nodeFillColor(e);
+          const showLbl = isSel || isNbr || e.inD >= 5 || !focus;
+          return `<g style="cursor:pointer;" data-gslug="${e.s}" opacity="${op}">
+            ${isSel ? `<circle cx="${p.x}" cy="${p.y}" r="${r + 6}" fill="var(--primary)" fill-opacity="0.24" />` : ""}
+            <circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${fillCol}" stroke="${isSel ? "var(--primary)" : strokeCol}" stroke-width="${isSel ? 2.8 : 1.8}" />
+            ${showLbl ? `<text x="${p.x}" y="${p.y - r - 4}" text-anchor="middle" fill="var(--foreground)" font-size="${isSel ? 12.5 : 11.5}" font-weight="${isSel ? 700 : 500}">${escapeHtml(labelOf(e.s))}</text>` : ""}
+          </g>`;
+        }).join("")}
+      </svg>
+    </div>
+  `;
+  const clr = document.getElementById("clearGraphFocus");
+  if (clr) clr.onclick = () => { state.pinnedSlug = null; state.inspector = { kind: "map" }; renderAll(); };
+  host.querySelectorAll("[data-layer]").forEach(b => { b.onclick = () => { state.graphEdgeLayer = b.dataset.layer; renderGraph(); }; });
+  host.querySelectorAll("[data-gslug]").forEach(el => {
+    el.onclick = () => { state.inspector = { kind: "entry", slug: el.dataset.gslug }; renderAll(); };
+  });
+}
+
+// =========================================================================
+// QUICK INSPECTOR (Strictly Selection-Driven — Orthogonal to Hover & Pin)
+// =========================================================================
+function renderInspector() {
+  syncInspectorToggleLabel();
+  const kicker = document.getElementById("inspKicker");
+  const host = document.getElementById("inspectorBody");
+  const insp = state.inspector;
+  const m = curMap();
+
+  // 1. MAP OVERVIEW
+  if (insp.kind === "map") {
+    kicker.textContent = "Map Overview Guide";
+    if (!m) {
+      host.innerHTML = `<div class="box muted">Select any concept on the canvas to view its personal stance, take, definition, and Wiki Studio link.</div>`;
+      return;
+    }
+    const colRows = m.lanes.map(l => {
+      const slugs = l.groups.flatMap(g => g.slugs).filter(s => state.bySlug[s]);
+      return { lane: l, count: slugs.length, sc: stanceCounts(slugs) };
+    });
+    const allFor = state.entries.filter(e => STANCE_META[e.stance.position]?.polarity === "for");
+    const allMid = state.entries.filter(e => STANCE_META[e.stance.position]?.polarity === "mid");
+    const allAgainst = state.entries.filter(e => STANCE_META[e.stance.position]?.polarity === "against");
+
+    host.innerHTML = `
+      <div>
+        <h2 style="margin:0;font-size:15px;font-weight:700;">${escapeHtml(m.guide.title)}</h2>
+        <p class="muted" style="margin:4px 0 0;font-style:italic;">"${escapeHtml(m.guide.question)}"</p>
+      </div>
+      <div class="box">
+        <div class="box-lbl">How to Read This Map</div>
+        <p style="margin:0 0 8px;">${escapeHtml(m.guide.summary)}</p>
+        <ul style="margin:0;padding-left:16px;display:flex;flex-direction:column;gap:5px;">
+          ${m.guide.flow.map(line => `<li>${escapeHtml(line)}</li>`).join("")}
+        </ul>
+      </div>
+      <div class="stance-card">
+        <div class="box-lbl"><span>My Stance Snapshot Across This Map</span><span class="mono">${allFor.length + allMid.length + allAgainst.length}/${state.entries.length}</span></div>
+        <p style="margin:0 0 8px;">
+          <strong style="color:var(--st-endorse);">${allFor.length} For</strong> ·
+          <strong style="color:var(--st-nuanced);">${allMid.length} Nuanced/Susp</strong> ·
+          <strong style="color:var(--st-reject);">${allAgainst.length} Against</strong>
+        </p>
+        <div style="display:flex;flex-direction:column;gap:5px;">
+          ${colRows.map(({ lane, count, sc }) => `
+            <button data-jump-col="${lane.id}" class="mini-entry-btn" style="margin:0;">
+              <span style="font-weight:600;color:${lane.color};">${escapeHtml(lane.title)}</span>
+              <span class="mono" style="font-size:11.5px;">
+                <span style="color:var(--st-endorse);">${sc.for}+</span>
+                <span style="color:var(--st-nuanced);margin-left:4px;">${sc.mid}~</span>
+                <span style="color:var(--st-reject);margin-left:4px;">${sc.against}−</span>
+                <span class="muted" style="margin-left:4px;">/${count}</span>
+              </span>
+            </button>`).join("")}
+        </div>
+      </div>`;
+    host.querySelectorAll("[data-jump-col]").forEach(b => {
+      b.onclick = () => { state.inspector = { kind: "col", id: b.dataset.jumpCol }; renderAll(); };
+    });
+    return;
+  }
+
+  // 2. COLUMN GUIDE
+  if (insp.kind === "col" && m) {
+    const lane = m.lanes.find(l => l.id === insp.id);
+    if (!lane) return;
+    kicker.textContent = "Column Guide";
+    const slugs = lane.groups.flatMap(g => g.slugs).filter(s => state.bySlug[s]);
+    const sc = stanceCounts(slugs);
+    const stancedEntries = slugs.map(s => state.bySlug[s]).filter(e => e.stance.position || e.stance.take);
+    host.innerHTML = `
+      <div>
+        <h2 style="margin:0;font-size:15px;font-weight:700;color:${lane.color};">${escapeHtml(lane.title)}</h2>
+        <div class="muted" style="font-size:12px;margin-top:2px;">${escapeHtml(lane.subtitle)} · ${slugs.length} entries</div>
+      </div>
+      <div class="box"><div class="box-lbl">Core Question</div><p style="margin:0;font-style:italic;">"${escapeHtml(lane.coreQuestion)}"</p></div>
+      <div class="box"><div class="box-lbl">Role in the Debate</div><p style="margin:0;">${escapeHtml(lane.description)}</p></div>
+      <div class="box">
+        <div class="box-lbl">Sections in This Column (${lane.groups.length})</div>
+        ${lane.groups.map(sec => `
+          <button data-jump-sec="${lane.id}|${sec.id}" class="mini-entry-btn">
+            <span style="font-weight:600;">${escapeHtml(sec.label)}</span>
+            <span class="muted mono">${sec.slugs.filter(s => state.bySlug[s]).length} items →</span>
+          </button>`).join("")}
+      </div>
+      <div class="stance-card">
+        <div class="box-lbl">
+          <span>My Stance in This Column</span>
+          <span class="mono"><span style="color:var(--st-endorse)">${sc.for}+</span> <span style="color:var(--st-nuanced)">${sc.mid}~</span> <span style="color:var(--st-reject)">${sc.against}−</span></span>
+        </div>
+        ${stancedEntries.length ? stancedEntries.map(e => `
+          <button data-jump-entry="${e.s}" class="edge-list-btn">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <strong>${escapeHtml(labelOf(e.s))}</strong>${stanceBadgeHtml(e.stance.position, true)}
+            </div>
+            ${e.stance.take ? `<div class="muted" style="font-size:11.5px;margin-top:3px;">${escapeHtml(e.stance.take.slice(0, 125))}${e.stance.take.length > 125 ? "…" : ""}</div>` : ""}
+          </button>`).join("") : `<div class="muted">No personal stances recorded in this column yet.</div>`}
+      </div>`;
+    host.querySelectorAll("[data-jump-sec]").forEach(b => {
+      b.onclick = () => { const [colId, secId] = b.dataset.jumpSec.split("|"); state.inspector = { kind: "sec", colId, secId }; renderAll(); };
+    });
+    host.querySelectorAll("[data-jump-entry]").forEach(b => {
+      b.onclick = () => { state.inspector = { kind: "entry", slug: b.dataset.jumpEntry }; renderAll(); };
+    });
+    return;
+  }
+
+  // 3. SECTION GUIDE
+  if (insp.kind === "sec" && m) {
+    const lane = m.lanes.find(l => l.id === insp.colId);
+    const sec = lane?.groups.find(g => g.id === insp.secId);
+    if (!lane || !sec) return;
+    kicker.textContent = "Section Guide";
+    const slugs = sec.slugs.filter(s => state.bySlug[s]);
+    const sc = stanceCounts(slugs);
+    host.innerHTML = `
+      <div>
+        <button data-jump-col="${lane.id}" style="font-size:11.5px;color:${lane.color};font-weight:600;margin-bottom:4px;">← ${escapeHtml(lane.title)}</button>
+        <h2 style="margin:0;font-size:15px;font-weight:700;">${escapeHtml(sec.label)}</h2>
+      </div>
+      <div class="box"><div class="box-lbl">What Unifies This Section</div><p style="margin:0;">${escapeHtml(sec.description)}</p></div>
+      <div class="stance-card">
+        <div class="box-lbl">
+          <span>Entries &amp; My Stance (${slugs.length})</span>
+          <span class="mono"><span style="color:var(--st-endorse)">${sc.for}+</span> <span style="color:var(--st-nuanced)">${sc.mid}~</span> <span style="color:var(--st-reject)">${sc.against}−</span></span>
+        </div>
+        ${slugs.map(s => {
+          const e = state.bySlug[s];
+          return `<button data-jump-entry="${s}" class="edge-list-btn">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <span style="display:inline-flex;align-items:center;gap:6px;"><span class="status-dot st-${e.st}"></span><strong>${escapeHtml(labelOf(s))}</strong></span>
+              ${stanceBadgeHtml(e.stance.position, true)}
+            </div>
+            ${e.stance.take ? `<div class="muted" style="font-size:11.5px;margin-top:3px;">${escapeHtml(e.stance.take.slice(0, 120))}${e.stance.take.length > 120 ? "…" : ""}</div>` : `<div class="muted" style="font-size:11.5px;margin-top:3px;">${escapeHtml(e.df.slice(0, 110))}…</div>`}
+          </button>`;
+        }).join("")}
+      </div>`;
+    host.querySelectorAll("[data-jump-col]").forEach(b => { b.onclick = () => { state.inspector = { kind: "col", id: b.dataset.jumpCol }; renderAll(); }; });
+    host.querySelectorAll("[data-jump-entry]").forEach(b => { b.onclick = () => { state.inspector = { kind: "entry", slug: b.dataset.jumpEntry }; renderAll(); }; });
+    return;
+  }
+
+  // 4. SELECTED ARROW / RELATIONSHIP
+  if (insp.kind === "edge" && insp.edge) {
+    const ed = insp.edge;
+    kicker.textContent = "Relationship Inspector";
+    const fromE = state.bySlug[ed.from], toE = state.bySlug[ed.to];
+    const kindMeta = {
+      challenge: ["⚡ Challenges / Attacks", "var(--error)"],
+      support:   ["↑ Supports / Motivates", "var(--success)"],
+      refine:    ["↩ Replies / Refines", "var(--chart-1)"],
+      contrast:  ["⇄ Contrasts / Pairs With", "var(--warning)"]
+    }[ed.kind] || ["Relation", "var(--primary)"];
+    const coh = evaluatePairCoherence(ed.from, ed.to, ed.kind);
+    const cohCol = coh.tone === "aligned" ? "var(--success)" : coh.tone === "tension" ? "var(--warning)" : "var(--muted-foreground)";
+
+    host.innerHTML = `
+      <div>
+        <span class="stance-pill" style="background:color-mix(in srgb, ${kindMeta[1]} 16%, transparent);color:${kindMeta[1]};border:1px solid color-mix(in srgb, ${kindMeta[1]} 40%, transparent);">${kindMeta[0]}</span>
+        <h2 style="margin:8px 0 0;font-size:14.5px;font-weight:700;line-height:1.35;">${escapeHtml(ed.title)}</h2>
+      </div>
+      <div class="box" style="display:flex;flex-direction:column;gap:6px;">
+        <button data-jump-entry="${ed.from}" class="mini-entry-btn" style="margin:0;">
+          <span><span class="muted">From:</span> <strong>${escapeHtml(fromE.t)}</strong></span>${stanceBadgeHtml(fromE.stance.position, true)}
+        </button>
+        <div style="text-align:center;font-weight:700;color:${kindMeta[1]};font-size:12px;">↓ ${kindMeta[0]}</div>
+        <button data-jump-entry="${ed.to}" class="mini-entry-btn" style="margin:0;">
+          <span><span class="muted">To:</span> <strong>${escapeHtml(toE.t)}</strong></span>${stanceBadgeHtml(toE.stance.position, true)}
+        </button>
+      </div>
+      <div class="box">
+        <div class="box-lbl"><span>Why This Arrow Exists</span><span class="muted" style="font-weight:450;">${ed.curated ? "Dialectical link" : "Auto wiki contrast"}</span></div>
+        <p style="margin:0;line-height:1.55;">${escapeHtml(ed.detail)}</p>
+      </div>
+      <div class="stance-card" style="border-left:3.5px solid ${cohCol};">
+        <div class="box-lbl"><span>My Stance on Both Ends</span></div>
+        <div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+          <span><strong>${escapeHtml(labelOf(ed.from))}:</strong> ${stanceBadgeHtml(fromE.stance.position, false)}</span>
+          <span><strong>${escapeHtml(labelOf(ed.to))}:</strong> ${stanceBadgeHtml(toE.stance.position, false)}</span>
+        </div>
+        <p style="margin:0;color:${cohCol};font-weight:550;">${escapeHtml(coh.text)}</p>
+      </div>
+      <div style="display:flex;gap:7px;">
+        <a href="${studioUrl(ed.from)}" target="_blank" rel="noopener" class="btn-outline" style="flex:1;justify-content:center;">Open Source ↗</a>
+        <a href="${studioUrl(ed.to)}" target="_blank" rel="noopener" class="btn-outline" style="flex:1;justify-content:center;">Open Target ↗</a>
+      </div>`;
+    host.querySelectorAll("[data-jump-entry]").forEach(b => {
+      b.onclick = () => { state.selectedEdgeId = null; state.inspector = { kind: "entry", slug: b.dataset.jumpEntry }; renderAll(); };
+    });
+    return;
+  }
+
+  // 5. MATRIX CELL INSPECTOR
+  if (insp.kind === "cell" && insp.cell) {
+    const { rowSlug, colSlug, code, note } = insp.cell;
+    const rowE = state.bySlug[rowSlug], colE = state.bySlug[colSlug];
+    if (!rowE || !colE) return;
+    kicker.textContent = "Matrix Cell Inspector";
+    const bm = {
+      V: ["Vulnerable / Target", "var(--error)", "challenge"],
+      E: ["Explains Away / Deflects", "var(--chart-1)", "refine"],
+      D: ["Dissolves Premise", "var(--warning)", "contrast"],
+      M: ["Embraces / Motivated By", "var(--success)", "support"],
+      N: ["Neutral / Indirect", "var(--muted-foreground)", "contrast"]
+    }[code];
+    const coh = evaluatePairCoherence(colSlug, rowSlug, bm[2]);
+    const cohCol = coh.tone === "aligned" ? "var(--success)" : coh.tone === "tension" ? "var(--warning)" : "var(--muted-foreground)";
+    host.innerHTML = `
+      <div>
+        <span class="stance-pill" style="background:color-mix(in srgb, ${bm[1]} 16%, transparent);color:${bm[1]};border:1px solid color-mix(in srgb, ${bm[1]} 40%, transparent);">${bm[0]}</span>
+        <h2 style="margin:8px 0 0;font-size:14.5px;font-weight:700;">${escapeHtml(rowE.t)}</h2>
+        <div class="muted" style="margin-top:2px;">vs. <strong style="color:var(--foreground);">${escapeHtml(colE.t)}</strong></div>
+      </div>
+      <div class="box"><div class="box-lbl">Philosophical Move</div><p style="margin:0;line-height:1.55;">${escapeHtml(note)}</p></div>
+      <div class="stance-card" style="border-left:3.5px solid ${cohCol};">
+        <div class="box-lbl"><span>My Stance on Both Ends</span></div>
+        <div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+          <span><strong>${escapeHtml(labelOf(rowSlug))}:</strong> ${stanceBadgeHtml(rowE.stance.position, false)}</span>
+          <span><strong>${escapeHtml(labelOf(colSlug))}:</strong> ${stanceBadgeHtml(colE.stance.position, false)}</span>
+        </div>
+        <p style="margin:0;color:${cohCol};font-weight:550;">${escapeHtml(coh.text)}</p>
+      </div>
+      <div style="display:flex;gap:7px;">
+        <a href="${studioUrl(rowSlug)}" target="_blank" rel="noopener" class="btn-primary" style="flex:1;">Open Position ↗</a>
+        <a href="${studioUrl(colSlug)}" target="_blank" rel="noopener" class="btn-outline" style="flex:1;justify-content:center;">Open Challenge ↗</a>
+      </div>`;
+    return;
+  }
+
+  // 6. ENTRY INSPECTOR
+  if (insp.kind === "entry" && state.bySlug[insp.slug]) {
+    const e = state.bySlug[insp.slug];
+    const isPinned = state.pinnedSlug === e.s;
+    const sm = STANCE_META[e.stance.position];
+    const entryEdges = computeEdgesForSlug(e.s);
+    kicker.textContent = `${typeFull(e.ty)} Inspector`;
+
+    host.innerHTML = `
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+          <h2 style="margin:0;font-size:15px;font-weight:700;line-height:1.3;">${escapeHtml(e.t)}</h2>
+          <span class="chip-soft" style="flex-shrink:0;">${typeFull(e.ty)}</span>
+        </div>
+        <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
+          ${state.tab === "dialectic" ? `<button id="togglePinFromInsp" class="${isPinned ? "btn-outline" : "btn-pin"}" style="flex:1;">${isPinned ? "📌 Unpin Subgraph" : "📌 Pin Subgraph"}</button>` : ""}
+          <a href="${studioUrl(e.s)}" target="_blank" rel="noopener" class="${state.tab === "dialectic" ? "btn-outline" : "btn-primary"}" style="flex:1;justify-content:center;">Open in Studio ↗</a>
+        </div>
+      </div>
+
+      <div class="stance-card" style="${sm ? `border-left:4px solid ${sm.color};` : ""}">
+        <div class="box-lbl">
+          <span>My Stance</span>
+          <span style="display:inline-flex;gap:5px;align-items:center;flex-wrap:wrap;">
+            ${stanceBadgeHtml(e.stance.position, false)}
+            ${e.stance.confidence ? `<span class="chip-soft">${escapeHtml(e.stance.confidence)} conf</span>` : ""}
+            ${e.stance.knowledge ? `<span class="chip-soft">${escapeHtml(e.stance.knowledge)}</span>` : ""}
+          </span>
+        </div>
+        ${e.stance.take
+          ? `<div class="take-prose">${escapeHtml(e.stance.take)}</div>`
+          : `<div class="muted" style="margin-top:4px;">No personal take recorded yet. <a href="${studioUrl(e.s)}" target="_blank" rel="noopener" style="color:var(--primary);text-decoration:underline;">Add one in Wiki Studio ↗</a></div>`}
+        ${e.stance.open_question ? `
+          <div style="margin-top:8px;padding-top:7px;border-top:1px dashed var(--border);">
+            <div class="box-lbl" style="margin-bottom:2px;color:var(--warning);">Open Questions</div>
+            <div class="take-prose muted" style="margin-top:2px;">${escapeHtml(e.stance.open_question)}</div>
+          </div>` : ""}
+      </div>
+
+      <div class="box"><div class="box-lbl">Definition</div><div>${escapeHtml(e.df)}</div></div>
+      ${e.ct ? `<div class="box"><div class="box-lbl">Contrast &amp; Positioning</div><div class="muted">${escapeHtml(e.ct)}</div></div>` : ""}
+
+      <div style="padding-top:6px;border-top:1px solid var(--border);">
+        <div class="box-lbl"><span>Relationships (${entryEdges.length})</span><span class="muted" style="font-weight:450;">Click any to inspect</span></div>
+        ${entryEdges.map(ed => {
+          const other = ed.from === e.s ? ed.to : ed.from;
+          const dir = ed.from === e.s ? "→" : "←";
+          const col = { challenge: "var(--error)", support: "var(--success)", refine: "var(--chart-1)", contrast: "var(--warning)" }[ed.kind];
+          const glyph = { challenge: "⚡", support: "↑", refine: "↩", contrast: "⇄" }[ed.kind];
+          return `<button data-insp-edge="${escapeHtml(ed.id)}" class="edge-list-btn${state.selectedEdgeId === ed.id ? " is-active" : ""}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <strong style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${dir} ${escapeHtml(labelOf(other))}</strong>
+              <span style="color:${col};font-weight:700;flex-shrink:0;">${glyph} ${ed.kind}</span>
+            </div>
+            <div class="muted" style="font-size:11.5px;margin-top:2px;">${escapeHtml(ed.title)}</div>
+          </button>`;
+        }).join("") || `<div class="muted">No edges in current view.</div>`}
+      </div>`;
+
+    const pinBtn = document.getElementById("togglePinFromInsp");
+    if (pinBtn) {
+      pinBtn.onclick = () => {
+        state.hoverSlug = null;
+        state.pinnedSlug = (state.pinnedSlug === e.s) ? null : e.s;
+        updateDialecticDynamicState();
+        syncInspectorPinButtonOnly();
+      };
+    }
+    host.querySelectorAll("[data-insp-edge]").forEach(btn => {
+      btn.onclick = () => {
+        const edge = entryEdges.find(x => x.id === btn.dataset.inspEdge);
+        if (!edge) return;
+        state.selectedEdgeId = edge.id;
+        state.inspector = { kind: "edge", edge };
+        if (state.tab !== "dialectic") switchTab("dialectic");
+        else renderAll();
+      };
+    });
+  }
+}
+
+// === ROUTING & EVENTS ===
+function syncTabButtons() {
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === state.tab));
+}
+function switchTab(tab) {
+  state.tab = tab;
+  state.hoverSlug = null;
+  if (tab !== "matrix") state.selectedCell = null;
+  if (tab !== "dialectic") state.selectedEdgeId = null;
+  syncTabButtons();
+  renderAll();
+}
+function switchBatch(batchId) {
+  state.activeBatchId = batchId;
+  document.getElementById("batchSelect").value = batchId;
+  buildBatchModel();
+  renderAll();
+}
+function renderActiveView() {
+  if (state.tab === "dialectic") renderDialectic();
+  else if (state.tab === "compass") renderCompass();
+  else if (state.tab === "tree") renderTree();
+  else if (state.tab === "matrix") renderMatrix();
+  else if (state.tab === "graph") renderGraph();
+}
+function renderAll() { renderActiveView(); renderInspector(); }
+
+document.querySelectorAll(".tab-btn").forEach(b => { b.onclick = () => switchTab(b.dataset.tab); });
+document.getElementById("batchSelect").onchange = (e) => switchBatch(e.target.value);
+document.getElementById("inspBackToMap").onclick = () => { state.selectedEdgeId = null; state.selectedCell = null; state.inspector = { kind: "map" }; renderAll(); };
+document.getElementById("inspectorToggleBtn").onclick = toggleInspectorCollapsed;
+document.getElementById("inspCollapseBtn").onclick = toggleInspectorCollapsed;
+document.getElementById("toggleStance").onchange = (e) => { state.showStance = e.target.checked; renderAll(); };
+document.getElementById("toggleContrasts").onchange = (e) => { state.showContrasts = e.target.checked; state.selectedEdgeId = null; renderAll(); };
+document.getElementById("toggleGaps").onchange = (e) => { state.spotlightGaps = e.target.checked; renderActiveView(); };
+document.getElementById("refreshBtn").onclick = () => loadData();
+window.addEventListener("resize", () => { if (state.tab === "dialectic") requestAnimationFrame(drawInteractiveArrows); });
+window.addEventListener("keydown", (ev) => {
+  const tag = (ev.target?.tagName || "").toLowerCase();
+  if (tag === "input" || tag === "textarea" || tag === "select") return;
+  if (ev.key === "Escape" && state.pinnedSlug) unpinOnly();
+  else if (ev.key.toLowerCase() === "i" && !ev.metaKey && !ev.ctrlKey && !ev.altKey) toggleInspectorCollapsed();
+});
+
+loadData();
+</script>
+</body>
+</html>
