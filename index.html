@@ -440,25 +440,6 @@
     color: var(--text-faint);
     font-family: var(--font-mono);
   }
-  .conn-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 3px 9px;
-    border-radius: 999px;
-    font-size: 11.5px;
-    font-weight: 500;
-    background: var(--surface-hover);
-    color: var(--text-muted);
-    border: 1px solid var(--border);
-    white-space: nowrap;
-  }
-  .conn-dot {
-    width: 7px; height: 7px; border-radius: 50%; background: var(--text-faint);
-  }
-  .conn-pill.connected .conn-dot { background: #16a34a; }
-  .conn-pill.local .conn-dot { background: var(--sky); }
-  .conn-pill.error .conn-dot { background: var(--red); }
 
   .topbar-spacer { flex: 1; }
   .topbar-actions {
@@ -586,13 +567,16 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
+    width: 100%;
     font-size: 12.5px;
     font-weight: 600;
   }
   .explorer-item-desc {
     font-size: 11.5px;
     color: var(--text-muted);
-    line-height: 1.35;
+    line-height: 1.4;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
   .home-explorer-grid {
     display: grid;
@@ -602,7 +586,9 @@
   .home-explorer-card {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 5px;
     padding: 11px 13px;
     border-radius: var(--radius);
     border: 1px solid var(--border);
@@ -610,6 +596,9 @@
     color: var(--text);
     text-decoration: none;
     text-align: left;
+    white-space: normal;
+    overflow: hidden;
+    min-width: 0;
     cursor: pointer;
     font: inherit;
     transition: border-color 0.15s, transform 0.12s;
@@ -2256,9 +2245,7 @@
     font-size: 13px;
   }
 
-  /* Offline connection pill & Mobile Slide-Over Drawer */
-  .conn-pill.offline { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-border); }
-  .conn-pill.offline .conn-dot { background: var(--amber); }
+  /* Mobile Slide-Over Drawer */
 
   .mobile-menu-btn {
     display: none;
@@ -2384,12 +2371,8 @@
   <button type="button" class="brand brand-btn" id="homeBrandBtn" title="Return to Wiki Studio Home (H)">
     <span class="brand-home-icon" aria-hidden="true">⌂</span>
     <span class="brand-title">Wiki<span class="hide-sm"> Studio</span></span>
-    <span class="brand-sub" id="versionLabel">v1.17.2</span>
+    <span class="brand-sub" id="versionLabel">v1.17.3</span>
   </button>
-  <span class="conn-pill" id="connPill" title="Connection status">
-    <span class="conn-dot"></span>
-    <span id="connText">Not connected</span>
-  </span>
   <div class="topbar-spacer"></div>
   <div class="topbar-actions">
     <div class="explorer-menu-wrap" id="explorerMenuWrap">
@@ -2688,7 +2671,7 @@
 (() => {
   "use strict";
 
-  const APP_VERSION = "1.17.2";
+  const APP_VERSION = "1.17.3";
   const EXPLORER_VERSIONS = [
     {
       id: "v03",
@@ -2823,8 +2806,6 @@
 
   // DOM refs
   const $ = (id) => document.getElementById(id);
-  const elConnPill = $("connPill");
-  const elConnText = $("connText");
   const elGhWikiTopLink = $("ghWikiTopLink");
   const elPullBtn = $("pullBtn");
   const elMentorSyncBtn = $("mentorSyncBtn");
@@ -5425,9 +5406,7 @@
     }
   }
 
-  function setConnStatus(kind, label) {
-    elConnPill.className = `conn-pill ${kind}`;
-    elConnText.textContent = label;
+  function setConnStatus(kind, _label) {
     const isGh = kind === "connected";
     const hasGhCreds = !!(state.token && state.repo);
     const isReady = kind === "connected" || kind === "local" || kind === "offline";
