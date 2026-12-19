@@ -2384,7 +2384,7 @@
   <button type="button" class="brand brand-btn" id="homeBrandBtn" title="Return to Wiki Studio Home (H)">
     <span class="brand-home-icon" aria-hidden="true">⌂</span>
     <span class="brand-title">Wiki<span class="hide-sm"> Studio</span></span>
-    <span class="brand-sub" id="versionLabel">v1.17.1</span>
+    <span class="brand-sub" id="versionLabel">v1.17.2</span>
   </button>
   <span class="conn-pill" id="connPill" title="Connection status">
     <span class="conn-dot"></span>
@@ -2392,10 +2392,6 @@
   </span>
   <div class="topbar-spacer"></div>
   <div class="topbar-actions">
-    <div class="branch-wrap" id="branchWrap" style="display:none;">
-      <label for="branchSelect">Branch:</label>
-      <select id="branchSelect" title="Switch wiki branch (review, batch, reading queue &amp; term queue saves always go to main)"></select>
-    </div>
     <div class="explorer-menu-wrap" id="explorerMenuWrap">
       <div class="explorer-split-group">
         <button type="button" id="openExplorerBtn" class="explorer-split-main" title="Open Native Group Explorer inside Wiki Studio (E)">🗺<span class="hide-sm"> Explorer</span></button>
@@ -2418,11 +2414,6 @@
     <button class="btn-sm btn-amber" id="downloadUpdateBtn">Download Latest HTML</button>
     <button class="btn-sm btn-ghost" id="dismissUpdateBtn">Dismiss</button>
   </div>
-</div>
-
-<div class="banner banner-info" id="branchBanner">
-  <span id="branchBannerText">Previewing branch</span>
-  <button class="btn-sm" id="backToMainBtn">Switch back to main</button>
 </div>
 
 <main class="workspace" id="studioWorkspace">
@@ -2697,7 +2688,7 @@
 (() => {
   "use strict";
 
-  const APP_VERSION = "1.17.1";
+  const APP_VERSION = "1.17.2";
   const EXPLORER_VERSIONS = [
     {
       id: "v03",
@@ -2834,8 +2825,6 @@
   const $ = (id) => document.getElementById(id);
   const elConnPill = $("connPill");
   const elConnText = $("connText");
-  const elBranchWrap = $("branchWrap");
-  const elBranchSelect = $("branchSelect");
   const elGhWikiTopLink = $("ghWikiTopLink");
   const elPullBtn = $("pullBtn");
   const elMentorSyncBtn = $("mentorSyncBtn");
@@ -2845,8 +2834,6 @@
   const elSettingsBtn = $("settingsBtn");
   const elUpdateBanner = $("updateBanner");
   const elUpdateBannerText = $("updateBannerText");
-  const elBranchBanner = $("branchBanner");
-  const elBranchBannerText = $("branchBannerText");
   const elBatchSelect = $("batchSelect");
   const elBatchBanner = $("batchBanner");
   const elBatchBannerTitle = $("batchBannerTitle");
@@ -2976,9 +2963,9 @@
         const cfg = JSON.parse(raw);
         if (cfg.repo) state.repo = cfg.repo;
         if (cfg.token) state.token = cfg.token;
-        if (cfg.branch) state.branch = cfg.branch;
       }
     } catch {}
+    state.branch = "main";
     $("cfgRepo").value = state.repo;
     $("cfgToken").value = state.token;
   }
@@ -2987,7 +2974,7 @@
     localStorage.setItem(LS_CONFIG, JSON.stringify({
       repo: state.repo,
       token: state.token,
-      branch: state.branch,
+      branch: "main",
     }));
   }
 
@@ -4895,22 +4882,6 @@
     persistReadingQueue();
   }
 
-  async function loadBranches() {
-    try {
-      const res = await ghFetch(`/branches?per_page=100`, {
-        headers: { Accept: "application/vnd.github+json" },
-      });
-      const list = await res.json();
-      const names = list.map((b) => b.name).sort((a, b) => (a === "main" ? -1 : b === "main" ? 1 : a.localeCompare(b)));
-      state.branches = names.length ? names : ["main"];
-      if (!state.branches.includes(state.branch)) state.branch = "main";
-      renderBranchSelector();
-    } catch {
-      state.branches = ["main"];
-      renderBranchSelector();
-    }
-  }
-
   function applyLoadedBatches(batchesData, sha = null) {
     state.remoteBatches = (batchesData && Array.isArray(batchesData.batches))
       ? clone(batchesData)
@@ -4955,7 +4926,7 @@
     if (!snap || !snap.bundle) return false;
     state.mode = "github";
     state.offline = true;
-    if (snap.branch) state.branch = snap.branch;
+    state.branch = "main";
     applyLoadedBundle(snap.bundle);
     if (snap.explanations && typeof snap.explanations === "object") {
       for (const [slug, md] of Object.entries(snap.explanations)) {
@@ -4991,11 +4962,12 @@
     return window.GROUP_MAPS_DATA || {};
   }
 
-  async function connectAndLoadFromGithub(silent = false, { isAutoRefresh = false, fallbackBranch = null } = {}) {
+  async function connectAndLoadFromGithub(silent = false, { isAutoRefresh = false } = {}) {
     if (!state.token || !state.repo) {
       setConnStatus("disconnected", "Not connected");
       return false;
     }
+    state.branch = "main";
     const prevViewMode = state.viewMode;
     const prevSelected = state.selectedSlug;
     const prevScroll = $("mainPane") ? $("mainPane").scrollTop : 0;
@@ -5010,9 +4982,8 @@
 
     if (!isAutoRefresh) setConnStatus("loading", "Connecting…");
     try {
-      await loadBranches();
       const [bundle, revPack, batchPack, tqPack, rqPack, curatedMaps] = await Promise.all([
-        fetchGithubRawJson("core/wiki_bundle.json", state.branch),
+        fetchGithubRawJson("core/wiki_bundle.json", "main"),
         fetchGithubReviewWithSha(),
         fetchGithubBatchesWithSha(),
         fetchGithubTermQueueWithSha(),
@@ -5024,7 +4995,6 @@
       state.lastSyncAt = Date.now();
       state.curatedMaps = curatedMaps || {};
       saveConfig();
-      renderBranchSelector();
       applyLoadedBundle(bundle);
       if (isAutoRefresh) {
         if (prevViewMode === "home") {
@@ -5050,7 +5020,7 @@
       applyLoadedReadingQueue(rqPack.data, rqPack.sha);
       state.reviewLoaded = true;
       activateEntryTimer(state.selectedSlug);
-      setConnStatus("connected", `GitHub · ${state.branch}`);
+      setConnStatus("connected", "GitHub · main");
       checkAppVersion(bundle);
       renderAll({ preserveScroll: isAutoRefresh });
       if (isAutoRefresh && $("mainPane")) $("mainPane").scrollTop = prevScroll;
@@ -5069,7 +5039,7 @@
           showToast("Synced latest updates from GitHub.");
         }
       } else if (!silent) {
-        showToast(`Connected to <strong>${escHtml(state.repo)}</strong> (${escHtml(state.branch)})`);
+        showToast(`Connected to <strong>${escHtml(state.repo)}</strong> (main)`);
       }
       return true;
     } catch (err) {
@@ -5078,37 +5048,6 @@
       if (isNetworkErr && await tryLoadOfflineSnapshot()) {
         showToast("Offline — loaded cached Wiki Studio snapshot (edits save locally).", 4500);
         return false;
-      }
-      // Auto-recover if a non-main branch failed to load (e.g. older branch lacking core/wiki_bundle.json or deleted branch)
-      if (!isNetworkErr && state.branch !== "main") {
-        const failedBranch = state.branch;
-        const recoverTo = (fallbackBranch && fallbackBranch !== failedBranch) ? fallbackBranch : "main";
-        const is404 = /\b404\b|not found/i.test(String(err?.message || ""));
-        state.branch = recoverTo;
-        saveConfig();
-        renderBranchSelector();
-        if (state.bundle && fallbackBranch && fallbackBranch === recoverTo) {
-          // Already had a working bundle on fallbackBranch — stay cleanly connected without losing state!
-          setConnStatus("connected", `GitHub · ${state.branch}`);
-          showToast(
-            is404
-              ? `Branch <strong>${escHtml(failedBranch)}</strong> has no <code>core/wiki_bundle.json</code> (older branch before Wiki Studio) — stayed on <strong>${escHtml(state.branch)}</strong>.`
-              : `Could not load branch <strong>${escHtml(failedBranch)}</strong> (${escHtml(err.message)}) — stayed on <strong>${escHtml(state.branch)}</strong>.`,
-            6500
-          );
-          return false;
-        }
-        // Boot-time or fresh recovery: automatically reload from main
-        const recovered = await connectAndLoadFromGithub(true, { fallbackBranch: null });
-        if (recovered) {
-          showToast(
-            is404
-              ? `Branch <strong>${escHtml(failedBranch)}</strong> has no <code>core/wiki_bundle.json</code> — automatically switched back to <strong>${escHtml(state.branch)}</strong>.`
-              : `Could not load branch <strong>${escHtml(failedBranch)}</strong> — automatically switched back to <strong>${escHtml(state.branch)}</strong>.`,
-            6500
-          );
-          return false;
-        }
       }
       setConnStatus("error", "Sync error");
       showToast(`GitHub load failed: ${escHtml(err.message)}`, 6000);
@@ -5492,7 +5431,6 @@
     const isGh = kind === "connected";
     const hasGhCreds = !!(state.token && state.repo);
     const isReady = kind === "connected" || kind === "local" || kind === "offline";
-    elBranchWrap.style.display = (isGh || (hasGhCreds && (kind === "error" || kind === "loading"))) ? "inline-flex" : "none";
     elPullBtn.style.display = (isGh || kind === "offline" || (hasGhCreds && kind === "error")) ? "inline-flex" : "none";
     if (elMentorSyncBtn) {
       elMentorSyncBtn.style.display = (isReady || (hasGhCreds && !!state.bundle)) ? "inline-flex" : "none";
@@ -5501,22 +5439,8 @@
       elGhWikiTopLink.style.display = (isReady || (hasGhCreds && !!state.bundle)) ? "inline-flex" : "none";
       elGhWikiTopLink.href = ghBlobUrl("wiki/INDEX.md");
     }
-    if (hasGhCreds && state.branch !== "main" && (isGh || kind === "error")) {
-      elBranchBannerText.textContent = kind === "error"
-        ? `Could not load wiki from branch "${state.branch}". Switch back to main to resume syncing.`
-        : `Previewing wiki from branch "${state.branch}". Any review, batch, reading queue & term queue updates still save safely to main.`;
-      elBranchBanner.classList.add("show");
-    } else {
-      elBranchBanner.classList.remove("show");
-    }
     updateSaveButton();
     updateMentorSyncButton();
-  }
-
-  function renderBranchSelector() {
-    elBranchSelect.innerHTML = state.branches
-      .map((b) => `<option value="${escHtml(b)}" ${b === state.branch ? "selected" : ""}>${escHtml(b)}</option>`)
-      .join("");
   }
 
   function getPendingMentorSyncItems() {
@@ -7771,17 +7695,6 @@
     renderList(false);
   };
 
-  elBranchSelect.onchange = async () => {
-    const prevBranch = state.branch || "main";
-    state.branch = elBranchSelect.value;
-    await connectAndLoadFromGithub(false, { fallbackBranch: prevBranch });
-  };
-  $("backToMainBtn").onclick = async () => {
-    state.branch = "main";
-    saveConfig();
-    renderBranchSelector();
-    await connectAndLoadFromGithub(false, { fallbackBranch: "main" });
-  };
   elPullBtn.onclick = () => connectAndLoadFromGithub(false);
   elSaveBtn.onclick = saveReviewToGithub;
   elThemeBtn.onclick = toggleTheme;
@@ -8475,8 +8388,6 @@
       }
       const batchParam = (params.get("batch") || "").trim();
       if (batchParam) state.initialBatchId = batchParam;
-      const branchParam = (params.get("branch") || "").trim();
-      if (branchParam) state.branch = branchParam;
       const repoParam = (params.get("repo") || "").trim();
       if (repoParam && !state.repo) state.repo = repoParam;
     } catch {}
