@@ -130,31 +130,87 @@
     white-space: nowrap;
   }
   .brand-btn {
-    border: 1px solid transparent;
-    background: transparent;
-    padding: 4px 8px;
-    margin-left: -6px;
+    border: 1px solid #84d4be;
+    background: #dff6ee;
+    padding: 4px 10px;
+    margin-left: -4px;
     border-radius: var(--radius-sm);
     cursor: pointer;
     color: var(--text);
     align-items: center;
-    transition: background 0.15s, border-color 0.15s, color 0.15s;
+    transition: background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
   }
   .brand-btn:hover {
-    background: var(--surface-hover);
-    border-color: var(--border);
+    background: #c7eedf;
+    border-color: #4eb99d;
   }
   .brand-btn.is-home {
-    background: var(--accent-soft);
-    border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+    background: #c7eedf;
+    border-color: #0f766e;
+    box-shadow: inset 0 0 0 1px rgba(15, 118, 110, 0.16);
+  }
+  [data-theme="dark"] .brand-btn {
+    background: rgba(45, 212, 191, 0.15);
+    border-color: rgba(45, 212, 191, 0.42);
+  }
+  [data-theme="dark"] .brand-btn:hover {
+    background: rgba(45, 212, 191, 0.24);
+    border-color: rgba(45, 212, 191, 0.62);
+  }
+  [data-theme="dark"] .brand-btn.is-home {
+    background: rgba(45, 212, 191, 0.26);
+    border-color: #2dd4bf;
+    box-shadow: inset 0 0 0 1px rgba(45, 212, 191, 0.25);
+  }
+  body.is-beta .brand-btn {
+    background: #fef0c7;
+    border-color: #f59e0b;
+  }
+  body.is-beta .brand-btn:hover {
+    background: #fde68a;
+    border-color: #d97706;
+  }
+  body.is-beta .brand-btn.is-home {
+    background: #fde68a;
+    border-color: #b45309;
+    box-shadow: inset 0 0 0 1px rgba(180, 83, 9, 0.2);
+  }
+  [data-theme="dark"] body.is-beta .brand-btn {
+    background: rgba(245, 158, 11, 0.20);
+    border-color: rgba(251, 191, 36, 0.52);
+  }
+  [data-theme="dark"] body.is-beta .brand-btn:hover {
+    background: rgba(245, 158, 11, 0.30);
+    border-color: rgba(251, 191, 36, 0.72);
+  }
+  [data-theme="dark"] body.is-beta .brand-btn.is-home {
+    background: rgba(245, 158, 11, 0.32);
+    border-color: #fbbf24;
+    box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.28);
   }
   .brand-home-icon {
     font-size: 15px;
     line-height: 1;
-    color: var(--accent);
-    opacity: 0.85;
+    color: #0f766e;
+    opacity: 0.88;
   }
+  [data-theme="dark"] .brand-home-icon { color: #2dd4bf; }
+  body.is-beta .brand-home-icon { color: #b45309; }
+  [data-theme="dark"] body.is-beta .brand-home-icon { color: #fbbf24; }
   .brand-btn.is-home .brand-home-icon { opacity: 1; }
+  .brand-channel-mark {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+    color: #0f766e;
+  }
+  [data-theme="dark"] .brand-channel-mark { color: #2dd4bf; }
+  body.is-beta .brand-channel-mark {
+    font-family: var(--font-serif);
+    font-size: 15px;
+    color: #b45309;
+  }
+  [data-theme="dark"] body.is-beta .brand-channel-mark { color: #fbbf24; }
 
   /* Home / Landing Page ("Less is More") */
   .home-shell {
@@ -2389,8 +2445,9 @@
   <button type="button" id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Browse wiki entries, filters &amp; queues" aria-expanded="false" title="Browse wiki entries, batches, filters &amp; queues">☰</button>
   <button type="button" class="brand brand-btn" id="homeBrandBtn" title="Return to Wiki Studio Home (H)">
     <span class="brand-home-icon" aria-hidden="true">⌂</span>
+    <span class="brand-channel-mark" id="brandChannelMark" aria-hidden="true">✦</span>
     <span class="brand-title">Wiki<span class="hide-sm"> Studio</span></span>
-    <span class="brand-sub" id="versionLabel">v1.17.6</span>
+    <span class="brand-sub" id="versionLabel">v1.17.7</span>
     <span class="beta-badge" id="betaBadge" title="Preview build under /beta/ (isolated local drafts, timers &amp; cache; shares GitHub login)">BETA</span>
   </button>
   <div class="topbar-spacer"></div>
@@ -2691,7 +2748,7 @@
 (() => {
   "use strict";
 
-  const APP_VERSION = "1.17.6";
+  const APP_VERSION = "1.17.7";
   const IS_BETA = /(?:^|\/)beta(?:\/|$)/.test(location.pathname || "");
   const CHANNEL_NS = IS_BETA ? "beta:" : "";
   const EXPLORER_VERSIONS = [
@@ -8419,11 +8476,15 @@
 
   (async function boot() {
     $("versionLabel").textContent = `v${APP_VERSION}`;
+    const brandMarkEl = $("brandChannelMark");
     if (IS_BETA) {
       document.body.classList.add("is-beta");
+      if (brandMarkEl) brandMarkEl.textContent = "β";
       if (!document.title.startsWith("[BETA]")) {
         document.title = `[BETA] ${document.title}`;
       }
+    } else if (brandMarkEl) {
+      brandMarkEl.textContent = "✦";
     }
     initTheme();
     initFocusTimer();

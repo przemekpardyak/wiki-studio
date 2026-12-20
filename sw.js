@@ -1,5 +1,5 @@
 /* Wiki Studio Service Worker (Option B: App-Shell Offline Cache, Network-First) */
-const CACHE_NAME = "wiki-studio-shell-v1.17.6";
+const CACHE_NAME = "wiki-studio-shell-v1.17.7";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
