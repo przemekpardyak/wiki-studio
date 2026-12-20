@@ -1748,6 +1748,40 @@
   .modal-help { font-size: 12px; color: var(--text-muted); line-height: 1.5; margin: 0; }
   .modal-footer { display: flex; justify-content: flex-end; gap: 8px; padding-top: 6px; border-top: 1px solid var(--border); }
   .divider { border: none; border-top: 1px solid var(--border); margin: 4px 0; }
+  .theme-segmented {
+    display: inline-grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 4px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    width: fit-content;
+    min-width: 220px;
+  }
+  .theme-opt-btn {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    font-weight: 600;
+    justify-content: center;
+    padding: 6px 14px;
+  }
+  button.theme-opt-btn:hover:not(:disabled) {
+    color: var(--text);
+    background: var(--surface);
+  }
+  button.theme-opt-btn.active,
+  button.theme-opt-btn.active:hover:not(:disabled) {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+    box-shadow: var(--shadow-sm);
+  }
+  [data-theme="dark"] button.theme-opt-btn.active,
+  [data-theme="dark"] button.theme-opt-btn.active:hover:not(:disabled) {
+    color: #0e131b;
+  }
 
   /* Toast */
   .toast {
@@ -2463,8 +2497,7 @@
     <button id="pullBtn" title="Pull latest wiki bundle, reviews, batches, reading queue, term queue &amp; curated maps from GitHub" style="display:none;">↻<span class="hide-sm"> Pull</span></button>
     <button id="mentorSyncBtn" style="display:none;" title="Review pending Tier 2 Mentor Sync items &amp; queued terms, stamp a request on GitHub, or copy a ready-to-paste Mentor Sync prompt">⚖<span class="hide-sm"> Mentor Sync</span></button>
     <button id="saveBtn" class="btn-primary" disabled title="Commit local edits to main (reviews, batches, reading queue &amp; term queue) (Ctrl/Cmd+S)">Save<span class="hide-sm"> to GitHub</span> (0)</button>
-    <button id="themeBtn" class="btn-ghost" style="font-size:15px;padding:4px 9px;" title="Toggle light/dark theme">◐</button>
-    <button id="settingsBtn" title="GitHub connection &amp; local file import/export">⚙<span class="hide-sm"> Setup</span></button>
+    <button id="settingsBtn" title="Appearance, GitHub connection &amp; local file import/export">⚙<span class="hide-sm"> Setup</span></button>
   </div>
 </header>
 
@@ -2655,6 +2688,16 @@
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <button class="btn-primary" id="connectSaveBtn">Connect &amp; Load from GitHub</button>
       <button id="clearTokenBtn" style="color:var(--red);">Forget Token</button>
+    </div>
+
+    <hr class="divider">
+
+    <div class="field-group">
+      <label>Appearance</label>
+      <div class="theme-segmented" id="themeSegmented" role="group" aria-label="Color theme">
+        <button type="button" class="theme-opt-btn" id="themeLightBtn" data-theme-opt="light" aria-pressed="false">☀ Light</button>
+        <button type="button" class="theme-opt-btn" id="themeDarkBtn" data-theme-opt="dark" aria-pressed="false">☾ Dark</button>
+      </div>
     </div>
 
     <hr class="divider">
@@ -2890,7 +2933,8 @@
   const elMentorSyncBtn = $("mentorSyncBtn");
   const elMentorSyncModal = $("mentorSyncModal");
   const elSaveBtn = $("saveBtn");
-  const elThemeBtn = $("themeBtn");
+  const elThemeLightBtn = $("themeLightBtn");
+  const elThemeDarkBtn = $("themeDarkBtn");
   const elSettingsBtn = $("settingsBtn");
   const elUpdateBanner = $("updateBanner");
   const elUpdateBannerText = $("updateBannerText");
@@ -3000,20 +3044,31 @@
     if (meta) meta.setAttribute("content", theme === "dark" ? "#13161b" : "#274c77");
   }
 
+  function syncThemePickerUi(theme) {
+    const cur = theme || document.documentElement.getAttribute("data-theme") || "light";
+    if (elThemeLightBtn) {
+      elThemeLightBtn.classList.toggle("active", cur === "light");
+      elThemeLightBtn.setAttribute("aria-pressed", String(cur === "light"));
+    }
+    if (elThemeDarkBtn) {
+      elThemeDarkBtn.classList.toggle("active", cur === "dark");
+      elThemeDarkBtn.setAttribute("aria-pressed", String(cur === "dark"));
+    }
+  }
+
+  function applyTheme(theme, persist = true) {
+    const next = theme === "dark" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", next);
+    if (persist) localStorage.setItem(LS_THEME, next);
+    syncThemeColorMeta(next);
+    syncThemePickerUi(next);
+  }
+
   function initTheme() {
     const saved = localStorage.getItem(LS_THEME);
     const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
     const theme = saved || (prefersDark ? "dark" : "light");
-    document.documentElement.setAttribute("data-theme", theme);
-    syncThemeColorMeta(theme);
-  }
-
-  function toggleTheme() {
-    const cur = document.documentElement.getAttribute("data-theme");
-    const next = cur === "dark" ? "light" : "dark";
-    document.documentElement.setAttribute("data-theme", next);
-    localStorage.setItem(LS_THEME, next);
-    syncThemeColorMeta(next);
+    applyTheme(theme, false);
   }
 
   function loadConfig() {
@@ -7771,7 +7826,8 @@
 
   elPullBtn.onclick = () => connectAndLoadFromGithub(false);
   elSaveBtn.onclick = saveReviewToGithub;
-  elThemeBtn.onclick = toggleTheme;
+  if (elThemeLightBtn) elThemeLightBtn.onclick = () => applyTheme("light", true);
+  if (elThemeDarkBtn) elThemeDarkBtn.onclick = () => applyTheme("dark", true);
   $("downloadUpdateBtn").onclick = downloadLatestHtml;
   $("dismissUpdateBtn").onclick = () => elUpdateBanner.classList.remove("show");
 
@@ -7779,6 +7835,7 @@
   const openModal = () => {
     $("cfgRepo").value = state.repo;
     $("cfgToken").value = state.token;
+    syncThemePickerUi();
     elSettingsModal.classList.add("open");
   };
   const closeModal = () => elSettingsModal.classList.remove("open");
