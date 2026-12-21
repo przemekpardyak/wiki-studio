@@ -108,7 +108,6 @@
         catSearch: "",
         catType: "all",
         catBranch: "all",
-        catIncludeThinkersInBranch: true,
         catSubbranch: "all",
         catEra: "all",
         catReview: "all",
@@ -567,12 +566,7 @@
       }
       if (u.catType !== "all") list = list.filter((e) => e.entry_type === u.catType);
       if (u.catBranch !== "all") {
-        list = list.filter((e) => {
-          if (e.entry_type === "Thinker") {
-            return u.catIncludeThinkersInBranch && (e.branches || []).includes(u.catBranch);
-          }
-          return e.branch === u.catBranch;
-        });
+        list = list.filter((e) => (e.branches || []).includes(u.catBranch));
       }
       if (u.catSubbranch !== "all") {
         list = list.filter((e) => e.subbranch === u.catSubbranch);
@@ -681,17 +675,13 @@
                 </select>
               </div>
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-                <label class="checkbox-inline" title="Include Thinkers whose inferred branches match the selected philosophical branch">
-                  <input type="checkbox" id="catIncThinkersChk"${u.catIncludeThinkersInBranch ? " checked" : ""}>
-                  Include Thinkers in Branch
-                </label>
+                <span class="subtle">${filtered.length} matching entries</span>
                 <select id="catSortSel" style="width:auto;padding:3px 7px;font-size:12px;">
                   <option value="title"${u.catSort === "title" ? " selected" : ""}>Sort: ${activeCol ? "Collection Order" : "A–Z"}</option>
                   <option value="links"${u.catSort === "links" ? " selected" : ""}>Sort: Most Connected</option>
                   <option value="rigor"${u.catSort === "rigor" ? " selected" : ""}>Sort: Highest Rigor</option>
                 </select>
               </div>
-              <div class="subtle">${filtered.length} matching entries</div>
             </div>
 
             <div class="entry-list" id="catalogEntryList">
@@ -752,7 +742,6 @@
       bindInput("catEraSel", (ev) => { this.ui.catEra = ev.target.value; this.ui.catShowAll = false; this.renderCatalog(container); });
       bindInput("catReviewSel", (ev) => { this.ui.catReview = ev.target.value; this.ui.catShowAll = false; this.renderCatalog(container); });
       bindInput("catStanceSel", (ev) => { this.ui.catStance = ev.target.value; this.ui.catShowAll = false; this.renderCatalog(container); });
-      bindInput("catIncThinkersChk", (ev) => { this.ui.catIncludeThinkersInBranch = ev.target.checked; this.renderCatalog(container); });
       bindInput("catSortSel", (ev) => { this.ui.catSort = ev.target.value; this.renderCatalog(container); });
       const clrBtn = document.getElementById("clearColFilterBtn");
       if (clrBtn) clrBtn.onclick = () => { this.ui.catCollection = ""; this.renderCatalog(container); };
