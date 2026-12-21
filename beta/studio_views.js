@@ -246,11 +246,6 @@
         saveBtn.textContent = dirty > 0 ? `Save Sandbox (${dirty})` : "Save Sandbox";
         saveBtn.className = dirty > 0 ? "btn-amber" : "btn-primary";
       }
-      const strip = document.getElementById("sandboxStripText");
-      if (strip && this.store.manifest) {
-        const snap = this.store.manifest.snapshot_source || {};
-        strip.innerHTML = `<strong>SANDBOX SNAPSHOT</strong> · Reading/writing disposable branch <code>${esc(this.store.sandboxBranch)}</code> (from <code>main@${esc(snap.commit_sha || "?")}</code>) · Stable (<code>/</code>) &amp; <code>main</code> are 100% untouched`;
-      }
       // Update nav counts
       const setCnt = (id, val) => {
         const el = document.getElementById(id);
